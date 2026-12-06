@@ -9,7 +9,6 @@ import {
   ShieldAlert,
   CheckCircle2,
   UserPlus,
-  Lightbulb,
 } from 'lucide-react';
 import VaultraLogo from './VaultraLogo';
 import PullCord from './PullCord';
@@ -277,55 +276,6 @@ export default function LoginPage({ onBack, onLoginSuccess }) {
                 background: 'radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 0%, transparent 72%)',
               }}
             />
-          </div>
-
-          {/* Explicit Accessible Lamp Switch Control for Keyboard & Touch Users */}
-          <div
-            className={`flex flex-col items-center gap-2.5 relative z-20 transition-[margin] duration-200 ${
-              isLampOn ? 'mt-16 md:mt-4' : 'mt-20 md:mt-5'
-            }`}
-          >
-            {/* Calm, High-Contrast Hint when Lamp is Unlit (Hidden smoothly when Lamp is ON) */}
-            <div
-              aria-hidden={isLampOn}
-              className={`max-w-[296px] overflow-hidden transition-[opacity,max-height] duration-200 ${
-                isLampOn
-                  ? 'opacity-0 max-h-0 pointer-events-none'
-                  : 'opacity-100 max-h-24'
-              }`}
-            >
-              <p className="px-3.5 py-2 rounded-xl bg-[#21150E]/95 border border-[#432D1F] text-center text-xs font-medium leading-relaxed text-[#E6D5BE] shadow-sm">
-                Tarik tali saklar atau klik lampu untuk membuka form masuk
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={toggleLamp}
-              aria-pressed={isLampOn}
-              className={`min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] focus-visible:ring-offset-2 focus-visible:ring-offset-[#120A06] transition-[transform,box-shadow,background-color] duration-150 cursor-pointer touch-manipulation ${
-                isLampOn
-                  ? 'bg-[#26180F] hover:bg-[#472D1C] text-[#F3DEC0] border-[#8E7458]'
-                  : 'bg-[#E2B574] hover:bg-[#EBC48A] text-[#160E09] border-[#F3DEC0] shadow-md'
-              }`}
-            >
-              <Lightbulb className="w-4 h-4 shrink-0" />
-              <span>{isLampOn ? 'Matikan Lampu' : 'Nyalakan Lampu Brankas'}</span>
-            </button>
-
-            {!isLampOn && onBack && (
-              <button
-                type="button"
-                onClick={() => {
-                  playTumblerTick();
-                  onBack();
-                }}
-                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-[#F3DEC0] hover:text-[#FAF4EA] hover:bg-[#26180F]/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] transition-[transform,box-shadow,background-color] duration-150 cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 text-[#E2B574]" />
-                <span>Kembali ke Beranda</span>
-              </button>
-            )}
           </div>
         </div>
 
