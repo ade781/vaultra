@@ -3,39 +3,24 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 
-// Load environment files: .env first, then specific .env.{NODE_ENV}
-const nodeEnv = process.env.NODE_ENV || 'development';
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
-dotenv.config({ path: path.resolve(__dirname, `../.env.${nodeEnv}`) });
-dotenv.config();
-
-// Fail-fast validation for critical environment configuration
-const databaseUrl =
-  process.env.DATABASE_URL ||
-  process.env.POSTGRES_URL ||
-  process.env.POSTGRES_PRISMA_URL;
-
-if (!databaseUrl) {
-  const errMsg = 'CRITICAL: DATABASE_URL is not defined in environment variables. Please check your .env file.';
-  console.error(errMsg);
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error(errMsg);
-  }
-} else if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = databaseUrl;
+// Load local environment files only outside Vercel runtime
+if (!process.env.VERCEL) {
+  const nodeEnv = process.env.NODE_ENV || 'development';
+  dotenv.config({ path: path.resolve(__dirname, '../.env') });
+  dotenv.config({ path: path.resolve(__dirname, `../.env.${nodeEnv}`) });
+  dotenv.config();
 }
 
 if (!process.env.JWT_SECRET) {
   process.env.JWT_SECRET = 'vaultra_jwt_secret_wood_key_2026';
 }
 
+const prisma = require('./prisma');
 const itemRoutes = require('./routes/itemRoutes');
 const authRoutes = require('./routes/authRoutes');
 const quickLinkRoutes = require('./routes/quickLinkRoutes');
 const errorHandler = require('./middlewares/errorHandler');
 const { ensureTablesExist } = require('./config/initDb');
-
-ensureTablesExist().catch((err) => console.error('Table init:', err.message));
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -92,21 +77,43 @@ if (process.env.NODE_ENV !== 'test') {
   });
 }
 
-// Health Check Endpoint
-app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'ok',
+// Diagnostic Health Check Endpoint (always responds HTTP 200 JSON, never crashes 500)
+app.get('/api/health', async (req, res) => {
+  const dbConfigured = prisma.isDatabaseConfigured();
+  let dbConnected = false;
+  let dbError = null;
+
+  if (dbConfigured) {
+    try {
+      await prisma.$queryRawUnsafe('SELECT 1');
+      dbConnected = true;
+    } catch (err) {
+      dbError = err && err.message ? err.message : 'Database connection failed';
+    }
+  }
+
+  return res.status(200).json({
+    status: dbConfigured && dbConnected ? 'ok' : 'degraded',
+    dbConfigured,
+    dbConnected,
+    ...(dbError ? { error: dbError } : {}),
     timestamp: new Date().toISOString(),
   });
 });
 
-// Ensure database tables are initialized before handling API routes (prevents cold-start race conditions)
+// Guard database configuration and initialize schema lazily before API resource routes
 app.use(async (req, res, next) => {
+  if (!prisma.isDatabaseConfigured()) {
+    return res.status(503).json({
+      error: 'Konfigurasi DATABASE_URL belum disetel pada environment server.',
+    });
+  }
+
   try {
     await ensureTablesExist();
-    next();
+    return next();
   } catch (err) {
-    next(err);
+    return next(err);
   }
 });
 

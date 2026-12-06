@@ -6,18 +6,17 @@ import QuickLinksPage from './components/QuickLinksPage';
 import ItemCard from './components/ItemCard';
 import ItemModal from './components/ItemModal';
 import ItemDetailModal from './components/ItemDetailModal';
-import UrgentAlertRibbon from './components/UrgentAlertRibbon';
 import EmptyState from './components/EmptyState';
 import Toast from './components/Toast';
 
 import * as api from './services/api';
-import { getItemUrgency } from './utils/cardHelper';
 import { WOOD_MEDIA } from './utils/woodTextures';
 import {
   Search,
   Plus,
   X,
   LayoutGrid,
+  List,
   BookmarkPlus,
   AlertCircle,
   Loader2,
@@ -29,6 +28,24 @@ export default function App() {
   // Navigation View: 'dashboard' | 'quicklinks' | 'login'
   const [currentView, setCurrentView] = useState('dashboard');
 
+  // Theme State ('light' | 'dark')
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('vaultra_theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  // Dashboard View Mode ('grid' | 'list')
+  const [viewMode, setViewMode] = useState(() => {
+    try {
+      return localStorage.getItem('vaultra_view_mode') === 'list' ? 'list' : 'grid';
+    } catch {
+      return 'grid';
+    }
+  });
+
   // Auth State
   const [currentUser, setCurrentUser] = useState(null);
 
@@ -37,12 +54,8 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Dashboard Search & Urgent Filter States
+  // Dashboard Search State
   const [searchQuery, setSearchQuery] = useState('');
-  const [onlyUrgent, setOnlyUrgent] = useState(false);
-
-  // Privacy Shield State
-  const [isPrivacyMode, setIsPrivacyMode] = useState(false);
 
   // Sidebar Mobile State
   const [isSidebarMobileOpen, setIsSidebarMobileOpen] = useState(false);
@@ -52,10 +65,47 @@ export default function App() {
   const [editingItem, setEditingItem] = useState(null);
   const [selectedItemForPopup, setSelectedItemForPopup] = useState(null);
 
-  // Toast Notification State (type: 'success' | 'error')
-  const [toast, setToast] = useState({ message: '', type: 'success' });
-  const showToast = useCallback((message, type = 'success') => {
-    setToast({ message, type });
+  // Toast Notification State (supports optional Undo/action + custom duration)
+  const [toast, setToast] = useState({
+    message: '',
+    type: 'success',
+    actionLabel: null,
+    onAction: null,
+    duration: 3000,
+  });
+
+  const showToast = useCallback((message, type = 'success', options = null) => {
+    setToast({
+      message,
+      type,
+      actionLabel: options?.actionLabel || null,
+      onAction: options?.onAction || null,
+      duration: options?.duration || 3000,
+    });
+  }, []);
+
+  // Sync Theme Class, Dataset & LocalStorage
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('vaultra_theme', theme);
+    } catch {
+      // Ignore storage failures in private browsing
+    }
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const handleChangeViewMode = useCallback((nextMode) => {
+    setViewMode(nextMode);
+    try {
+      localStorage.setItem('vaultra_view_mode', nextMode);
+    } catch {
+      // Ignore storage failures
+    }
   }, []);
 
   // 1. Fetch items
@@ -67,7 +117,7 @@ export default function App() {
       setItems(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Error fetching items:', err);
-      setError('Gagal memuat item dari server. Pastikan backend server berjalan.');
+      setError(err?.message || 'Gagal memuat tautan dari server. Pastikan backend server berjalan.');
     } finally {
       setLoading(false);
     }
@@ -170,16 +220,16 @@ export default function App() {
       if (id) {
         const updated = await api.updateItem(id, formData);
         setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
-        showToast('Kompartemen brankas berhasil diperbarui', 'success');
+        showToast('Tautan berhasil diperbarui', 'success');
         return updated;
       } else {
         const newItem = await api.createItem(formData);
         setItems((prev) => [newItem, ...prev]);
-        showToast('Item berhasil ditambahkan ke brankas', 'success');
+        showToast('Tautan berhasil ditambahkan ke brankas', 'success');
         return newItem;
       }
     } catch (err) {
-      showToast(err.message || 'Gagal menyimpan ke brankas', 'error');
+      showToast(err?.message || 'Gagal menyimpan tautan ke brankas', 'error');
       throw err;
     }
   };
@@ -189,84 +239,33 @@ export default function App() {
     try {
       await api.deleteItem(id);
       setItems((prev) => prev.filter((it) => it.id !== id));
-      showToast('Item berhasil dihapus dari brankas', 'success');
+      showToast('Tautan berhasil dihapus dari brankas', 'success');
     } catch (err) {
-      showToast(err.message || 'Gagal menghapus item', 'error');
+      showToast(err?.message || 'Gagal menghapus tautan', 'error');
       throw err;
     }
   };
 
-  // Handle Quick Extend in Detail Modal
-  const handleItemUpdated = (updated) => {
-    setItems((prev) => prev.map((it) => (it.id === updated.id ? updated : it)));
-    showToast('Masa aktif berhasil diperpanjang', 'success');
-  };
-
-  // Exclude legacy 'bill' type gracefully
-  const activeItems = useMemo(() => {
-    return items.filter((item) => item.type !== 'bill');
-  }, [items]);
-
-  // Urgent items count
-  const urgentCount = useMemo(() => {
-    return activeItems.reduce((acc, it) => (getItemUrgency(it).isUrgent ? acc + 1 : acc), 0);
-  }, [activeItems]);
-
-  // Dashboard filtered items (urgent toggle + full client-side search)
+  // Dashboard filtered items (fast client-side search across link fields)
   const cleanDashboardItems = useMemo(() => {
-    let list = activeItems;
-
-    if (onlyUrgent) {
-      list = list.filter((item) => getItemUrgency(item).isUrgent);
-    }
-
     const q = searchQuery.toLowerCase().trim();
-    if (!q) return list;
+    if (!q) return items;
 
-    return list.filter((item) => {
-      const meta = item.metadata || {};
-
-      const directMatch =
+    return items.filter(
+      (item) =>
         item.title?.toLowerCase().includes(q) ||
-        item.creator?.toLowerCase().includes(q) ||
-        item.type?.toLowerCase().includes(q) ||
         item.url?.toLowerCase().includes(q) ||
+        item.creator?.toLowerCase().includes(q) ||
         item.sourceEmail?.toLowerCase().includes(q) ||
-        meta.docType?.toLowerCase().includes(q) ||
-        meta.docNumber?.toLowerCase().includes(q) ||
-        meta.holderName?.toLowerCase().includes(q) ||
-        meta.notes?.toLowerCase().includes(q) ||
-        meta.username?.toLowerCase().includes(q) ||
-        meta.category?.toLowerCase().includes(q) ||
-        meta.content?.toLowerCase().includes(q) ||
-        meta.provider?.toLowerCase().includes(q);
-
-      if (directMatch) return true;
-
-      if (Array.isArray(meta.cards)) {
-        return meta.cards.some(
-          (c) =>
-            c.label?.toLowerCase().includes(q) ||
-            c.lastDigits?.toLowerCase().includes(q) ||
-            c.last4?.toLowerCase().includes(q) ||
-            c.notes?.toLowerCase().includes(q)
-        );
-      }
-
-      return false;
-    });
-  }, [activeItems, onlyUrgent, searchQuery]);
+        item.sharedWith?.toLowerCase().includes(q)
+    );
+  }, [items, searchQuery]);
 
   // Empty state mode computation
-  const emptyStateMode = searchQuery.trim()
-    ? 'search'
-    : onlyUrgent
-    ? 'urgent'
-    : 'empty';
+  const emptyStateMode = searchQuery.trim() ? 'search' : 'empty';
 
   const handleResetFilters = () => {
     setSearchQuery('');
-    setOnlyUrgent(false);
   };
 
   // Render Login View if active
@@ -280,14 +279,11 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F2EA] text-[#1F140D] flex flex-col md:flex-row relative">
-      {/* Pure CSS Warm Parchment Canvas Gradient (<250ms LCP) */}
+    <div className="min-h-screen bg-[#F7F2EA] text-[#1F140D] dark:bg-[#160E09] dark:text-[#F5EDE0] flex flex-col md:flex-row relative">
+      {/* Pure CSS Ambient Canvas Gradient (<250ms LCP in Light & Dark) */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 pointer-events-none z-0"
-        style={{
-          background: 'radial-gradient(ellipse at 50% 0%, #FFFDF9 0%, #F7F2EA 55%, #EFE6D8 100%)',
-        }}
+        className="fixed inset-0 pointer-events-none z-0 vaultra-canvas"
       />
 
       {/* 1. Left Sidebar Navigation */}
@@ -307,11 +303,10 @@ export default function App() {
         <Navbar
           onOpenAddModal={handleOpenAddModal}
           onToggleSidebar={() => setIsSidebarMobileOpen(true)}
-          totalItems={activeItems.length}
-          isPrivacyMode={isPrivacyMode}
-          onTogglePrivacyMode={() => setIsPrivacyMode((prev) => !prev)}
+          totalItems={items.length}
           currentView={currentView}
-          onNavigateView={handleNavigateView}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
         />
 
         {/* Dynamic Page Router */}
@@ -321,7 +316,7 @@ export default function App() {
             <div className="space-y-6">
               {/* Woodcraft Atelier Showcase Hero Plaque */}
               <section
-                className="w-full rounded-2xl border border-[#8E7458]/60 shadow-sm overflow-hidden relative"
+                className="w-full rounded-2xl border border-[#8E7458]/60 dark:border-[#9E8264]/50 shadow-sm overflow-hidden relative"
                 style={{
                   backgroundImage: `linear-gradient(95deg, rgba(31, 20, 13, 0.92) 0%, rgba(38, 24, 15, 0.80) 58%, rgba(38, 24, 15, 0.42) 100%), url(${WOOD_MEDIA.atelierBanner})`,
                   backgroundSize: 'cover',
@@ -345,39 +340,22 @@ export default function App() {
                       Brankas Utama Vaultra
                     </h1>
                     <p className="text-xs sm:text-sm text-[#F3DEC0] mt-1.5 leading-relaxed">
-                      Simpan tautan, nomor kartu, dokumen, dan catatan pribadi.
+                      Simpan dan rapikan tautan web, Google Drive, serta akses berbagi Anda.
                     </p>
                   </div>
 
                   <div className="flex items-center flex-wrap gap-2.5 shrink-0">
                     <span className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#1F140D]/85 border border-[#E2B574]/45 text-xs font-medium text-[#F3DEC0] inline-flex items-center gap-1.5">
                       <span className="font-mono font-semibold text-[#FAF4EA]">
-                        {activeItems.length}
+                        {items.length}
                       </span>
-                      <span>Kompartemen</span>
+                      <span>Tautan Tersimpan</span>
                     </span>
-
-                    {urgentCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setOnlyUrgent((prev) => !prev)}
-                        aria-pressed={onlyUrgent}
-                        className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors duration-100 cursor-pointer inline-flex items-center gap-1.5 touch-manipulation focus-visible:outline-[#E2B574] ${
-                          onlyUrgent
-                            ? 'bg-[#E2B574] text-[#1F140D] border-[#F3DEC0]'
-                            : 'bg-[#FDF2F2] text-[#9B2226] border-[#E4A5A8] hover:bg-white'
-                        }`}
-                      >
-                        <AlertCircle className="w-4 h-4 shrink-0" />
-                        <span className="font-mono">{urgentCount}</span>
-                        <span>Perlu Perhatian</span>
-                      </button>
-                    )}
 
                     <button
                       type="button"
                       onClick={() => handleNavigateView('quicklinks')}
-                      className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#26180F]/90 hover:bg-[#472D1C] text-[#FAF4EA] border border-[#E2B574]/55 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-[#E2B574]"
+                      className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#26180F]/90 hover:bg-[#472D1C] text-[#FAF4EA] border border-[#E2B574]/55 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574]"
                     >
                       <span>Buka Catatan Link</span>
                       <ArrowRight className="w-3.5 h-3.5 text-[#E2B574]" />
@@ -386,26 +364,26 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Fast Client-Side Search Bar */}
+              {/* Fast Client-Side Search Bar & Grid/List View Toggle */}
               <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-[#6D533E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#6D533E] dark:text-[#BBA289] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <label htmlFor="vault-search-input" className="sr-only">
-                    Cari kompartemen brankas
+                    Cari tautan di brankas
                   </label>
                   <input
                     id="vault-search-input"
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari judul, tautan, nomor dokumen, nama kartu, username, atau isi catatan..."
-                    className="w-full min-h-[46px] pl-10 pr-12 py-2.5 rounded-xl border border-[#8E7458] bg-[#FFFDF9] text-sm text-[#1F140D] placeholder-[#6D533E] focus:border-[#8C5A1E] shadow-xs transition-colors duration-100"
+                    placeholder="Cari judul tautan, URL, atau pembuat..."
+                    className="w-full min-h-[48px] pl-10 pr-12 py-2.5 rounded-xl border border-[#8E7458] bg-[#FFFDF9] text-sm text-[#1F140D] placeholder-[#6D533E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] focus:border-[#8C5A1E] dark:border-[#9E8264] dark:bg-[#21150E] dark:text-[#F5EDE0] dark:placeholder-[#BBA289] dark:focus-visible:ring-[#E2B574] dark:focus:border-[#E2B574] shadow-xs transition-colors duration-100"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="min-w-[44px] min-h-[44px] absolute right-0.5 top-1/2 -translate-y-1/2 rounded-lg text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] inline-flex items-center justify-center cursor-pointer transition-colors duration-100"
+                      className="min-w-[44px] min-h-[44px] absolute right-0.5 top-1/2 -translate-y-1/2 rounded-lg text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#2B1C13] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] inline-flex items-center justify-center cursor-pointer transition-colors duration-100"
                       aria-label="Bersihkan pencarian"
                     >
                       <X className="w-4 h-4" />
@@ -413,30 +391,46 @@ export default function App() {
                   )}
                 </div>
 
-                {onlyUrgent && (
-                  <button
-                    type="button"
-                    onClick={() => setOnlyUrgent(false)}
-                    className="min-h-[46px] px-4 rounded-xl bg-[#FEF6E6] hover:bg-[#EFE6D8] text-[#8A4B08] border border-[#E2B574] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-100 cursor-pointer shrink-0"
+                <div className="flex items-center gap-2 shrink-0">
+                  {/* Grid / List View Segmented Control */}
+                  <div
+                    role="group"
+                    aria-label="Mode tampilan brankas"
+                    className="inline-flex items-center p-0.5 rounded-xl bg-[#EFE6D8] dark:bg-[#2B1C13] border border-[#8E7458]/75 dark:border-[#9E8264]/75 shrink-0"
                   >
-                    <span>Menampilkan Urgent</span>
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
+                    <button
+                      type="button"
+                      onClick={() => handleChangeViewMode('grid')}
+                      aria-pressed={viewMode === 'grid'}
+                      className={`min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation ${
+                        viewMode === 'grid'
+                          ? 'bg-[#26180F] text-[#FAF4EA] dark:bg-[#E2B574] dark:text-[#160E09] shadow-xs'
+                          : 'text-[#5A4332] hover:text-[#1F140D] hover:bg-[#FFFDF9]/80 dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#21150E]/80'
+                      }`}
+                    >
+                      <LayoutGrid className="w-4 h-4 shrink-0" />
+                      <span>Grid</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleChangeViewMode('list')}
+                      aria-pressed={viewMode === 'list'}
+                      className={`min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation ${
+                        viewMode === 'list'
+                          ? 'bg-[#26180F] text-[#FAF4EA] dark:bg-[#E2B574] dark:text-[#160E09] shadow-xs'
+                          : 'text-[#5A4332] hover:text-[#1F140D] hover:bg-[#FFFDF9]/80 dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#21150E]/80'
+                      }`}
+                    >
+                      <List className="w-4 h-4 shrink-0" />
+                      <span>Daftar</span>
+                    </button>
+                  </div>
+                </div>
               </div>
-
-              {/* Conditional Urgent Alert Ribbon */}
-              {!searchQuery && urgentCount > 0 && (
-                <UrgentAlertRibbon
-                  items={activeItems}
-                  onSelectUrgentFilter={() => setOnlyUrgent((prev) => !prev)}
-                  isCurrentFilterUrgent={onlyUrgent}
-                />
-              )}
 
               {/* Error Alert */}
               {error && (
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#FDF2F2] border border-[#9B2226]/35 text-[#9B2226] text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#FDF2F2] border border-[#9B2226]/35 text-[#9B2226] dark:bg-[#3B1517] dark:border-[#8C3B3F] dark:text-[#F8B4B4] text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-start gap-2.5">
                     <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
                     <span>{error}</span>
@@ -444,7 +438,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={loadItems}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#9B2226] hover:bg-[#7E1B1E] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-100 cursor-pointer shrink-0"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#9B2226] hover:bg-[#7E1B1E] text-white dark:bg-[#F8B4B4] dark:hover:bg-[#FCD2D2] dark:text-[#3B1517] text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B2226] dark:focus-visible:ring-[#F8B4B4] transition-colors duration-100 cursor-pointer shrink-0 touch-manipulation"
                   >
                     <RefreshCw className="w-4 h-4" />
                     <span>Coba Lagi</span>
@@ -455,25 +449,45 @@ export default function App() {
               {/* Loading State */}
               {loading && (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 text-sm font-medium text-[#5A4332]">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#8C5A1E]" />
-                    <span>Memuat kompartemen brankas...</span>
+                  <div className="flex items-center gap-2 text-sm font-medium text-[#5A4332] dark:text-[#D6C3AE]">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#8C5A1E] dark:text-[#E2B574]" />
+                    <span>Memuat tautan brankas...</span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-hidden="true">
-                    {[1, 2, 3, 4, 5, 6].map((idx) => (
-                      <div
-                        key={idx}
-                        className="h-44 rounded-2xl bg-[#FFFDF9] border border-[#DDD0BE] p-5 flex flex-col justify-between"
-                      >
-                        <div className="space-y-2.5">
-                          <div className="h-4 bg-[#EFE6D8] rounded-md w-3/4" />
-                          <div className="h-3 bg-[#EFE6D8] rounded-md w-1/2" />
-                          <div className="h-10 bg-[#F7F2EA] rounded-xl w-full mt-2" />
+                  {viewMode === 'list' ? (
+                    <div className="flex flex-col gap-2.5" aria-hidden="true">
+                      {[1, 2, 3, 4, 5].map((idx) => (
+                        <div
+                          key={idx}
+                          className="h-16 rounded-2xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] px-4 flex items-center justify-between gap-4"
+                        >
+                          <div className="flex items-center gap-3 flex-1">
+                            <div className="w-9 h-9 rounded-xl bg-[#EFE6D8] dark:bg-[#2B1C13] shrink-0" />
+                            <div className="space-y-2 flex-1 max-w-md">
+                              <div className="h-3.5 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-md w-2/3" />
+                              <div className="h-3 bg-[#F7F2EA] dark:bg-[#160E09] rounded-md w-1/3" />
+                            </div>
+                          </div>
+                          <div className="h-7 w-20 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-lg shrink-0" />
                         </div>
-                        <div className="h-3 bg-[#EFE6D8] rounded-md w-2/3" />
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-hidden="true">
+                      {[1, 2, 3, 4, 5, 6].map((idx) => (
+                        <div
+                          key={idx}
+                          className="h-44 rounded-2xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] p-5 flex flex-col justify-between"
+                        >
+                          <div className="space-y-2.5">
+                            <div className="h-4 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-md w-3/4" />
+                            <div className="h-3 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-md w-1/2" />
+                            <div className="h-10 bg-[#F7F2EA] dark:bg-[#160E09] rounded-xl w-full mt-2" />
+                          </div>
+                          <div className="h-3 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-md w-2/3" />
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -487,15 +501,22 @@ export default function App() {
                 />
               )}
 
-              {/* Compartments Grid */}
+              {/* Links Grid / List */}
               {!loading && !error && cleanDashboardItems.length > 0 && (
-                <section aria-label="Daftar kompartemen brankas">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <section aria-label="Daftar tautan brankas">
+                  <div
+                    className={
+                      viewMode === 'list'
+                        ? 'flex flex-col gap-2.5'
+                        : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'
+                    }
+                  >
                     {cleanDashboardItems.map((item) => (
                       <ItemCard
                         key={item.id}
                         item={item}
-                        isPrivacyMode={isPrivacyMode}
+                        viewMode={viewMode}
+                        onNotify={showToast}
                         onClick={(clickedItem) => setSelectedItemForPopup(clickedItem)}
                       />
                     ))}
@@ -512,7 +533,7 @@ export default function App() {
         </main>
 
         {/* Footer (Extra mobile bottom margin so fixed bottom nav never overlaps) */}
-        <footer className="border-t border-[#DDD0BE] bg-[#EFE6D8]/85 py-5 mb-16 md:mb-0 text-center text-xs text-[#5A4332] mt-auto relative">
+        <footer className="border-t border-[#DDD0BE] dark:border-[#432D1F] bg-[#EFE6D8]/85 dark:bg-[#1B110B]/90 py-5 mb-16 md:mb-0 text-center text-xs text-[#5A4332] dark:text-[#D6C3AE] mt-auto relative">
           <div
             aria-hidden="true"
             className="absolute top-0 left-0 right-0 h-[2px] opacity-75"
@@ -521,7 +542,7 @@ export default function App() {
             }}
           />
           <div className="max-w-6xl mx-auto px-4">
-            <p className="font-medium text-[#5A4332]">
+            <p className="font-medium text-[#5A4332] dark:text-[#D6C3AE]">
               Vaultra. Brankas Tautan dan Catatan Kayu.
             </p>
           </div>
@@ -531,22 +552,24 @@ export default function App() {
       {/* Compact Mobile Bottom Navigation Bar (md:hidden, 44px+ touch targets + safe area) */}
       <nav
         aria-label="Navigasi cepat seluler"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF9] border-t border-[#DDD0BE] shadow-[0_-4px_16px_rgba(31,20,13,0.08)] pb-[env(safe-area-inset-bottom)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF9] dark:bg-[#21150E] border-t border-[#DDD0BE] dark:border-[#432D1F] shadow-[0_-4px_16px_rgba(31,20,13,0.08)] dark:shadow-[0_-4px_16px_rgba(0,0,0,0.45)] pb-[env(safe-area-inset-bottom)]"
       >
         <div className="px-3 py-1.5 flex items-center justify-around gap-2">
           <button
             type="button"
             onClick={() => handleNavigateView('dashboard')}
             aria-current={currentView === 'dashboard' ? 'page' : undefined}
-            className={`flex-1 min-h-[48px] px-3 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors duration-100 cursor-pointer touch-manipulation ${
+            className={`flex-1 min-h-[48px] px-3 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation ${
               currentView === 'dashboard'
-                ? 'bg-[#26180F] text-[#FAF4EA] focus-visible:outline-[#E2B574]'
-                : 'text-[#5A4332] hover:bg-[#EFE6D8]'
+                ? 'bg-[#26180F] text-[#FAF4EA] dark:bg-[#E2B574] dark:text-[#160E09]'
+                : 'text-[#5A4332] hover:bg-[#EFE6D8] dark:text-[#D6C3AE] dark:hover:bg-[#2B1C13]'
             }`}
           >
             <LayoutGrid
               className={`w-4 h-4 ${
-                currentView === 'dashboard' ? 'text-[#E2B574]' : 'text-[#8C5A1E]'
+                currentView === 'dashboard'
+                  ? 'text-[#E2B574] dark:text-[#160E09]'
+                  : 'text-[#8C5A1E] dark:text-[#E2B574]'
               }`}
             />
             <span>Beranda</span>
@@ -556,8 +579,8 @@ export default function App() {
             <button
               type="button"
               onClick={handleOpenAddModal}
-              aria-label="Tambah item ke brankas"
-              className="min-w-[52px] min-h-[48px] px-3.5 rounded-xl bg-[#8C5A1E] hover:bg-[#7A4E1D] text-white border border-[#E2B574]/60 shadow-xs flex items-center justify-center transition-colors duration-100 cursor-pointer touch-manipulation"
+              aria-label="Tambah tautan ke brankas"
+              className="min-w-[52px] min-h-[48px] px-3.5 rounded-xl bg-[#8C5A1E] hover:bg-[#7A4E1D] text-white border border-[#E2B574]/60 dark:bg-[#E2B574] dark:hover:bg-[#ECC58D] dark:text-[#160E09] dark:border-[#F3DEC0] shadow-xs flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
             >
               <Plus className="w-5 h-5 stroke-[2.5]" />
             </button>
@@ -567,15 +590,17 @@ export default function App() {
             type="button"
             onClick={() => handleNavigateView('quicklinks')}
             aria-current={currentView === 'quicklinks' ? 'page' : undefined}
-            className={`flex-1 min-h-[48px] px-3 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors duration-100 cursor-pointer touch-manipulation ${
+            className={`flex-1 min-h-[48px] px-3 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation ${
               currentView === 'quicklinks'
-                ? 'bg-[#26180F] text-[#FAF4EA] focus-visible:outline-[#E2B574]'
-                : 'text-[#5A4332] hover:bg-[#EFE6D8]'
+                ? 'bg-[#26180F] text-[#FAF4EA] dark:bg-[#E2B574] dark:text-[#160E09]'
+                : 'text-[#5A4332] hover:bg-[#EFE6D8] dark:text-[#D6C3AE] dark:hover:bg-[#2B1C13]'
             }`}
           >
             <BookmarkPlus
               className={`w-4 h-4 ${
-                currentView === 'quicklinks' ? 'text-[#E2B574]' : 'text-[#8C5A1E]'
+                currentView === 'quicklinks'
+                  ? 'text-[#E2B574] dark:text-[#160E09]'
+                  : 'text-[#8C5A1E] dark:text-[#E2B574]'
               }`}
             />
             <span>Catatan Link</span>
@@ -583,7 +608,7 @@ export default function App() {
         </div>
       </nav>
 
-      {/* 3. Modal Form (Add & Edit) */}
+      {/* 3. Modal Form (Add & Edit Link) */}
       <ItemModal
         isOpen={isModalOpen}
         initialData={editingItem}
@@ -595,16 +620,14 @@ export default function App() {
         onSubmit={handleSaveItem}
       />
 
-      {/* 4. Pop-up Detail Modal with Quick Extend */}
+      {/* 4. Pop-up Link Detail Modal */}
       <ItemDetailModal
         isOpen={Boolean(selectedItemForPopup)}
         item={selectedItemForPopup}
         currentUser={currentUser}
-        isPrivacyMode={isPrivacyMode}
         onClose={() => setSelectedItemForPopup(null)}
         onEdit={handleStartEdit}
         onDelete={handleDeleteItem}
-        onItemUpdated={handleItemUpdated}
         onError={(msg) => showToast(msg, 'error')}
       />
 
@@ -612,7 +635,18 @@ export default function App() {
       <Toast
         message={toast.message}
         type={toast.type}
-        onClose={() => setToast({ message: '', type: 'success' })}
+        actionLabel={toast.actionLabel}
+        onAction={toast.onAction}
+        duration={toast.duration}
+        onClose={() =>
+          setToast({
+            message: '',
+            type: 'success',
+            actionLabel: null,
+            onAction: null,
+            duration: 3000,
+          })
+        }
       />
     </div>
   );

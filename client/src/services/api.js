@@ -32,16 +32,65 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+const VERCEL_500_FRIENDLY_MESSAGE =
+  'Layanan server sedang bermasalah (500). Periksa konfigurasi DATABASE_URL di server.';
+
+export function extractErrorMessage(error) {
+  const data = error?.response?.data;
+
+  if (typeof data === 'string' && data.trim()) {
+    const trimmed = data.trim();
+    if (trimmed.includes('FUNCTION_INVOCATION_FAILED')) {
+      return VERCEL_500_FRIENDLY_MESSAGE;
+    }
+    return trimmed.slice(0, 200);
+  }
+
+  if (data && typeof data === 'object') {
+    if (typeof data.error === 'string' && data.error.trim()) {
+      const trimmed = data.error.trim();
+      if (trimmed.includes('FUNCTION_INVOCATION_FAILED')) {
+        return VERCEL_500_FRIENDLY_MESSAGE;
+      }
+      return trimmed;
+    }
+
+    if (data.error && typeof data.error === 'object' && typeof data.error.message === 'string') {
+      const trimmed = data.error.message.trim();
+      if (trimmed.includes('FUNCTION_INVOCATION_FAILED')) {
+        return VERCEL_500_FRIENDLY_MESSAGE;
+      }
+      if (trimmed) {
+        return trimmed;
+      }
+    }
+
+    if (typeof data.message === 'string' && data.message.trim()) {
+      const trimmed = data.message.trim();
+      if (trimmed.includes('FUNCTION_INVOCATION_FAILED')) {
+        return VERCEL_500_FRIENDLY_MESSAGE;
+      }
+      return trimmed;
+    }
+  }
+
+  if (typeof error?.message === 'string' && error.message.trim()) {
+    const trimmed = error.message.trim();
+    if (trimmed.includes('FUNCTION_INVOCATION_FAILED')) {
+      return VERCEL_500_FRIENDLY_MESSAGE;
+    }
+    return trimmed;
+  }
+
+  return 'Terjadi kesalahan pada server';
+}
+
 apiClient.interceptors.response.use(
   (response) => response.data,
   (error) => {
-    const message =
-      error.response?.data?.error ||
-      error.response?.data?.message ||
-      error.message ||
-      'Terjadi kesalahan pada server';
+    const message = String(extractErrorMessage(error));
 
-    if (error.response?.status === 401) {
+    if (error?.response?.status === 401) {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('vaultra:unauthorized'));
       }
@@ -49,8 +98,8 @@ apiClient.interceptors.response.use(
 
     const enhancedError = new Error(message);
     enhancedError.normalizedMessage = message;
-    enhancedError.status = error.response?.status;
-    enhancedError.response = error.response;
+    enhancedError.status = error?.response?.status;
+    enhancedError.response = error?.response;
     return Promise.reject(enhancedError);
   }
 );

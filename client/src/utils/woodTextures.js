@@ -25,7 +25,8 @@ export const WOOD_PLANKS = [
 ];
 
 /**
- * Deterministic WebP wood texture selector based on an item id or string key.
+ * Deterministic WebP hardwood plank selector based on an item id or string seed
+ * (Walnut, Cedar, Oak, Maple, Smoked Timber).
  */
 export function getWoodPlank(seed = 0) {
   if (typeof seed === 'string') {

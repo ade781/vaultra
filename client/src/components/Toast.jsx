@@ -1,27 +1,55 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
 
-export default function Toast({ message, type = 'success', onClose }) {
+export default function Toast({
+  message,
+  type = 'success',
+  actionLabel = null,
+  onAction = null,
+  duration = 3000,
+  onClose,
+}) {
+  const effectiveDuration = typeof duration === 'number' && duration > 0 ? duration : 3000;
   const [isExiting, setIsExiting] = useState(false);
   const isPausedRef = useRef(false);
-  const remainingRef = useRef(3200);
+  const remainingRef = useRef(effectiveDuration);
   const progressBarRef = useRef(null);
+  const closeTimerRef = useRef(null);
 
   const handleClose = useCallback(() => {
     setIsExiting((prev) => {
       if (prev) return prev;
-      setTimeout(() => {
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+      }
+      closeTimerRef.current = setTimeout(() => {
+        closeTimerRef.current = null;
         if (onClose) onClose();
       }, 180);
       return true;
     });
   }, [onClose]);
 
+  const handleActionClick = () => {
+    const actionFn = onAction;
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (onClose) onClose();
+    if (actionFn) actionFn();
+  };
+
   useEffect(() => {
     if (!message) return;
 
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+
     setIsExiting(false);
-    remainingRef.current = 3200;
+    remainingRef.current = effectiveDuration;
     isPausedRef.current = false;
     if (progressBarRef.current) {
       progressBarRef.current.style.width = '100%';
@@ -36,7 +64,7 @@ export default function Toast({ message, type = 'success', onClose }) {
 
       if (!isPausedRef.current) {
         remainingRef.current -= delta;
-        const pct = Math.max(0, (remainingRef.current / 3200) * 100);
+        const pct = Math.max(0, (remainingRef.current / effectiveDuration) * 100);
         if (progressBarRef.current) {
           progressBarRef.current.style.width = `${pct}%`;
         }
@@ -54,18 +82,23 @@ export default function Toast({ message, type = 'success', onClose }) {
 
     return () => {
       if (animId) cancelAnimationFrame(animId);
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
     };
-  }, [message, handleClose]);
+  }, [message, type, actionLabel, onAction, effectiveDuration, handleClose]);
 
   if (!message) return null;
 
   const isSuccess = type === 'success';
+  const hasAction = Boolean(actionLabel && onAction);
 
   return (
     <div
       role={isSuccess ? 'status' : 'alert'}
       aria-live={isSuccess ? 'polite' : 'assertive'}
-      className={`fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 md:bottom-6 z-50 sm:max-w-sm transition-[opacity,transform] duration-200 ease-out ${
+      className={`fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 md:bottom-6 z-50 sm:max-w-md transition-[opacity,transform] duration-200 ease-out ${
         isExiting
           ? 'opacity-0 translate-y-2 pointer-events-none'
           : 'opacity-100 translate-y-0'
@@ -76,41 +109,63 @@ export default function Toast({ message, type = 'success', onClose }) {
       onMouseLeave={() => {
         isPausedRef.current = false;
       }}
+      onFocus={() => {
+        isPausedRef.current = true;
+      }}
+      onBlur={() => {
+        isPausedRef.current = false;
+      }}
     >
       <div
-        className={`relative overflow-hidden flex items-center justify-between gap-3 pl-4 pr-2 py-2.5 rounded-xl shadow-lg border text-sm font-medium ${
+        className={`relative overflow-hidden flex items-center justify-between gap-2.5 pl-4 pr-2 py-2.5 rounded-xl shadow-lg border text-sm font-medium ${
           isSuccess
-            ? 'bg-[#26180F] border-[#8C5A1E] text-[#FAF4EA]'
-            : 'bg-[#FDF2F2] border-[#9B2226]/40 text-[#9B2226]'
+            ? 'bg-[#26180F] text-[#FAF4EA] border-[#B48248]/60 dark:bg-[#2B1C13] dark:text-[#F5EDE0] dark:border-[#E2B574]/50'
+            : 'bg-[#FDF2F2] text-[#9B2226] border-[#E4A5A8] dark:bg-[#3B1517] dark:text-[#F8B4B4] dark:border-[#8C3B3F]'
         }`}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           {isSuccess ? (
             <CheckCircle2 className="w-4 h-4 text-[#E2B574] shrink-0" />
           ) : (
-            <AlertCircle className="w-4 h-4 text-[#9B2226] shrink-0" />
+            <AlertCircle className="w-4 h-4 text-[#9B2226] dark:text-[#F8B4B4] shrink-0" />
           )}
           <span className="leading-snug break-words">{message}</span>
         </div>
 
-        <button
-          type="button"
-          onClick={handleClose}
-          className={`min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center shrink-0 transition-colors duration-100 cursor-pointer ${
-            isSuccess
-              ? 'text-[#F3DEC0] hover:text-[#FAF4EA] hover:bg-white/10 focus-visible:outline-[#E2B574]'
-              : 'text-[#9B2226] hover:bg-[#9B2226]/10'
-          }`}
-          aria-label="Tutup notifikasi"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-1 shrink-0">
+          {hasAction && (
+            <button
+              type="button"
+              onClick={handleActionClick}
+              className={`min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-100 cursor-pointer touch-manipulation ${
+                isSuccess
+                  ? 'text-[#160E09] bg-[#E2B574] hover:bg-[#ECC58D] focus-visible:outline-[#FAF4EA]'
+                  : 'text-white bg-[#9B2226] hover:bg-[#7E1B1E] dark:text-[#3B1517] dark:bg-[#F8B4B4] dark:hover:bg-[#FCD2D2]'
+              }`}
+            >
+              {actionLabel}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={handleClose}
+            className={`min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center shrink-0 transition-colors duration-100 cursor-pointer touch-manipulation ${
+              isSuccess
+                ? 'text-[#F3DEC0] hover:text-[#FAF4EA] hover:bg-white/10 focus-visible:outline-[#E2B574]'
+                : 'text-[#9B2226] hover:bg-[#9B2226]/10 dark:text-[#F8B4B4] dark:hover:bg-white/10'
+            }`}
+            aria-label="Tutup notifikasi"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
         {/* Progress Bar */}
-        <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-black/15 overflow-hidden">
+        <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-black/15 dark:bg-white/10 overflow-hidden">
           <div
             ref={progressBarRef}
-            className={`h-full ${isSuccess ? 'bg-[#E2B574]' : 'bg-[#9B2226]'}`}
+            className={`h-full ${isSuccess ? 'bg-[#E2B574]' : 'bg-[#9B2226] dark:bg-[#F8B4B4]'}`}
             style={{ width: '100%', willChange: 'width' }}
           />
         </div>

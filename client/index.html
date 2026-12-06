@@ -6,11 +6,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vaultra | Brankas Tautan &amp; Catatan Kayu</title>
     <meta name="description" content="Simpan tautan penting, kompartemen pribadi, dan catatan teks cepat dalam ruang kerja berkayu Vaultra." />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('vaultra_theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.dataset.theme = 'dark';
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.dataset.theme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-[#F7F2EA] text-[#1F140D] antialiased selection:bg-[#E2B574]/40 selection:text-[#1F140D]">
+  <body class="bg-[#F7F2EA] text-[#1F140D] dark:bg-[#160E09] dark:text-[#F5EDE0] antialiased selection:bg-[#E2B574]/40 selection:text-[#1F140D] dark:selection:text-[#F5EDE0]">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
