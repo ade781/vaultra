@@ -7,7 +7,6 @@ import {
   Share2,
   CreditCard,
   FileText,
-  Receipt,
   Key,
   BookOpen,
   Link as LinkIcon,
@@ -21,18 +20,19 @@ import {
 } from 'lucide-react';
 import VaultraLogo from './VaultraLogo';
 import * as api from '../services/api';
-import { getExpiryDetails, addDaysOrYearsToDate, formatIDR } from '../utils/cardHelper';
+import { getExpiryDetails, addDaysOrYearsToDate } from '../utils/cardHelper';
+import { WOOD_MEDIA } from '../utils/woodTextures';
 
 const COMPARTMENT_TYPES = [
-  { id: 'link', label: 'Tautan Web', icon: LinkIcon, desc: 'URL, Google Drive, & tautan penting' },
-  { id: 'card_reminder', label: 'Masa Aktif Kartu', icon: CreditCard, desc: 'Reminder masa tenggang & SIM/ATM' },
-  { id: 'document', label: 'Dokumen & NIK', icon: FileText, desc: 'KTP, KK, SIM, & nomor identitas' },
-  { id: 'bill', label: 'Tagihan Rutin', icon: Receipt, desc: 'PLN, BPJS, Wi-Fi, & tempo bulanan' },
-  { id: 'credential', label: 'Kredensial & Kunci', icon: Key, desc: 'Akun, PIN, Token, & kunci akses' },
-  { id: 'note', label: 'Catatan Rahasia', icon: BookOpen, desc: 'Catatan memo terenkripsi & privat' },
+  { id: 'link', label: 'Tautan Web', icon: LinkIcon, desc: 'URL, Google Drive, dan tautan penting' },
+  { id: 'card_reminder', label: 'Masa Aktif Kartu', icon: CreditCard, desc: 'Pengingat masa aktif SIM dan kartu' },
+  { id: 'document', label: 'Dokumen & NIK', icon: FileText, desc: 'KTP, KK, SIM, dan nomor identitas' },
+  { id: 'credential', label: 'Kredensial & Kunci', icon: Key, desc: 'Akun, PIN, token, dan kunci akses' },
+  { id: 'note', label: 'Catatan Rahasia', icon: BookOpen, desc: 'Catatan memo dan arsip pribadi' },
 ];
 
-// Clean 1-card default for new card reminder entries
+const VALID_TYPES = new Set(COMPARTMENT_TYPES.map((t) => t.id));
+
 const DEFAULT_CARDS = [
   { id: '1', label: 'SIM 1 / Utama', lastDigits: '', expiryDate: '' },
 ];
@@ -66,13 +66,6 @@ export default function ItemModal({
   const [docExpiry, setDocExpiry] = useState('');
   const [docNotes, setDocNotes] = useState('');
 
-  // Type: Bill
-  const [billProvider, setBillProvider] = useState('');
-  const [billAccountNo, setBillAccountNo] = useState('');
-  const [billAmount, setBillAmount] = useState('');
-  const [billDueDate, setBillDueDate] = useState('');
-  const [billFrequency, setBillFrequency] = useState('Bulanan');
-
   // Type: Credential
   const [credUsername, setCredUsername] = useState('');
   const [credSecret, setCredSecret] = useState('');
@@ -101,11 +94,12 @@ export default function ItemModal({
     }
   }, [isOpen]);
 
-  // Fetch available users from backend once when modal opens (not while typing)
+  // Fetch available users once when modal opens for authenticated users (never while typing)
   useEffect(() => {
     let isMounted = true;
-    if (isOpen) {
-      api.getUsers()
+    if (isOpen && currentUser) {
+      api
+        .getUsers()
         .then((users) => {
           if (isMounted && Array.isArray(users)) {
             setUsersList(users);
@@ -114,17 +108,28 @@ export default function ItemModal({
         .catch(() => {
           if (isMounted) setUsersList([]);
         });
+    } else if (!currentUser) {
+      setUsersList([]);
     }
     return () => {
       isMounted = false;
     };
-  }, [isOpen]);
+  }, [isOpen, currentUser]);
+
+  // Force public access when user is not logged in
+  useEffect(() => {
+    if (!currentUser && isPrivate) {
+      setIsPrivate(false);
+      setSharedWith('');
+    }
+  }, [currentUser, isPrivate]);
 
   // Synchronize state when modal opens or initialData changes
   useEffect(() => {
     if (isOpen) {
       if (initialData) {
-        setType(initialData.type || 'link');
+        const resolvedType = VALID_TYPES.has(initialData.type) ? initialData.type : 'link';
+        setType(resolvedType);
         setTitle(initialData.title || '');
         setUrl(initialData.url || '');
         setCreator(
@@ -133,18 +138,17 @@ export default function ItemModal({
             : initialData.creator || ''
         );
         setSourceEmail(initialData.sourceEmail || '');
-        setIsPrivate(Boolean(initialData.isPrivate));
-        setSharedWith(initialData.sharedWith || '');
+        setIsPrivate(Boolean(currentUser && initialData.isPrivate));
+        setSharedWith(currentUser && initialData.isPrivate ? initialData.sharedWith || '' : '');
 
         const meta = initialData.metadata || {};
 
-        // Populate card_reminder metadata
         if (Array.isArray(meta.cards) && meta.cards.length > 0) {
           setCards(
             meta.cards.map((c, i) => ({
               id: c.id || String(Date.now() + i),
               label: c.label || '',
-              lastDigits: c.lastDigits || '',
+              lastDigits: c.lastDigits || c.last4 || '',
               expiryDate: c.expiryDate || '',
             }))
           );
@@ -152,31 +156,20 @@ export default function ItemModal({
           setCards(DEFAULT_CARDS);
         }
 
-        // Populate document metadata
         setDocType(meta.docType || 'KTP / NIK');
         setDocNumber(meta.docNumber || '');
         setDocHolder(meta.holderName || '');
         setDocExpiry(meta.expiryDate || '');
         setDocNotes(meta.notes || '');
 
-        // Populate bill metadata
-        setBillProvider(meta.provider || '');
-        setBillAccountNo(meta.accountNumber || '');
-        setBillAmount(meta.amount !== undefined ? String(meta.amount) : '');
-        setBillDueDate(meta.dueDate || '');
-        setBillFrequency(meta.frequency || 'Bulanan');
-
-        // Populate credential metadata
         setCredUsername(meta.username || '');
         setCredSecret(meta.secret || '');
         setCredNotes(meta.notes || '');
         setShowSecret(false);
 
-        // Populate note metadata
         setNoteCategory(meta.category || 'Pribadi');
         setNoteContent(meta.content || '');
       } else {
-        // Reset to pristine defaults
         setType('link');
         setTitle('');
         setUrl('');
@@ -191,12 +184,6 @@ export default function ItemModal({
         setDocHolder('');
         setDocExpiry('');
         setDocNotes('');
-
-        setBillProvider('');
-        setBillAccountNo('');
-        setBillAmount('');
-        setBillDueDate('');
-        setBillFrequency('Bulanan');
 
         setCredUsername('');
         setCredSecret('');
@@ -228,13 +215,11 @@ export default function ItemModal({
 
   const isEditing = Boolean(initialData && initialData.id);
 
-  // Helper to trigger error and scroll smoothly to top
   const triggerError = (msg) => {
     setError(msg);
     formRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Card Reminder Helpers
   const handleAddCard = () => {
     if (cards.length >= 10) return;
     const newId = String(Date.now());
@@ -254,7 +239,6 @@ export default function ItemModal({
       const updated = [...prev];
       if (field === 'lastDigits') {
         const rawDigits = value.replace(/\D/g, '');
-        // Perbaikan Pemotongan Digit Paste: Ambil 4 digit TERAKHIR
         const last4 = rawDigits.length > 4 ? rawDigits.slice(-4) : rawDigits;
         updated[index] = { ...updated[index], [field]: last4 };
       } else {
@@ -264,7 +248,6 @@ export default function ItemModal({
     });
   };
 
-  // Auto-Prefix URL onBlur
   const handleUrlBlur = () => {
     const trimmed = url.trim();
     if (trimmed && !/^https?:\/\//i.test(trimmed)) {
@@ -282,38 +265,55 @@ export default function ItemModal({
     }
 
     if (type === 'link' && !url.trim()) {
-      triggerError('Alamat link wajib diisi untuk tautan web');
+      triggerError('Alamat tautan wajib diisi untuk kompartemen Tautan Web');
       return;
     }
 
-    // Validation for guest user
     const resolvedCreator = currentUser
       ? currentUser.name || currentUser.username
       : creator.trim();
     if (!currentUser && (!resolvedCreator || resolvedCreator.toLowerCase() === 'anonim')) {
-      triggerError('Nama pembuat wajib diisi karena Anda belum login');
+      triggerError('Nama pembuat wajib diisi karena Anda belum masuk ke akun');
       return;
     }
 
-    // Auto-prefix URL if provided
     let resolvedUrl = url.trim() || null;
     if (resolvedUrl && !/^https?:\/\//i.test(resolvedUrl)) {
       resolvedUrl = `https://${resolvedUrl}`;
     }
 
-    // Build metadata payload based on type
     let metadataPayload = {};
 
     if (type === 'card_reminder') {
-      // Auto-Prune Kartu Kosong (Ghost Cards): hanya simpan jika lastDigits atau expiryDate terisi
-      const validCards = cards
-        .filter((c) => (c.lastDigits && c.lastDigits.trim()) || (c.expiryDate && c.expiryDate.trim()))
-        .map((c, i) => ({
-          id: c.id || String(i + 1),
-          label: c.label.trim() || `Kartu ${i + 1}`,
-          lastDigits: c.lastDigits.trim(),
-          expiryDate: c.expiryDate || null,
-        }));
+      const enteredCards = cards.filter(
+        (c) =>
+          (c.lastDigits && c.lastDigits.trim()) ||
+          (c.expiryDate && c.expiryDate.trim())
+      );
+
+      if (enteredCards.length === 0) {
+        triggerError('Setiap kartu wajib memiliki 4 digit terakhir dan tanggal kedaluwarsa');
+        return;
+      }
+
+      const hasIncompleteCard = enteredCards.some(
+        (c) =>
+          !/^\d{4}$/.test((c.lastDigits || '').trim()) ||
+          !(c.expiryDate && c.expiryDate.trim())
+      );
+
+      if (hasIncompleteCard) {
+        triggerError('Setiap kartu wajib memiliki 4 digit terakhir dan tanggal kedaluwarsa');
+        return;
+      }
+
+      const validCards = enteredCards.map((c, i) => ({
+        id: c.id || String(i + 1),
+        label: c.label.trim() || `Kartu ${i + 1}`,
+        lastDigits: c.lastDigits.trim(),
+        expiryDate: c.expiryDate.trim(),
+      }));
+
       metadataPayload = { cards: validCards };
       resolvedUrl = resolvedUrl || null;
     } else if (type === 'document') {
@@ -323,14 +323,6 @@ export default function ItemModal({
         holderName: docHolder.trim(),
         expiryDate: docExpiry || null,
         notes: docNotes.trim(),
-      };
-    } else if (type === 'bill') {
-      metadataPayload = {
-        provider: billProvider.trim(),
-        accountNumber: billAccountNo.trim(),
-        amount: billAmount ? Number(billAmount) : null,
-        dueDate: billDueDate || null,
-        frequency: billFrequency,
       };
     } else if (type === 'credential') {
       metadataPayload = {
@@ -345,6 +337,8 @@ export default function ItemModal({
       };
     }
 
+    const resolvedIsPrivate = Boolean(currentUser && isPrivate);
+
     try {
       setLoading(true);
       await onSubmit(
@@ -355,8 +349,8 @@ export default function ItemModal({
           metadata: metadataPayload,
           creator: resolvedCreator,
           sourceEmail: sourceEmail.trim() || null,
-          isPrivate: Boolean(isPrivate),
-          sharedWith: isPrivate && sharedWith.trim() ? sharedWith.trim() : null,
+          isPrivate: resolvedIsPrivate,
+          sharedWith: resolvedIsPrivate && sharedWith.trim() ? sharedWith.trim() : null,
         },
         initialData?.id
       );
@@ -368,9 +362,15 @@ export default function ItemModal({
     }
   };
 
+  const inputBaseClass =
+    'w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#8E7458] text-[#1F140D] text-sm placeholder-[#6D533E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] focus:border-[#8C5A1E] transition-colors duration-100';
+
+  const compactInputClass =
+    'w-full px-3 py-2 rounded-xl bg-[#FFFDF9] border border-[#8E7458] text-xs sm:text-sm text-[#1F140D] placeholder-[#6D533E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] focus:border-[#8C5A1E] transition-colors duration-100';
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#261C14]/60 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#1F140D]/65 overflow-y-auto"
       onClick={onClose}
     >
       <div
@@ -378,35 +378,32 @@ export default function ItemModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-compartment-title"
-        className="w-full max-w-2xl bg-[#FFFFFF] border-t sm:border border-[#E5DACB] shadow-2xl overflow-hidden fixed bottom-0 inset-x-0 rounded-t-3xl max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:rounded-3xl sm:max-h-[90vh] flex flex-col"
+        className="w-full max-w-2xl bg-[#FFFDF9] border-t sm:border border-[#DDD0BE] shadow-2xl overflow-hidden fixed bottom-0 inset-x-0 rounded-t-3xl max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:rounded-3xl sm:max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header with Vaultra Logo & Brass Inlay */}
+        {/* Modal Header Plaque with Smoked-Walnut WebP Texture */}
         <div
-          className="relative px-5 sm:px-6 py-4 sm:py-4.5 border-b border-[#3D271D]/60 flex items-center justify-between overflow-hidden shadow-sm shrink-0"
+          className="relative px-5 sm:px-6 py-4 border-b border-[#26180F] flex items-center justify-between overflow-hidden shrink-0"
           style={{
-            background: 'linear-gradient(135deg, #2D1A0E 0%, #3D2314 50%, #201107 100%)',
+            backgroundImage: `linear-gradient(135deg, rgba(28, 16, 9, 0.80) 0%, rgba(38, 24, 15, 0.88) 100%), url(${WOOD_MEDIA.grainWalnut})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
           }}
         >
-          {/* Top Brass Hairline Inlay */}
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#FFE3B3]/60 to-transparent pointer-events-none" />
+          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#E2B574]/60 to-transparent pointer-events-none" />
+          <div className="sm:hidden absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-[#FAF4EA]/35 pointer-events-none" />
 
-          {/* Mobile Sheet Grab Indicator */}
-          <div className="sm:hidden absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-white/30 pointer-events-none" />
-
-          <div className="flex items-center gap-3 relative z-10">
-            <VaultraLogo variant="icon" size={36} className="drop-shadow-md" />
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 id="modal-compartment-title" className="text-base sm:text-lg font-extrabold text-[#FAF8F5] drop-shadow-xs">
-                  {isEditing ? 'Perbarui Kompartemen Brankas' : 'Tambah ke Kompartemen Brankas'}
-                </h2>
-                <span className="text-[10px] font-mono font-bold bg-[#FFCC00]/20 text-[#FFE3B3] px-2 py-0.5 rounded-full border border-[#FFCC00]/30 hidden sm:inline-block">
-                  Vaultra Woodcraft
-                </span>
-              </div>
-              <span className="text-[11px] font-medium text-[#D4A373] block mt-0.5">
-                Simpan dan lindungi aset berharga Anda dalam brankas berkayu
+          <div className="flex items-center gap-3 relative z-10 min-w-0">
+            <VaultraLogo variant="icon" size={36} className="shrink-0" />
+            <div className="min-w-0">
+              <h2
+                id="modal-compartment-title"
+                className="font-display text-base sm:text-lg font-semibold text-[#FAF4EA] leading-snug truncate"
+              >
+                {isEditing ? 'Perbarui Kompartemen Brankas' : 'Tambah Kompartemen Brankas'}
+              </h2>
+              <span className="text-xs text-[#F3DEC0] block mt-0.5 truncate">
+                Simpan dan kelola catatan, kartu, dokumen, serta tautan penting Anda
               </span>
             </div>
           </div>
@@ -414,27 +411,30 @@ export default function ItemModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#E5DACB] hover:text-white hover:bg-white/10 transition-colors duration-100 cursor-pointer relative z-10"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#FAF4EA] hover:bg-[#FAF4EA]/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer relative z-10 shrink-0"
             aria-label="Tutup form"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Modal Scrollable Form Body */}
+        {/* Scrollable Form Body */}
         <form ref={formRef} onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
           {error && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-[#FDF2F2] border border-[#E4A5A8] text-[#9B2226] text-xs font-medium flex items-center gap-2"
+            >
+              <AlertCircle className="w-4 h-4 text-[#9B2226] shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          {/* 1. Selector Tipe Kompartemen */}
-          <div>
-            <label className="block text-xs font-bold text-[#261C14] mb-2 uppercase tracking-wider">
+          {/* 1. Selector Tipe Kompartemen (5 tipe) */}
+          <fieldset>
+            <legend className="block text-xs font-semibold text-[#1F140D] mb-2 uppercase tracking-wider">
               Pilih Jenis Kompartemen
-            </label>
+            </legend>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {COMPARTMENT_TYPES.map((t) => {
                 const IconComp = t.icon;
@@ -443,27 +443,36 @@ export default function ItemModal({
                   <button
                     key={t.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setType(t.id)}
-                    className={`flex items-start gap-2.5 p-2.5 sm:p-3 rounded-xl border text-left transition-colors duration-100 cursor-pointer ${
+                    className={`min-h-[44px] flex items-start gap-2.5 p-2.5 sm:p-3 rounded-xl border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] focus-visible:ring-offset-1 transition-colors duration-100 cursor-pointer ${
                       isSelected
-                        ? 'bg-[#2E1A0F] border-[#D49132] text-[#FFF4E0] shadow-md ring-1 ring-[#D49132]'
-                        : 'bg-[#FAF8F5] border-[#E5DACB] text-[#5C4533] hover:bg-[#F4ECE1]'
+                        ? 'bg-[#26180F] border-[#8C5A1E] text-[#FAF4EA] shadow-sm'
+                        : 'bg-[#FFFDF9] border-[#C9B7A0] text-[#5A4332] hover:bg-[#EFE6D8] hover:border-[#8E7458]'
                     }`}
                   >
                     <div
                       className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
                         isSelected
-                          ? 'bg-[#D49132] text-[#241208]'
-                          : 'bg-[#EFE8DD] text-[#7A583B]'
+                          ? 'bg-[#E2B574] text-[#1F140D]'
+                          : 'bg-[#EFE6D8] text-[#472D1C]'
                       }`}
                     >
                       <IconComp className="w-3.5 h-3.5 stroke-[2.2]" />
                     </div>
                     <div className="min-w-0">
-                      <span className={`text-xs font-bold block truncate ${isSelected ? 'text-[#FFE3B3]' : 'text-[#261C14]'}`}>
+                      <span
+                        className={`text-xs font-semibold block truncate ${
+                          isSelected ? 'text-[#FAF4EA]' : 'text-[#1F140D]'
+                        }`}
+                      >
                         {t.label}
                       </span>
-                      <span className={`text-[10px] block leading-tight mt-0.5 line-clamp-1 ${isSelected ? 'text-[#E5C39E]' : 'text-[#8C7460]'}`}>
+                      <span
+                        className={`text-[11px] block leading-tight mt-0.5 line-clamp-1 ${
+                          isSelected ? 'text-[#F3DEC0]' : 'text-[#6D533E]'
+                        }`}
+                      >
                         {t.desc}
                       </span>
                     </div>
@@ -471,12 +480,15 @@ export default function ItemModal({
                 );
               })}
             </div>
-          </div>
+          </fieldset>
 
           {/* 2. Judul Kompartemen (Wajib) */}
           <div>
-            <label htmlFor="modal-item-title" className="block text-xs font-bold text-[#261C14] mb-1.5 uppercase tracking-wider">
-              Judul Kompartemen <span className="text-rose-500">*</span>
+            <label
+              htmlFor="modal-item-title"
+              className="block text-xs font-semibold text-[#1F140D] mb-1.5 uppercase tracking-wider"
+            >
+              Judul Kompartemen <span className="text-[#9B2226]">*</span>
             </label>
             <input
               id="modal-item-title"
@@ -487,18 +499,16 @@ export default function ItemModal({
               onChange={(e) => setTitle(e.target.value)}
               placeholder={
                 type === 'card_reminder'
-                  ? 'Contoh: Masa Aktif SIM & Kartu Pribadi'
+                  ? 'Contoh: Masa Aktif SIM dan Kartu Pribadi'
                   : type === 'document'
-                  ? 'Contoh: KTP & Dokumen Kependudukan'
-                  : type === 'bill'
-                  ? 'Contoh: Tagihan Listrik & Internet Rumah'
+                  ? 'Contoh: KTP dan Dokumen Kependudukan'
                   : type === 'credential'
-                  ? 'Contoh: Akses Dashboard Server & Database'
+                  ? 'Contoh: Akses Dashboard Server'
                   : type === 'note'
-                  ? 'Contoh: Catatan Ide & Rencana Rahasia'
+                  ? 'Contoh: Catatan Rencana Pribadi'
                   : 'Contoh: Dokumen Proyek atau Google Drive'
               }
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E5DACB] text-[#261C14] text-sm placeholder-[#9E8C7C] focus:outline-none focus:ring-2 focus:ring-[#8C6239]/25 focus:border-[#8C6239] transition-colors duration-100"
+              className={inputBaseClass}
             />
           </div>
 
@@ -506,11 +516,11 @@ export default function ItemModal({
 
           {/* A. TIPE: CARD REMINDER */}
           {type === 'card_reminder' && (
-            <div className="p-4 rounded-2xl bg-[#FBF7F0] border border-[#DFC9B0] space-y-3">
+            <div className="p-4 rounded-2xl bg-[#F7F2EA] border border-[#DDD0BE] space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-[#8C6239]" />
-                  <span className="text-xs font-bold text-[#261C14] uppercase tracking-wider">
+                  <CreditCard className="w-4 h-4 text-[#8C5A1E]" />
+                  <span className="text-xs font-semibold text-[#1F140D] uppercase tracking-wider">
                     Daftar Kartu / Nomor ({cards.length}/10)
                   </span>
                 </div>
@@ -518,47 +528,81 @@ export default function ItemModal({
                   type="button"
                   onClick={handleAddCard}
                   disabled={cards.length >= 10}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#E5B57A] hover:bg-[#DCA765] text-[#24140B] border border-[#B48248]/60 shadow-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-100"
+                  className="min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#E2B574] hover:bg-[#D7A45E] text-[#1F140D] border border-[#8C5A1E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed transition-colors duration-100"
                 >
-                  <Plus className="w-3 h-3 stroke-[2.5]" />
-                  <span>Tambah Nomor (Maks 10)</span>
+                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <span>Tambah Nomor</span>
                 </button>
               </div>
 
-              {/* List Cards */}
-              <div className="space-y-2.5 pt-1">
+              <div className="space-y-3 pt-0.5">
                 {cards.map((card, idx) => {
                   const expiryInfo = getExpiryDetails(card.expiryDate);
                   const isLastCard = idx === cards.length - 1;
                   return (
                     <div
                       key={card.id || idx}
-                      className="p-3 rounded-xl bg-[#FFFFFF] border border-[#E5DACB] shadow-xs flex flex-col gap-2 relative"
+                      className="p-3 rounded-xl bg-[#FFFDF9] border border-[#C9B7A0] space-y-2.5"
                     >
-                      {/* Baris 1: Index, Label, 4 Digit Akhir, dan Tombol Hapus */}
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-mono font-bold text-[#8C6239] bg-[#F7EFE4] px-2 py-1 rounded-md shrink-0">
-                          #{idx + 1}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#5A4332] bg-[#EFE6D8] px-2 py-0.5 rounded-md border border-[#DDD0BE]">
+                          Kartu #{idx + 1}
                         </span>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${expiryInfo.badgeClass}`}
+                            title={expiryInfo.label}
+                          >
+                            {expiryInfo.status === 'expired' || expiryInfo.status === 'today' ? (
+                              <AlertCircle className="w-3 h-3" />
+                            ) : expiryInfo.status === 'warning' ? (
+                              <Clock className="w-3 h-3" />
+                            ) : expiryInfo.status === 'safe' || expiryInfo.status === 'attention' ? (
+                              <CheckCircle2 className="w-3 h-3" />
+                            ) : null}
+                            <span>{expiryInfo.shortLabel || expiryInfo.label}</span>
+                          </span>
+                          {cards.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveCard(idx)}
+                              className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg text-[#6D533E] hover:text-[#9B2226] hover:bg-[#FDF2F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer shrink-0"
+                              title="Hapus nomor ini"
+                              aria-label={`Hapus kartu #${idx + 1}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
 
-                        {/* Label Kartu */}
-                        <div className="flex-1 min-w-[120px]">
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <div className="sm:col-span-5">
+                          <label
+                            htmlFor={`card-label-${card.id || idx}`}
+                            className="block text-[11px] font-semibold text-[#5A4332] mb-1"
+                          >
+                            Label Kartu
+                          </label>
                           <input
                             id={`card-label-${card.id || idx}`}
-                            aria-label={`Label Kartu #${idx + 1}`}
                             type="text"
                             value={card.label}
                             onChange={(e) => handleCardChange(idx, 'label', e.target.value)}
-                            placeholder="Label (SIM 1, BCA, dll.)"
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#DEC8B0] text-xs text-[#261C14] placeholder-[#A48F7E] focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100 font-medium"
+                            placeholder="SIM 1, BCA, Mandiri"
+                            className={compactInputClass}
                           />
                         </div>
 
-                        {/* 4 Digit Terakhir */}
-                        <div className="w-28 shrink-0">
+                        <div className="sm:col-span-3">
+                          <label
+                            htmlFor={`card-digits-${card.id || idx}`}
+                            className="block text-[11px] font-semibold text-[#5A4332] mb-1"
+                          >
+                            4 Digit Akhir <span className="text-[#9B2226]">*</span>
+                          </label>
                           <input
                             id={`card-digits-${card.id || idx}`}
-                            aria-label={`4 Digit Akhir Kartu #${idx + 1}`}
                             type="text"
                             inputMode="numeric"
                             maxLength={4}
@@ -573,115 +617,90 @@ export default function ItemModal({
                               }
                             }}
                             onWheel={(e) => e.target.blur()}
-                            placeholder="4 Digit Akhir"
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#DEC8B0] text-xs text-[#261C14] placeholder-[#A48F7E] font-mono tracking-wider focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100 text-center"
+                            placeholder="1234"
+                            className={`${compactInputClass} font-mono tracking-wider text-center`}
                           />
                         </div>
 
-                        {/* Tombol Hapus Baris */}
-                        {cards.length > 1 && (
-                          <button
-                            type="button"
-                            tabIndex={-1}
-                            onClick={() => handleRemoveCard(idx)}
-                            className="p-1.5 rounded-lg text-[#9E8C7C] hover:text-rose-600 hover:bg-rose-50 transition-colors duration-100 cursor-pointer shrink-0"
-                            title="Hapus nomor ini"
+                        <div className="sm:col-span-4">
+                          <label
+                            htmlFor={`card-expiry-${card.id || idx}`}
+                            className="block text-[11px] font-semibold text-[#5A4332] mb-1"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
-
-                      {/* Baris 2: Tanggal Kedaluwarsa, Quick Date Presets, & Badge Status */}
-                      <div className="flex items-center justify-between flex-wrap gap-2 pt-0.5">
-                        <div className="flex items-center gap-1.5 flex-wrap">
+                            Kedaluwarsa <span className="text-[#9B2226]">*</span>
+                          </label>
                           <input
                             id={`card-expiry-${card.id || idx}`}
-                            aria-label={`Tanggal Kedaluwarsa Kartu #${idx + 1}`}
                             type="date"
                             value={card.expiryDate}
                             onChange={(e) => handleCardChange(idx, 'expiryDate', e.target.value)}
                             onKeyDown={(e) => {
-                              if (e.key === 'Enter') {
-                                if (isLastCard && cards.length < 10) {
-                                  e.preventDefault();
-                                  handleAddCard();
-                                }
+                              if (e.key === 'Enter' && isLastCard && cards.length < 10) {
+                                e.preventDefault();
+                                handleAddCard();
                               }
                             }}
-                            className="w-36 px-2 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#DEC8B0] text-xs text-[#261C14] focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100"
+                            className={`${compactInputClass} font-mono`}
                           />
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              tabIndex={-1}
-                              onClick={() => handleCardChange(idx, 'expiryDate', addDaysOrYearsToDate(card.expiryDate, { days: 30 }))}
-                              className="px-2 py-1 rounded-md text-[10px] font-semibold bg-[#F5EEDB] hover:bg-[#EADBCE] text-[#5C4533] border border-[#DEC8B0] transition-colors duration-100 cursor-pointer whitespace-nowrap active:scale-95"
-                              title="Tambah 30 Hari"
-                            >
-                              +30 Hari
-                            </button>
-                            <button
-                              type="button"
-                              tabIndex={-1}
-                              onClick={() => handleCardChange(idx, 'expiryDate', addDaysOrYearsToDate(card.expiryDate, { days: 60 }))}
-                              className="px-2 py-1 rounded-md text-[10px] font-semibold bg-[#F5EEDB] hover:bg-[#EADBCE] text-[#5C4533] border border-[#DEC8B0] transition-colors duration-100 cursor-pointer whitespace-nowrap active:scale-95"
-                              title="Tambah 60 Hari"
-                            >
-                              +60 Hari
-                            </button>
-                            <button
-                              type="button"
-                              tabIndex={-1}
-                              onClick={() => handleCardChange(idx, 'expiryDate', addDaysOrYearsToDate(card.expiryDate, { years: 1 }))}
-                              className="px-2 py-1 rounded-md text-[10px] font-semibold bg-[#F5EEDB] hover:bg-[#EADBCE] text-[#5C4533] border border-[#DEC8B0] transition-colors duration-100 cursor-pointer whitespace-nowrap active:scale-95"
-                              title="Tambah 1 Tahun"
-                            >
-                              +1 Tahun
-                            </button>
-                          </div>
                         </div>
+                      </div>
 
-                        {/* Badge Preview Status */}
-                        <div className="shrink-0">
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold border ${expiryInfo.badgeClass}`}
-                            title={expiryInfo.label}
-                          >
-                            {expiryInfo.status === 'expired' || expiryInfo.status === 'today' ? (
-                              <AlertCircle className="w-3 h-3" />
-                            ) : expiryInfo.status === 'warning' ? (
-                              <Clock className="w-3 h-3" />
-                            ) : expiryInfo.status === 'safe' || expiryInfo.status === 'attention' ? (
-                              <CheckCircle2 className="w-3 h-3" />
-                            ) : null}
-                            <span>{expiryInfo.shortLabel || expiryInfo.label}</span>
-                          </span>
-                        </div>
+                      <div className="flex items-center flex-wrap gap-1.5 pt-0.5">
+                        <span className="text-[11px] text-[#6D533E] mr-1">Perpanjang cepat:</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCardChange(idx, 'expiryDate', addDaysOrYearsToDate(card.expiryDate, { days: 30 }))
+                          }
+                          className="min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg text-xs sm:text-[11px] font-semibold bg-[#EFE6D8] hover:bg-[#DDD0BE] text-[#1F140D] border border-[#8E7458] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer whitespace-nowrap"
+                          title="Tambah 30 Hari"
+                        >
+                          +30 Hari
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCardChange(idx, 'expiryDate', addDaysOrYearsToDate(card.expiryDate, { days: 60 }))
+                          }
+                          className="min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg text-xs sm:text-[11px] font-semibold bg-[#EFE6D8] hover:bg-[#DDD0BE] text-[#1F140D] border border-[#8E7458] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer whitespace-nowrap"
+                          title="Tambah 60 Hari"
+                        >
+                          +60 Hari
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCardChange(idx, 'expiryDate', addDaysOrYearsToDate(card.expiryDate, { years: 1 }))
+                          }
+                          className="min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg text-xs sm:text-[11px] font-semibold bg-[#EFE6D8] hover:bg-[#DDD0BE] text-[#1F140D] border border-[#8E7458] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer whitespace-nowrap"
+                          title="Tambah 1 Tahun"
+                        >
+                          +1 Tahun
+                        </button>
                       </div>
                     </div>
                   );
                 })}
               </div>
-              <span className="text-[11px] text-[#8C6239] block mt-1">
-                Catatan: Masukkan 4 digit terakhir untuk identifikasi kartu tanpa menyimpan nomor kartu penuh.
-              </span>
+              <p className="text-xs text-[#5A4332]">
+                Masukkan 4 digit terakhir dan tanggal kedaluwarsa untuk setiap kartu yang ingin dipantau.
+              </p>
             </div>
           )}
 
           {/* B. TIPE: DOKUMEN & NIK */}
           {type === 'document' && (
-            <div className="p-4 rounded-2xl bg-[#FBF7F0] border border-[#DFC9B0] space-y-3">
+            <div className="p-4 rounded-2xl bg-[#F7F2EA] border border-[#DDD0BE] space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="doc-type" className="block text-xs font-bold text-[#261C14] mb-1 uppercase tracking-wider">
+                  <label htmlFor="doc-type" className="block text-xs font-semibold text-[#1F140D] mb-1 uppercase tracking-wider">
                     Jenis Dokumen
                   </label>
                   <select
                     id="doc-type"
                     value={docType}
                     onChange={(e) => setDocType(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] font-medium focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100"
+                    className={`${compactInputClass} font-medium cursor-pointer`}
                   >
                     <option value="KTP / NIK">KTP / NIK</option>
                     <option value="Kartu Keluarga (KK)">Kartu Keluarga (KK)</option>
@@ -694,7 +713,7 @@ export default function ItemModal({
                 </div>
 
                 <div>
-                  <label htmlFor="doc-number" className="block text-xs font-bold text-[#261C14] mb-1 uppercase tracking-wider">
+                  <label htmlFor="doc-number" className="block text-xs font-semibold text-[#1F140D] mb-1 uppercase tracking-wider">
                     Nomor Dokumen / NIK
                   </label>
                   <input
@@ -703,14 +722,14 @@ export default function ItemModal({
                     value={docNumber}
                     onChange={(e) => setDocNumber(e.target.value)}
                     placeholder="Contoh: 3201012345670001"
-                    className="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] font-mono placeholder-[#A48F7E] focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100"
+                    className={`${compactInputClass} font-mono`}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="doc-holder" className="block text-xs font-bold text-[#261C14] mb-1 uppercase tracking-wider">
+                  <label htmlFor="doc-holder" className="block text-xs font-semibold text-[#1F140D] mb-1 uppercase tracking-wider">
                     Nama Pemilik Dokumen
                   </label>
                   <input
@@ -718,58 +737,50 @@ export default function ItemModal({
                     type="text"
                     value={docHolder}
                     onChange={(e) => setDocHolder(e.target.value)}
-                    placeholder="Nama sesuai KTP/identitas"
-                    className="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] placeholder-[#A48F7E] focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100"
+                    placeholder="Nama sesuai KTP atau identitas"
+                    className={compactInputClass}
                   />
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1 gap-1 flex-wrap">
-                    <label htmlFor="doc-expiry" className="block text-xs font-bold text-[#261C14] uppercase tracking-wider">
-                      Masa Berlaku (Kosongkan jika Seumur Hidup)
-                    </label>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        tabIndex={-1}
-                        onClick={() => setDocExpiry(addDaysOrYearsToDate(docExpiry, { days: 30 }))}
-                        className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#F5EEDB] hover:bg-[#EADBCE] text-[#5C4533] border border-[#DEC8B0] transition-colors duration-100 cursor-pointer whitespace-nowrap active:scale-95"
-                        title="Tambah 30 Hari"
-                      >
-                        +30 Hari
-                      </button>
-                      <button
-                        type="button"
-                        tabIndex={-1}
-                        onClick={() => setDocExpiry(addDaysOrYearsToDate(docExpiry, { days: 60 }))}
-                        className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#F5EEDB] hover:bg-[#EADBCE] text-[#5C4533] border border-[#DEC8B0] transition-colors duration-100 cursor-pointer whitespace-nowrap active:scale-95"
-                        title="Tambah 60 Hari"
-                      >
-                        +60 Hari
-                      </button>
-                      <button
-                        type="button"
-                        tabIndex={-1}
-                        onClick={() => setDocExpiry(addDaysOrYearsToDate(docExpiry, { years: 1 }))}
-                        className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#F5EEDB] hover:bg-[#EADBCE] text-[#5C4533] border border-[#DEC8B0] transition-colors duration-100 cursor-pointer whitespace-nowrap active:scale-95"
-                        title="Tambah 1 Tahun"
-                      >
-                        +1 Tahun
-                      </button>
-                    </div>
-                  </div>
+                  <label htmlFor="doc-expiry" className="block text-xs font-semibold text-[#1F140D] mb-1 uppercase tracking-wider">
+                    Masa Berlaku (Opsional)
+                  </label>
                   <input
                     id="doc-expiry"
                     type="date"
                     value={docExpiry}
                     onChange={(e) => setDocExpiry(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100"
+                    className={`${compactInputClass} font-mono`}
                   />
+                  <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setDocExpiry(addDaysOrYearsToDate(docExpiry, { days: 30 }))}
+                      className="min-h-[44px] sm:min-h-[30px] px-2 py-1 rounded-lg text-xs sm:text-[11px] font-semibold bg-[#EFE6D8] hover:bg-[#DDD0BE] text-[#1F140D] border border-[#8E7458] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer whitespace-nowrap"
+                    >
+                      +30 Hari
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDocExpiry(addDaysOrYearsToDate(docExpiry, { days: 60 }))}
+                      className="min-h-[44px] sm:min-h-[30px] px-2 py-1 rounded-lg text-xs sm:text-[11px] font-semibold bg-[#EFE6D8] hover:bg-[#DDD0BE] text-[#1F140D] border border-[#8E7458] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer whitespace-nowrap"
+                    >
+                      +60 Hari
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDocExpiry(addDaysOrYearsToDate(docExpiry, { years: 1 }))}
+                      className="min-h-[44px] sm:min-h-[30px] px-2 py-1 rounded-lg text-xs sm:text-[11px] font-semibold bg-[#EFE6D8] hover:bg-[#DDD0BE] text-[#1F140D] border border-[#8E7458] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer whitespace-nowrap"
+                    >
+                      +1 Tahun
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <div>
-                <label htmlFor="doc-notes" className="block text-xs font-bold text-[#261C14] mb-1 uppercase tracking-wider">
+                <label htmlFor="doc-notes" className="block text-xs font-semibold text-[#1F140D] mb-1 uppercase tracking-wider">
                   Catatan Tambahan
                 </label>
                 <input
@@ -777,138 +788,19 @@ export default function ItemModal({
                   type="text"
                   value={docNotes}
                   onChange={(e) => setDocNotes(e.target.value)}
-                  placeholder="Tempat terbit, kode wilayah, dll."
-                  className="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] placeholder-[#A48F7E] focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100"
+                  placeholder="Tempat terbit, kode wilayah, atau catatan lain"
+                  className={compactInputClass}
                 />
               </div>
             </div>
           )}
 
-          {/* C. TIPE: TAGIHAN RUTIN */}
-          {type === 'bill' && (
-            <div className="p-4 rounded-2xl bg-[#FBF7F0] border border-[#DFC9B0] space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="bill-provider" className="block text-xs font-bold text-[#261C14] mb-1 uppercase tracking-wider">
-                    Penyedia / Layanan
-                  </label>
-                  <input
-                    id="bill-provider"
-                    type="text"
-                    value={billProvider}
-                    onChange={(e) => setBillProvider(e.target.value)}
-                    placeholder="Contoh: PLN Pascabayar, IndiHome, BPJS"
-                    className="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] placeholder-[#A48F7E] focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="bill-account-no" className="block text-xs font-bold text-[#261C14] mb-1 uppercase tracking-wider">
-                    Nomor Pelanggan / Rekening
-                  </label>
-                  <input
-                    id="bill-account-no"
-                    type="text"
-                    value={billAccountNo}
-                    onChange={(e) => setBillAccountNo(e.target.value)}
-                    placeholder="ID Pelanggan / Nomor Virtual"
-                    className="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] font-mono placeholder-[#A48F7E] focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label htmlFor="bill-amount" className="block text-xs font-bold text-[#261C14] mb-1 uppercase tracking-wider">
-                    Estimasi Nominal (Rp)
-                  </label>
-                  <input
-                    id="bill-amount"
-                    type="number"
-                    inputMode="numeric"
-                    value={billAmount}
-                    onChange={(e) => setBillAmount(e.target.value)}
-                    onWheel={(e) => e.target.blur()}
-                    placeholder="Contoh: 250000"
-                    className="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] placeholder-[#A48F7E] focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100 font-mono"
-                  />
-                  {billAmount && (
-                    <div className="mt-1 flex items-center gap-1.5 text-[11px] font-bold text-[#8C6239] bg-[#F7EFE4] px-2 py-0.5 rounded-md border border-[#DFC9B0] w-fit">
-                      <span>Preview:</span>
-                      <span className="font-mono">{formatIDR(billAmount)}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1 gap-1 flex-wrap">
-                    <label htmlFor="bill-due-date" className="block text-xs font-bold text-[#261C14] uppercase tracking-wider">
-                      Tanggal Jatuh Tempo
-                    </label>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        tabIndex={-1}
-                        onClick={() => setBillDueDate(addDaysOrYearsToDate(billDueDate, { days: 30 }))}
-                        className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#F5EEDB] hover:bg-[#EADBCE] text-[#5C4533] border border-[#DEC8B0] transition-colors duration-100 cursor-pointer whitespace-nowrap active:scale-95"
-                        title="Tambah 30 Hari"
-                      >
-                        +30 Hari
-                      </button>
-                      <button
-                        type="button"
-                        tabIndex={-1}
-                        onClick={() => setBillDueDate(addDaysOrYearsToDate(billDueDate, { days: 60 }))}
-                        className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#F5EEDB] hover:bg-[#EADBCE] text-[#5C4533] border border-[#DEC8B0] transition-colors duration-100 cursor-pointer whitespace-nowrap active:scale-95"
-                        title="Tambah 60 Hari"
-                      >
-                        +60 Hari
-                      </button>
-                      <button
-                        type="button"
-                        tabIndex={-1}
-                        onClick={() => setBillDueDate(addDaysOrYearsToDate(billDueDate, { years: 1 }))}
-                        className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#F5EEDB] hover:bg-[#EADBCE] text-[#5C4533] border border-[#DEC8B0] transition-colors duration-100 cursor-pointer whitespace-nowrap active:scale-95"
-                        title="Tambah 1 Tahun"
-                      >
-                        +1 Tahun
-                      </button>
-                    </div>
-                  </div>
-                  <input
-                    id="bill-due-date"
-                    type="date"
-                    value={billDueDate}
-                    onChange={(e) => setBillDueDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="bill-frequency" className="block text-xs font-bold text-[#261C14] mb-1 uppercase tracking-wider">
-                    Frekuensi
-                  </label>
-                  <select
-                    id="bill-frequency"
-                    value={billFrequency}
-                    onChange={(e) => setBillFrequency(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] font-medium focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100"
-                  >
-                    <option value="Bulanan">Bulanan</option>
-                    <option value="Tahunan">Tahunan</option>
-                    <option value="Sekali Bayar">Sekali Bayar</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* D. TIPE: KREDENSIAL & KUNCI */}
+          {/* C. TIPE: KREDENSIAL & KUNCI */}
           {type === 'credential' && (
-            <div className="p-4 rounded-2xl bg-[#FBF7F0] border border-[#DFC9B0] space-y-3">
+            <div className="p-4 rounded-2xl bg-[#F7F2EA] border border-[#DDD0BE] space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="cred-username" className="block text-xs font-bold text-[#261C14] mb-1 uppercase tracking-wider">
+                  <label htmlFor="cred-username" className="block text-xs font-semibold text-[#1F140D] mb-1 uppercase tracking-wider">
                     Akun / Email / Username
                   </label>
                   <input
@@ -916,13 +808,13 @@ export default function ItemModal({
                     type="text"
                     value={credUsername}
                     onChange={(e) => setCredUsername(e.target.value)}
-                    placeholder="user@perusahaan.com / admin"
-                    className="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] font-mono placeholder-[#A48F7E] focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100"
+                    placeholder="user@perusahaan.com"
+                    className={`${compactInputClass} font-mono`}
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="cred-secret" className="block text-xs font-bold text-[#261C14] mb-1 uppercase tracking-wider">
+                  <label htmlFor="cred-secret" className="block text-xs font-semibold text-[#1F140D] mb-1 uppercase tracking-wider">
                     Sandi / Kunci Rahasia / Token
                   </label>
                   <div className="relative">
@@ -931,15 +823,15 @@ export default function ItemModal({
                       type={showSecret ? 'text' : 'password'}
                       value={credSecret}
                       onChange={(e) => setCredSecret(e.target.value)}
-                      placeholder="••••••••••••"
-                      className="w-full px-3 py-2 pr-10 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] font-mono placeholder-[#A48F7E] focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100"
+                      placeholder="Masukkan kata sandi atau token"
+                      className={`${compactInputClass} pr-12 font-mono`}
                     />
                     <button
                       type="button"
-                      tabIndex={-1}
                       onClick={() => setShowSecret((prev) => !prev)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#8C7460] hover:text-[#261C14] cursor-pointer"
+                      className="absolute inset-y-0 right-0 min-w-[44px] flex items-center justify-center text-[#5A4332] hover:text-[#1F140D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] rounded-r-xl transition-colors duration-100 cursor-pointer"
                       title={showSecret ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
+                      aria-label={showSecret ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
                     >
                       {showSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -948,26 +840,26 @@ export default function ItemModal({
               </div>
 
               <div>
-                <label htmlFor="cred-notes" className="block text-xs font-bold text-[#261C14] mb-1 uppercase tracking-wider">
-                  Catatan Kredensial / Recovery Code
+                <label htmlFor="cred-notes" className="block text-xs font-semibold text-[#1F140D] mb-1 uppercase tracking-wider">
+                  Catatan Kredensial / Kode Pemulihan
                 </label>
                 <input
                   id="cred-notes"
                   type="text"
                   value={credNotes}
                   onChange={(e) => setCredNotes(e.target.value)}
-                  placeholder="Kode cadangan 2FA, port, atau environment"
-                  className="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] placeholder-[#A48F7E] focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100"
+                  placeholder="Kode cadangan 2FA, port, atau lingkungan server"
+                  className={compactInputClass}
                 />
               </div>
             </div>
           )}
 
-          {/* E. TIPE: CATATAN RAHASIA */}
+          {/* D. TIPE: CATATAN RAHASIA */}
           {type === 'note' && (
-            <div className="p-4 rounded-2xl bg-[#FBF7F0] border border-[#DFC9B0] space-y-3">
+            <div className="p-4 rounded-2xl bg-[#F7F2EA] border border-[#DDD0BE] space-y-3">
               <div>
-                <label htmlFor="note-category" className="block text-xs font-bold text-[#261C14] mb-1 uppercase tracking-wider">
+                <label htmlFor="note-category" className="block text-xs font-semibold text-[#1F140D] mb-1 uppercase tracking-wider">
                   Kategori Catatan
                 </label>
                 <input
@@ -975,13 +867,13 @@ export default function ItemModal({
                   type="text"
                   value={noteCategory}
                   onChange={(e) => setNoteCategory(e.target.value)}
-                  placeholder="Contoh: Ide Proyek, PIN Brankas, Rencana 2026"
-                  className="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] placeholder-[#A48F7E] focus:outline-none focus:ring-1 focus:ring-[#8C6239] transition-colors duration-100"
+                  placeholder="Contoh: Ide Proyek, PIN Brankas, Rencana"
+                  className={compactInputClass}
                 />
               </div>
 
               <div>
-                <label htmlFor="note-content" className="block text-xs font-bold text-[#261C14] mb-1 uppercase tracking-wider">
+                <label htmlFor="note-content" className="block text-xs font-semibold text-[#1F140D] mb-1 uppercase tracking-wider">
                   Isi Catatan Rahasia
                 </label>
                 <textarea
@@ -990,20 +882,25 @@ export default function ItemModal({
                   value={noteContent}
                   onChange={(e) => setNoteContent(e.target.value)}
                   placeholder="Tuliskan catatan penting Anda di sini..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs sm:text-sm text-[#261C14] placeholder-[#A48F7E] focus:outline-none focus:ring-2 focus:ring-[#8C6239]/25 focus:border-[#8C6239] transition-colors duration-100 font-sans"
+                  className={`${inputBaseClass} text-xs sm:text-sm`}
                 />
               </div>
             </div>
           )}
 
-          {/* F. TIPE: LINK WEB / URL (atau opsional link untuk kompartemen lain) */}
-          {(type === 'link' || type === 'bill' || type === 'credential') && (
+          {/* E. LINK WEB / URL (Wajib untuk link, opsional untuk credential) */}
+          {(type === 'link' || type === 'credential') && (
             <div>
-              <label htmlFor="item-url" className="block text-xs font-bold text-[#261C14] mb-1.5 uppercase tracking-wider">
+              <label
+                htmlFor="item-url"
+                className="block text-xs font-semibold text-[#1F140D] mb-1.5 uppercase tracking-wider"
+              >
                 {type === 'link' ? (
-                  <>Link URL <span className="text-rose-500">*</span></>
+                  <>
+                    Alamat Tautan <span className="text-[#9B2226]">*</span>
+                  </>
                 ) : (
-                  <>Link Web / Portal Terkait (Opsional)</>
+                  <>Tautan Portal Terkait (Opsional)</>
                 )}
               </label>
               <input
@@ -1014,7 +911,7 @@ export default function ItemModal({
                 onChange={(e) => setUrl(e.target.value)}
                 onBlur={handleUrlBlur}
                 placeholder={type === 'link' ? 'https://drive.google.com/...' : 'https://portal.layanan.com'}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E5DACB] text-[#261C14] text-xs sm:text-sm placeholder-[#9E8C7C] focus:outline-none focus:ring-2 focus:ring-[#8C6239]/25 focus:border-[#8C6239] transition-colors duration-100 font-mono"
+                className={`${inputBaseClass} font-mono text-xs sm:text-sm`}
               />
             </div>
           )}
@@ -1025,10 +922,13 @@ export default function ItemModal({
               {currentUser ? (
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="item-creator-readonly" className="text-xs font-bold text-[#261C14] uppercase tracking-wider">
+                    <label
+                      htmlFor="item-creator-readonly"
+                      className="text-xs font-semibold text-[#1F140D] uppercase tracking-wider"
+                    >
                       Pembuat
                     </label>
-                    <span className="text-[10px] font-bold text-[#4A6B3D] bg-[#F0F6EE] px-1.5 py-0.5 rounded border border-[#4A6B3D]/30">
+                    <span className="text-[11px] font-semibold text-[#1B5E38] bg-[#EEF7F1] px-2 py-0.5 rounded-full border border-[#9ECFB2]">
                       Otomatis
                     </span>
                   </div>
@@ -1038,9 +938,9 @@ export default function ItemModal({
                       type="text"
                       readOnly
                       value={currentUser.name || currentUser.username}
-                      className="w-full px-3.5 py-2 rounded-xl bg-[#F5EEDB] border border-[#D8C7B4] text-[#261C14] text-xs sm:text-sm font-semibold cursor-not-allowed select-none"
+                      className="w-full px-3.5 py-2.5 pr-24 rounded-xl bg-[#EFE6D8] border border-[#C9B7A0] text-[#1F140D] text-xs sm:text-sm font-semibold cursor-not-allowed"
                     />
-                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#786858] text-[11px] font-mono">
+                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#5A4332] text-xs font-mono">
                       @{currentUser.username}
                     </div>
                   </div>
@@ -1048,10 +948,13 @@ export default function ItemModal({
               ) : (
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="item-creator" className="text-xs font-bold text-[#261C14] uppercase tracking-wider">
-                      Pembuat <span className="text-rose-500">*</span>
+                    <label
+                      htmlFor="item-creator"
+                      className="text-xs font-semibold text-[#1F140D] uppercase tracking-wider"
+                    >
+                      Pembuat <span className="text-[#9B2226]">*</span>
                     </label>
-                    <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">
+                    <span className="text-[11px] font-semibold text-[#9B2226] bg-[#FDF2F2] px-2 py-0.5 rounded-full border border-[#E4A5A8]">
                       Wajib (Tamu)
                     </span>
                   </div>
@@ -1062,14 +965,17 @@ export default function ItemModal({
                     value={creator}
                     onChange={(e) => setCreator(e.target.value)}
                     placeholder="Nama Anda"
-                    className="w-full px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5DACB] text-[#261C14] text-xs sm:text-sm placeholder-[#9E8C7C] focus:outline-none focus:ring-2 focus:ring-[#8C6239]/25 focus:border-[#8C6239] transition-colors duration-100"
+                    className={`${inputBaseClass} text-xs sm:text-sm`}
                   />
                 </div>
               )}
             </div>
 
             <div>
-              <label htmlFor="item-source-email" className="block text-xs font-bold text-[#261C14] mb-1.5 uppercase tracking-wider">
+              <label
+                htmlFor="item-source-email"
+                className="block text-xs font-semibold text-[#1F140D] mb-1.5 uppercase tracking-wider"
+              >
                 Asal Email (Opsional)
               </label>
               <input
@@ -1078,41 +984,42 @@ export default function ItemModal({
                 value={sourceEmail}
                 onChange={(e) => setSourceEmail(e.target.value)}
                 placeholder="nama@email.com"
-                className="w-full px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5DACB] text-[#261C14] text-xs sm:text-sm placeholder-[#9E8C7C] focus:outline-none focus:ring-2 focus:ring-[#8C6239]/25 focus:border-[#8C6239] transition-colors duration-100"
+                className={`${inputBaseClass} font-mono text-xs sm:text-sm`}
               />
             </div>
           </div>
 
           {/* 5. Hak Akses Privasi */}
-          <div className="pt-2">
-            <label className="block text-xs font-bold text-[#261C14] mb-2 uppercase tracking-wider">
+          <fieldset className="pt-1">
+            <legend className="block text-xs font-semibold text-[#1F140D] mb-2 uppercase tracking-wider">
               Status Privasi Kompartemen
-            </label>
+            </legend>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
+                aria-pressed={!isPrivate}
                 onClick={() => {
                   setIsPrivate(false);
                   setSharedWith('');
                 }}
-                className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-colors duration-100 cursor-pointer ${
+                className={`min-h-[44px] flex items-center gap-2.5 p-3 rounded-xl border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer ${
                   !isPrivate
-                    ? 'bg-[#F0F6EE] border-[#4A6B3D] text-[#2A4520] ring-1 ring-[#4A6B3D]/30'
-                    : 'bg-[#FAF8F5] border-[#E5DACB] text-[#786858] hover:border-[#B48248]'
+                    ? 'bg-[#EEF7F1] border-[#1B5E38] text-[#1B5E38]'
+                    : 'bg-[#FFFDF9] border-[#C9B7A0] text-[#5A4332] hover:border-[#8E7458]'
                 }`}
               >
                 <div
                   className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                     !isPrivate
-                      ? 'bg-[#4A6B3D] text-white'
-                      : 'bg-[#FFFFFF] border border-[#E5DACB] text-[#9E8C7C]'
+                      ? 'bg-[#1B5E38] text-[#FFFFFF]'
+                      : 'bg-[#EFE6D8] text-[#5A4332]'
                   }`}
                 >
                   <Globe className="w-3.5 h-3.5" />
                 </div>
                 <div>
-                  <span className="text-xs font-bold block">Publik</span>
-                  <span className="text-[10px] text-[#786858] block leading-tight">
+                  <span className="text-xs font-semibold block">Publik</span>
+                  <span className="text-[11px] text-[#5A4332] block leading-tight">
                     Terbuka untuk semua
                   </span>
                 </div>
@@ -1120,80 +1027,95 @@ export default function ItemModal({
 
               <button
                 type="button"
-                onClick={() => setIsPrivate(true)}
-                className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-colors duration-100 cursor-pointer ${
-                  isPrivate
-                    ? 'bg-[#FBF0E4] border-[#8C6239] text-[#5E3F21] ring-1 ring-[#8C6239]/30'
-                    : 'bg-[#FAF8F5] border-[#E5DACB] text-[#786858] hover:border-[#B48248]'
+                disabled={!currentUser}
+                aria-pressed={Boolean(currentUser && isPrivate)}
+                onClick={() => {
+                  if (currentUser) {
+                    setIsPrivate(true);
+                  }
+                }}
+                className={`min-h-[44px] flex items-center gap-2.5 p-3 rounded-xl border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 ${
+                  !currentUser
+                    ? 'bg-[#EFE6D8] border-[#DDD0BE] text-[#6D533E] opacity-70 cursor-not-allowed'
+                    : isPrivate
+                    ? 'bg-[#FEF6E6] border-[#8C5A1E] text-[#1F140D] cursor-pointer'
+                    : 'bg-[#FFFDF9] border-[#C9B7A0] text-[#5A4332] hover:border-[#8E7458] cursor-pointer'
                 }`}
               >
                 <div
                   className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                    isPrivate
-                      ? 'bg-[#8C6239] text-white'
-                      : 'bg-[#FFFFFF] border border-[#E5DACB] text-[#9E8C7C]'
+                    currentUser && isPrivate
+                      ? 'bg-[#8C5A1E] text-[#FFFFFF]'
+                      : 'bg-[#EFE6D8] text-[#5A4332]'
                   }`}
                 >
                   <Lock className="w-3.5 h-3.5" />
                 </div>
                 <div>
-                  <span className="text-xs font-bold block">Private</span>
-                  <span className="text-[10px] text-[#786858] block leading-tight">
-                    Akses terenkripsi
+                  <span className="text-xs font-semibold block">Private</span>
+                  <span className="text-[11px] text-[#5A4332] block leading-tight">
+                    Hanya akun tertentu
                   </span>
                 </div>
               </button>
             </div>
-          </div>
+
+            {!currentUser && (
+              <p className="mt-2 text-xs text-[#6D533E]">
+                Masuk ke akun terlebih dahulu untuk menyimpan kompartemen privat.
+              </p>
+            )}
+          </fieldset>
 
           {/* 6. Dropdown Berbagi ke User Tertentu jika Private */}
-          {isPrivate && (
-            <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#E5DACB] space-y-2">
-              <label htmlFor="item-shared-with" className="flex items-center gap-1.5 text-xs font-semibold text-[#8C6239]">
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Bagikan Akses Private ke User Tertentu:</span>
+          {currentUser && isPrivate && (
+            <div className="p-3.5 rounded-2xl bg-[#F7F2EA] border border-[#DDD0BE] space-y-2">
+              <label
+                htmlFor="item-shared-with"
+                className="flex items-center gap-1.5 text-xs font-semibold text-[#5A4332]"
+              >
+                <Share2 className="w-3.5 h-3.5 text-[#8C5A1E]" />
+                <span>Bagikan Akses Privat ke Pengguna Tertentu:</span>
               </label>
-              <div className="relative">
-                <select
-                  id="item-shared-with"
-                  value={sharedWith}
-                  onChange={(e) => setSharedWith(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E5DACB] text-[#261C14] text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#8C6239]/30 focus:border-[#8C6239] transition-colors duration-100 cursor-pointer"
-                >
-                  <option value="">(Hanya saya / Simpan pribadi)</option>
-                  {usersList.map((u) => (
-                    <option key={u.id} value={u.username}>
-                      {u.name ? `${u.name} (@${u.username})` : `@${u.username}`}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <select
+                id="item-shared-with"
+                value={sharedWith}
+                onChange={(e) => setSharedWith(e.target.value)}
+                className={`${inputBaseClass} text-xs sm:text-sm font-medium cursor-pointer`}
+              >
+                <option value="">(Hanya saya / Simpan pribadi)</option>
+                {usersList.map((u) => (
+                  <option key={u.id} value={u.username}>
+                    {u.name ? `${u.name} (@${u.username})` : `@${u.username}`}
+                  </option>
+                ))}
+              </select>
             </div>
           )}
 
-          {/* Modal Sticky Footer Actions with Safe-Area Padding */}
-          <div className="sticky bottom-0 bg-[#FFFFFF] flex items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 border-t border-[#E5DACB] shrink-0 mt-4 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] pb-[max(0.875rem,env(safe-area-inset-bottom))] z-10">
+          {/* Modal Sticky Footer Actions */}
+          <div className="sticky bottom-0 bg-[#FFFDF9] flex items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 border-t border-[#DDD0BE] shrink-0 mt-4 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 pb-[max(0.875rem,env(safe-area-inset-bottom))] z-10">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#786858] hover:text-[#261C14] hover:bg-[#F5EFEB] transition-colors duration-100 cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] border border-[#C9B7A0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#FAF8F5] border border-[#B48248]/50 shadow-sm transition-opacity cursor-pointer disabled:opacity-50"
-              style={{
-                background: 'linear-gradient(135deg, #4A2E1B 0%, #2E1B0E 100%)',
-              }}
+              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#FAF4EA] bg-[#26180F] hover:bg-[#472D1C] border border-[#8C5A1E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] focus-visible:ring-offset-1 transition-colors duration-100 cursor-pointer disabled:opacity-55"
             >
               {loading ? (
-                <span>Menyimpan...</span>
+                <>
+                  <span className="w-3.5 h-3.5 border-2 border-[#FAF4EA] border-t-transparent rounded-full animate-spin" />
+                  <span>Menyimpan...</span>
+                </>
               ) : (
                 <>
-                  <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <Check className="w-4 h-4 stroke-[2.5] text-[#E2B574]" />
                   <span>{isEditing ? 'Simpan Perubahan' : 'Simpan ke Brankas'}</span>
                 </>
               )}

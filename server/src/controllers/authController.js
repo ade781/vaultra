@@ -20,12 +20,12 @@ function signToken(user) {
 
 async function login(req, res, next) {
   try {
-    const { username, password } = req.body;
+    const { username, password } = req.body || {};
 
-    if (!username || !username.trim()) {
+    if (!username || typeof username !== 'string' || !username.trim()) {
       return res.status(400).json({ error: 'Username wajib diisi' });
     }
-    if (!password || !password.trim()) {
+    if (!password || typeof password !== 'string' || !password.length) {
       return res.status(400).json({ error: 'Password wajib diisi' });
     }
 
@@ -128,7 +128,12 @@ async function replaceInitialAdmin(req, res, next) {
     }
 
     const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, JWT_SECRET);
+    let decoded;
+    try {
+      decoded = jwt.verify(token, JWT_SECRET);
+    } catch {
+      return res.status(401).json({ error: 'Sesi kedaluwarsa atau token tidak valid' });
+    }
 
     const currentUser = await prisma.user.findUnique({
       where: { id: decoded.id },
@@ -138,9 +143,9 @@ async function replaceInitialAdmin(req, res, next) {
       return res.status(403).json({ error: 'Hanya admin yang dapat melakukan aksi ini' });
     }
 
-    const { newUsername, newName, newPassword } = req.body;
+    const { newUsername, newName, newPassword } = req.body || {};
 
-    if (!newUsername || !newUsername.trim()) {
+    if (!newUsername || typeof newUsername !== 'string' || !newUsername.trim()) {
       return res.status(400).json({ error: 'Username admin baru wajib diisi' });
     }
     const cleanNewUsername = newUsername.trim().toLowerCase();
@@ -149,7 +154,7 @@ async function replaceInitialAdmin(req, res, next) {
       return res.status(400).json({ error: 'Username minimal 3 karakter' });
     }
 
-    if (!newPassword || newPassword.trim().length < 6) {
+    if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 6) {
       return res.status(400).json({ error: 'Password baru minimal 6 karakter' });
     }
 
@@ -162,7 +167,8 @@ async function replaceInitialAdmin(req, res, next) {
       return res.status(400).json({ error: `Username @${cleanNewUsername} sudah digunakan` });
     }
 
-    const hashedNewPassword = await bcrypt.hash(newPassword.trim(), 10);
+    const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+    const cleanNewName = typeof newName === 'string' && newName.trim() ? newName.trim() : 'Administrator';
 
     // Transaction: Create new admin and delete the temporary initial seed admin
     const result = await prisma.$transaction(async (tx) => {
@@ -174,7 +180,7 @@ async function replaceInitialAdmin(req, res, next) {
           where: { id: currentUser.id },
           data: {
             username: cleanNewUsername,
-            name: newName && newName.trim() ? newName.trim() : 'Administrator',
+            name: cleanNewName,
             password: hashedNewPassword,
             role: 'admin',
             isInitial: false,
@@ -184,7 +190,7 @@ async function replaceInitialAdmin(req, res, next) {
         newAdmin = await tx.user.create({
           data: {
             username: cleanNewUsername,
-            name: newName && newName.trim() ? newName.trim() : 'Administrator',
+            name: cleanNewName,
             password: hashedNewPassword,
             role: 'admin',
             isInitial: false,

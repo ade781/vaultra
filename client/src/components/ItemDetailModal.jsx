@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   X,
   Clock,
@@ -14,7 +14,6 @@ import {
   Archive,
   CreditCard,
   FileText,
-  Receipt,
   Key,
   BookOpen,
   Copy,
@@ -25,14 +24,13 @@ import {
   CalendarPlus,
   CheckCircle2,
   QrCode,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { getWoodPlank } from '../utils/woodTextures';
-import {
-  getExpiryDetails,
-  addDaysOrYearsToDate,
-  formatIDR,
-} from '../utils/cardHelper';
+import { getExpiryDetails, addDaysOrYearsToDate } from '../utils/cardHelper';
+import { copyToClipboardSafe } from '../utils/clipboardHelper';
 import { playDrawerGlide, playTumblerTick } from '../utils/soundHelper';
 import * as api from '../services/api';
 
@@ -69,6 +67,7 @@ function formatDate(dateString) {
 export default function ItemDetailModal({
   isOpen,
   item,
+  currentUser = null,
   onClose,
   onEdit,
   onDelete,
@@ -100,7 +99,6 @@ export default function ItemDetailModal({
     setModalError('');
   }, [isOpen, item]);
 
-  // Modal smooth transition mount & Audio Trigger
   useEffect(() => {
     if (isOpen) {
       playDrawerGlide();
@@ -113,7 +111,6 @@ export default function ItemDetailModal({
     }
   }, [isOpen]);
 
-  // Body scroll lock while modal is open
   useEffect(() => {
     if (isOpen) {
       const originalOverflow = document.body.style.overflow;
@@ -124,7 +121,7 @@ export default function ItemDetailModal({
     }
   }, [isOpen]);
 
-  // Keyboard navigation & Focus Trap
+  // Keyboard navigation and focus trap
   useEffect(() => {
     if (!isOpen) return;
 
@@ -136,7 +133,7 @@ export default function ItemDetailModal({
 
       if (e.key === 'Tab') {
         const focusableElements = dialogRef.current?.querySelectorAll(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
         );
         if (!focusableElements || focusableElements.length === 0) return;
         const firstElement = focusableElements[0];
@@ -167,17 +164,27 @@ export default function ItemDetailModal({
   const metadata = currentItem.metadata || {};
   const woodTexture = getWoodPlank(currentItem.id || currentItem.title || 0);
 
-  const copyToClipboard = (text, key) => {
+  const canModify = Boolean(
+    currentUser &&
+      (currentUser.role === 'admin' ||
+        currentItem.creator === currentUser.username ||
+        (currentUser.name && currentItem.creator === currentUser.name))
+  );
+
+  const copyToClipboard = async (text, key) => {
     if (!text) return;
     playTumblerTick();
-    navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => {
-      setCopiedKey(null);
-    }, 1800);
+    const ok = await copyToClipboardSafe(text);
+    if (ok) {
+      setCopiedKey(key);
+      setTimeout(() => {
+        setCopiedKey((current) => (current === key ? null : current));
+      }, 1800);
+    }
   };
 
   const handleDelete = async () => {
+    if (!canModify) return;
     try {
       setDeleting(true);
       setModalError('');
@@ -193,8 +200,8 @@ export default function ItemDetailModal({
     }
   };
 
-  // Quick Extend Handler for Card Expiry (+30 days or +1 year)
   const handleQuickExtend = async (cardIndex, extensionType) => {
+    if (!canModify) return;
     const existingCards = metadata.cards || [];
     if (!existingCards[cardIndex]) return;
 
@@ -241,7 +248,6 @@ export default function ItemDetailModal({
       }
     } catch (err) {
       const msg = err.message || 'Gagal memperpanjang masa aktif kartu di server';
-      console.error('Gagal memperpanjang masa aktif:', err);
       setModalError(msg);
       if (onError) {
         onError(msg);
@@ -257,8 +263,6 @@ export default function ItemDetailModal({
         return CreditCard;
       case 'document':
         return FileText;
-      case 'bill':
-        return Receipt;
       case 'credential':
         return Key;
       case 'note':
@@ -273,7 +277,7 @@ export default function ItemDetailModal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#261C14]/60 overflow-y-auto transition-opacity duration-200 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#1F140D]/65 overflow-y-auto transition-opacity duration-200 ${
         isVisible ? 'opacity-100' : 'opacity-0'
       }`}
       onClick={onClose}
@@ -283,30 +287,30 @@ export default function ItemDetailModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="item-detail-title"
-        className={`w-full max-w-2xl rounded-3xl bg-[#FFFFFF] border border-[#E5DACB] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col transition-all duration-200 transform ${
-          isVisible ? 'scale-100 opacity-100 translate-y-0' : 'scale-[0.96] opacity-0 translate-y-2'
+        className={`w-full max-w-2xl rounded-3xl bg-[#FFFDF9] border border-[#DDD0BE] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col transition-[opacity,transform] duration-200 ${
+          isVisible ? 'scale-100 opacity-100 translate-y-0' : 'scale-[0.97] opacity-0 translate-y-2'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Prominent Wood Plank Modal Header Band */}
+        {/* Wood Plank Modal Header Band */}
         <div
-          className="relative px-5 sm:px-6 py-4.5 border-b border-[#3D271D]/50 flex items-center justify-between overflow-hidden shadow-sm shrink-0"
+          className="relative px-5 sm:px-6 py-4 border-b border-[#26180F] flex items-center justify-between overflow-hidden shrink-0"
           style={{
-            backgroundImage: `linear-gradient(rgba(35, 20, 12, 0.72), rgba(48, 28, 16, 0.86)), url(${woodTexture})`,
+            backgroundImage: `linear-gradient(180deg, rgba(28, 16, 9, 0.72) 0%, rgba(28, 16, 9, 0.88) 100%), url(${woodTexture})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}
         >
-          <div className="flex items-center gap-3 relative z-10">
-            <div className="w-8 h-8 rounded-lg bg-[#FAF8F5]/10 border border-[#D4A373]/50 flex items-center justify-center text-[#FFE8C2] shadow-xs">
+          <div className="flex items-center gap-3 relative z-10 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-[#26180F]/80 border border-[#E2B574]/55 flex items-center justify-center text-[#F3DEC0] shrink-0">
               <TypeIcon className="w-4 h-4 stroke-[2.2]" />
             </div>
-            <div>
-              <span className="text-xs font-bold text-[#E5DACB] uppercase tracking-wider block">
+            <div className="min-w-0">
+              <span className="text-xs font-semibold text-[#FAF4EA] uppercase tracking-wider block truncate">
                 Detail Kompartemen Brankas
               </span>
-              <span className="text-[11px] font-semibold text-[#D4A373]">
-                ID #{currentItem.id} • {isPrivate ? 'Akses Privat' : 'Akses Publik'}
+              <span className="text-xs text-[#F3DEC0] block">
+                Kompartemen #{currentItem.id} ({isPrivate ? 'Akses Privat' : 'Akses Publik'})
               </span>
             </div>
           </div>
@@ -314,8 +318,8 @@ export default function ItemDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[#E5DACB] hover:text-white hover:bg-white/10 transition-colors duration-100 cursor-pointer relative z-10"
-            aria-label="Tutup pop-up"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#FAF4EA] hover:bg-[#FAF4EA]/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer relative z-10 shrink-0"
+            aria-label="Tutup jendela detail"
           >
             <X className="w-5 h-5" />
           </button>
@@ -323,66 +327,68 @@ export default function ItemDetailModal({
 
         {/* Scrollable Content Body */}
         <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
-          {/* Modal Error Notice */}
           {modalError && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-[#FDF2F2] border border-[#E4A5A8] text-[#9B2226] text-xs font-medium flex items-center gap-2"
+            >
+              <AlertCircle className="w-4 h-4 text-[#9B2226] shrink-0" />
               <span>{modalError}</span>
             </div>
           )}
 
-          {/* Top Section: Title & Metadata */}
-          <div className="flex flex-col sm:flex-row items-start justify-between gap-5 pb-5 border-b border-[#F5EFEB]">
+          {/* Top Section: Title, Metadata & Optional QR */}
+          <div className="flex flex-col sm:flex-row items-start justify-between gap-5 pb-5 border-b border-[#DDD0BE]">
             <div className="flex-1 min-w-0 pr-0 sm:pr-4 space-y-2.5 w-full">
-              {/* Privacy Pill & Type */}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {isPrivate ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FBF0E4] text-[#8C6239] border border-[#E8CDB5]">
-                    <Lock className="w-3 h-3 stroke-[2.5]" />
-                    <span>Private</span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FEF6E6] text-[#8A4B08] border border-[#DFB975]">
+                    <Lock className="w-3 h-3 stroke-[2.2]" />
+                    <span>Privat</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F0F6EE] text-[#4A6B3D] border border-[#CFE1C9]">
-                    <Globe className="w-3 h-3 stroke-[2.5]" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EEF7F1] text-[#1B5E38] border border-[#9ECFB2]">
+                    <Globe className="w-3 h-3 stroke-[2.2]" />
                     <span>Publik</span>
                   </span>
                 )}
                 {isPrivate && currentItem.sharedWith && (
-                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FAF4ED] text-[#8C6239] text-xs font-medium border border-[#E5DACB]">
-                    <Share2 className="w-3 h-3 text-[#B48248]" />
-                    <span>@{currentItem.sharedWith}</span>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFE6D8] text-[#5A4332] text-xs font-medium border border-[#DDD0BE]">
+                    <Share2 className="w-3 h-3 text-[#8C5A1E]" />
+                    <span className="font-mono text-[#1F140D]">@{currentItem.sharedWith}</span>
                   </div>
                 )}
               </div>
 
-              {/* Title */}
-              <h2 id="item-detail-title" className="text-xl sm:text-2xl font-bold text-[#261C14] leading-snug break-words">
+              <h2
+                id="item-detail-title"
+                className="font-display text-xl sm:text-2xl font-semibold text-[#1F140D] leading-snug break-words"
+              >
                 {currentItem.title}
               </h2>
 
-              {/* Meta details */}
-              <div className="space-y-1.5 pt-1 text-xs text-[#786858]">
+              <div className="space-y-1.5 pt-1 text-xs text-[#5A4332]">
                 <div className="flex items-center gap-2">
-                  <Clock className="w-3.5 h-3.5 text-[#8C6239]" />
-                  <span>Dibuat: </span>
-                  <time dateTime={currentItem.createdAt} className="font-semibold text-[#261C14]">
+                  <Clock className="w-3.5 h-3.5 text-[#8C5A1E] shrink-0" />
+                  <span className="text-[#6D533E]">Dibuat:</span>
+                  <time dateTime={currentItem.createdAt} className="font-mono font-medium text-[#1F140D]">
                     {formatDate(currentItem.createdAt)}
                   </time>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <User className="w-3.5 h-3.5 text-[#8C6239]" />
-                  <span>Pembuat: </span>
-                  <span className="font-semibold text-[#261C14]">
+                  <User className="w-3.5 h-3.5 text-[#8C5A1E] shrink-0" />
+                  <span className="text-[#6D533E]">Pembuat:</span>
+                  <span className="font-semibold text-[#1F140D]">
                     {currentItem.creator || 'Anonim'}
                   </span>
                 </div>
 
                 {currentItem.sourceEmail && (
                   <div className="flex items-center gap-2">
-                    <Mail className="w-3.5 h-3.5 text-[#8C6239]" />
-                    <span>Email: </span>
-                    <span className="font-semibold text-[#261C14]">
+                    <Mail className="w-3.5 h-3.5 text-[#8C5A1E] shrink-0" />
+                    <span className="text-[#6D533E]">Email:</span>
+                    <span className="font-mono font-medium text-[#1F140D] break-all">
                       {currentItem.sourceEmail}
                     </span>
                   </div>
@@ -390,69 +396,69 @@ export default function ItemDetailModal({
               </div>
             </div>
 
-            {/* QR Code Presentation: Side-by-side on desktop, Collapsible on Mobile */}
+            {/* QR Code Presentation */}
             {currentItem.url && (
               <>
-                {/* Desktop QR Panel */}
                 <div
-                  className="hidden sm:flex shrink-0 flex-col items-center p-3 rounded-2xl border border-[#B48248]/50 shadow-md relative overflow-hidden"
+                  className="hidden sm:flex shrink-0 flex-col items-center p-3 rounded-2xl border border-[#8E7458] shadow-sm relative overflow-hidden"
                   style={{
-                    backgroundImage: `linear-gradient(rgba(45, 26, 16, 0.8), rgba(30, 16, 9, 0.9)), url(${woodTexture})`,
+                    backgroundImage: `linear-gradient(180deg, rgba(28, 16, 9, 0.78) 0%, rgba(28, 16, 9, 0.92) 100%), url(${woodTexture})`,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
                   }}
-                  title="Arahkan kamera ponsel Anda untuk scan tautan"
+                  title="Arahkan kamera ponsel Anda untuk memindai tautan"
                 >
-                  <div className="p-2 rounded-xl bg-white shadow-inner">
+                  <div className="p-2 rounded-xl bg-[#FFFFFF]">
                     <QRCodeSVG
                       value={currentItem.url}
                       size={100}
                       bgColor="#FFFFFF"
-                      fgColor="#261C14"
+                      fgColor="#1F140D"
                       level="M"
                     />
                   </div>
-                  <span className="text-[10px] text-[#FFE8C2] font-mono mt-1.5 font-bold uppercase tracking-wider drop-shadow-xs">
-                    Scan QR
+                  <span className="text-[11px] text-[#F3DEC0] mt-1.5 font-semibold uppercase tracking-wider">
+                    Pindai QR
                   </span>
                 </div>
 
-                {/* Mobile QR Collapsible Toggle */}
                 <div className="sm:hidden w-full pt-1">
                   <button
                     type="button"
                     onClick={() => setShowMobileQr((prev) => !prev)}
-                    className="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs font-semibold text-[#8C6239] hover:bg-[#F2E5D5] transition-colors duration-100 cursor-pointer"
+                    className="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F7F2EA] border border-[#8E7458] text-xs font-semibold text-[#1F140D] hover:bg-[#EFE6D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer"
                     aria-expanded={showMobileQr}
                   >
                     <span className="flex items-center gap-2">
-                      <QrCode className="w-4 h-4 text-[#8C6239]" />
+                      <QrCode className="w-4 h-4 text-[#8C5A1E]" />
                       <span>{showMobileQr ? 'Tutup QR Code Tautan' : 'Tampilkan QR Code Tautan'}</span>
                     </span>
-                    <span className="text-[11px] font-mono font-bold text-[#B48248]">
-                      {showMobileQr ? '▲' : '▼'}
-                    </span>
+                    {showMobileQr ? (
+                      <ChevronUp className="w-4 h-4 text-[#5A4332]" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-[#5A4332]" />
+                    )}
                   </button>
                   {showMobileQr && (
                     <div
-                      className="mt-2.5 flex flex-col items-center p-3 rounded-2xl border border-[#B48248]/50 shadow-md relative overflow-hidden"
+                      className="mt-2.5 flex flex-col items-center p-3 rounded-2xl border border-[#8E7458] relative overflow-hidden"
                       style={{
-                        backgroundImage: `linear-gradient(rgba(45, 26, 16, 0.8), rgba(30, 16, 9, 0.9)), url(${woodTexture})`,
+                        backgroundImage: `linear-gradient(180deg, rgba(28, 16, 9, 0.78) 0%, rgba(28, 16, 9, 0.92) 100%), url(${woodTexture})`,
                         backgroundSize: 'cover',
                         backgroundPosition: 'center',
                       }}
                     >
-                      <div className="p-2 rounded-xl bg-white shadow-inner">
+                      <div className="p-2 rounded-xl bg-[#FFFFFF]">
                         <QRCodeSVG
                           value={currentItem.url}
                           size={120}
                           bgColor="#FFFFFF"
-                          fgColor="#261C14"
+                          fgColor="#1F140D"
                           level="M"
                         />
                       </div>
-                      <span className="text-[10px] text-[#FFE8C2] font-mono mt-1.5 font-bold uppercase tracking-wider drop-shadow-xs">
-                        Scan QR
+                      <span className="text-[11px] text-[#F3DEC0] mt-1.5 font-semibold uppercase tracking-wider">
+                        Pindai QR
                       </span>
                     </div>
                   )}
@@ -463,17 +469,19 @@ export default function ItemDetailModal({
 
           {/* DYNAMIC COMPARTMENT DETAIL SECTION */}
 
-          {/* A. CARD REMINDER: LIST SEMUA KARTU DENGAN QUICK EXTEND */}
+          {/* A. CARD REMINDER */}
           {type === 'card_reminder' && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-[#8C6239]" />
-                  <h3 className="text-sm font-extrabold text-[#261C14] uppercase tracking-wider">
+                  <CreditCard className="w-4 h-4 text-[#8C5A1E]" />
+                  <h3 className="font-display text-base font-semibold text-[#1F140D]">
                     Daftar Kartu &amp; Masa Aktif ({metadata.cards?.length || 0} Nomor)
                   </h3>
                 </div>
-                <span className="text-xs text-[#8C7460]">Perpanjang otomatis 1-klik</span>
+                {canModify && (
+                  <span className="text-xs text-[#6D533E]">Perpanjang cepat 1-klik</span>
+                )}
               </div>
 
               <div className="space-y-2.5">
@@ -484,45 +492,45 @@ export default function ItemDetailModal({
                   const isRecentlyExtended = recentlyExtendedIndex === idx;
 
                   const cardRowStyle = isRecentlyExtended
-                    ? 'ring-2 ring-amber-400 bg-amber-50/80 shadow-[0_0_15px_rgba(245,158,11,0.35)] transition-all duration-300'
-                    : 'bg-[#FAF8F5] border-[#DEC8B0] transition-colors duration-100';
+                    ? 'border-[#1B5E38] bg-[#EEF7F1] transition-colors duration-150'
+                    : 'bg-[#F7F2EA] border-[#DDD0BE] transition-colors duration-100';
 
                   return (
                     <div
                       key={card.id || idx}
-                      className={`p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs ${cardRowStyle}`}
+                      className={`p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${cardRowStyle}`}
                     >
-                      {/* Left: Card Label & Number */}
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-[#8C6239] bg-[#F2E5D5] px-2 py-0.5 rounded-md font-mono">
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-semibold text-[#5A4332] bg-[#EFE6D8] px-2 py-0.5 rounded-md border border-[#DDD0BE]">
                             #{idx + 1}
                           </span>
-                          <span className="text-sm font-bold text-[#261C14]">
+                          <span className="text-sm font-semibold text-[#1F140D]">
                             {card.label || `Nomor ${idx + 1}`}
                           </span>
                           {isRecentlyExtended && (
-                            <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md animate-pulse">
-                              ✓ Diperpanjang
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1B5E38] bg-[#EEF7F1] border border-[#9ECFB2] px-2 py-0.5 rounded-full">
+                              <CheckCircle2 className="w-3 h-3 shrink-0" />
+                              <span>Diperpanjang</span>
                             </span>
                           )}
                         </div>
 
-                        <div className="flex items-center gap-2 font-mono text-xs text-[#5C4533]">
+                        <div className="flex items-center gap-2 text-xs text-[#5A4332]">
                           <span>Nomor:</span>
-                          <strong className="tracking-wider text-[#8C6239]">
+                          <strong className="font-mono tracking-wider text-[#7A4E1D]">
                             {isPrivacyMode ? '•••• ••••' : `•••• ${card.lastDigits || card.last4 || '----'}`}
                           </strong>
                           {(card.lastDigits || card.last4) && !isPrivacyMode && (
                             <button
                               type="button"
                               onClick={() => copyToClipboard(card.lastDigits || card.last4, `card_${idx}`)}
-                              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[#9E8C7C] hover:text-[#261C14] hover:bg-[#F2E5D5] transition-colors duration-100 cursor-pointer"
-                              title="Salin 4 digit"
-                              aria-label="Salin 4 digit nomor kartu"
+                              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer"
+                              title="Salin 4 digit terakhir"
+                              aria-label="Salin 4 digit terakhir kartu"
                             >
                               {copiedKey === `card_${idx}` ? (
-                                <Check className="w-4 h-4 text-emerald-600 stroke-[2.5]" />
+                                <Check className="w-4 h-4 text-[#1B5E38] stroke-[2.5]" />
                               ) : (
                                 <Copy className="w-4 h-4" />
                               )}
@@ -531,57 +539,59 @@ export default function ItemDetailModal({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                          <span className="text-[11px] text-[#786858]">Masa Aktif:</span>
-                          <span className="text-xs font-semibold text-[#261C14]">
+                          <span className="text-xs text-[#6D533E]">Masa Aktif:</span>
+                          <span className="font-mono text-xs font-semibold text-[#1F140D]">
                             {card.expiryDate ? formatDate(card.expiryDate) : 'Belum diatur'}
                           </span>
                           <span
-                            className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded border ${details.badgeClass}`}
+                            className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${details.badgeClass}`}
                           >
                             {details.status === 'expired' || details.status === 'today' ? (
-                              <AlertCircle className="w-3 h-3" />
+                              <AlertCircle className="w-3 h-3 shrink-0" />
                             ) : details.status === 'warning' ? (
-                              <Clock className="w-3 h-3" />
+                              <Clock className="w-3 h-3 shrink-0" />
                             ) : (
-                              <CheckCircle2 className="w-3 h-3" />
+                              <CheckCircle2 className="w-3 h-3 shrink-0" />
                             )}
                             <span>{details.label}</span>
                           </span>
                         </div>
                       </div>
 
-                      {/* Right: Quick Extend Actions */}
-                      <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleQuickExtend(idx, '30d')}
-                          disabled={Boolean(extendingCardId)}
-                          className="min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold bg-[#FAF4ED] hover:bg-[#F2E5D5] text-[#5C4533] border border-[#DEC8B0] transition-colors duration-100 cursor-pointer disabled:opacity-50"
-                          title="Perpanjang 30 hari dari tanggal aktif"
-                        >
-                          {is30dLoading ? (
-                            <span className="w-3.5 h-3.5 border-2 border-[#5C4533] border-t-transparent rounded-full animate-spin" />
-                          ) : (
-                            <CalendarPlus className="w-3.5 h-3.5 text-[#8C6239]" />
-                          )}
-                          <span>{is30dLoading ? 'Menyimpan...' : '+30 Hari'}</span>
-                        </button>
+                      {/* Quick Extend Actions (Owner / Admin Only) */}
+                      {canModify && (
+                        <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleQuickExtend(idx, '30d')}
+                            disabled={Boolean(extendingCardId)}
+                            className="min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold bg-[#FFFDF9] hover:bg-[#EFE6D8] text-[#1F140D] border border-[#8E7458] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer disabled:opacity-50"
+                            title="Perpanjang 30 hari dari tanggal aktif"
+                          >
+                            {is30dLoading ? (
+                              <span className="w-3.5 h-3.5 border-2 border-[#1F140D] border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              <CalendarPlus className="w-3.5 h-3.5 text-[#8C5A1E]" />
+                            )}
+                            <span>{is30dLoading ? 'Menyimpan...' : '+30 Hari'}</span>
+                          </button>
 
-                        <button
-                          type="button"
-                          onClick={() => handleQuickExtend(idx, '1y')}
-                          disabled={Boolean(extendingCardId)}
-                          className="min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold bg-[#E5B57A] hover:bg-[#DCA765] text-[#24140B] border border-[#B48248]/60 transition-colors duration-100 cursor-pointer shadow-2xs disabled:opacity-50"
-                          title="Perpanjang 1 tahun dari tanggal aktif"
-                        >
-                          {is1yLoading ? (
-                            <span className="w-3.5 h-3.5 border-2 border-[#24140B] border-t-transparent rounded-full animate-spin" />
-                          ) : (
-                            <CalendarPlus className="w-3.5 h-3.5 text-[#24140B]" />
-                          )}
-                          <span>{is1yLoading ? 'Menyimpan...' : '+1 Tahun'}</span>
-                        </button>
-                      </div>
+                          <button
+                            type="button"
+                            onClick={() => handleQuickExtend(idx, '1y')}
+                            disabled={Boolean(extendingCardId)}
+                            className="min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold bg-[#E2B574] hover:bg-[#D7A45E] text-[#1F140D] border border-[#8C5A1E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer disabled:opacity-50"
+                            title="Perpanjang 1 tahun dari tanggal aktif"
+                          >
+                            {is1yLoading ? (
+                              <span className="w-3.5 h-3.5 border-2 border-[#1F140D] border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              <CalendarPlus className="w-3.5 h-3.5 text-[#1F140D]" />
+                            )}
+                            <span>{is1yLoading ? 'Menyimpan...' : '+1 Tahun'}</span>
+                          </button>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -592,50 +602,50 @@ export default function ItemDetailModal({
           {/* B. DOCUMENT & NIK */}
           {type === 'document' && (
             <div className="space-y-3">
-              <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#DEC8B0] space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#8C7460]">
+              <div className="p-4 rounded-2xl bg-[#F7F2EA] border border-[#DDD0BE] space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#6D533E]">
                     {metadata.docType || 'Nomor Identitas'}
                   </span>
                   {metadata.docNumber && (
                     <button
                       type="button"
                       onClick={() => copyToClipboard(metadata.docNumber, 'doc_num')}
-                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-white border border-[#DEC8B0] text-xs font-semibold text-[#8C6239] hover:bg-[#F4ECE1] cursor-pointer shadow-2xs"
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFDF9] border border-[#8E7458] text-xs font-semibold text-[#1F140D] hover:bg-[#EFE6D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer"
                     >
                       {copiedKey === 'doc_num' ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600 stroke-[2.5]" />
-                          <span>Tersalin!</span>
+                          <Check className="w-3.5 h-3.5 text-[#1B5E38] stroke-[2.5]" />
+                          <span>Tersalin</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Salin Cepat</span>
+                          <Copy className="w-3.5 h-3.5 text-[#8C5A1E]" />
+                          <span>Salin Nomor</span>
                         </>
                       )}
                     </button>
                   )}
                 </div>
 
-                <div className="font-mono text-lg font-bold text-[#261C14] tracking-widest bg-white p-3 rounded-xl border border-[#E5DACB]">
+                <div className="font-mono text-base sm:text-lg font-semibold text-[#1F140D] tracking-wider bg-[#FFFDF9] p-3 rounded-xl border border-[#DDD0BE] break-all">
                   {isPrivacyMode ? '•••• •••• •••• ••••' : metadata.docNumber || 'Tidak tercatat'}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
                   <div>
-                    <span className="text-[#8C7460] block">Nama Pemilik:</span>
-                    <strong className="text-[#261C14] text-sm">{metadata.holderName || '-'}</strong>
+                    <span className="text-[#6D533E] block">Nama Pemilik:</span>
+                    <strong className="text-[#1F140D] text-sm">{metadata.holderName || '-'}</strong>
                   </div>
                   <div>
-                    <span className="text-[#8C7460] block">Masa Berlaku:</span>
+                    <span className="text-[#6D533E] block">Masa Berlaku:</span>
                     <div className="flex flex-wrap items-center gap-2 mt-0.5">
-                      <strong className="text-[#261C14] text-sm">
+                      <strong className="font-mono text-[#1F140D] text-sm">
                         {metadata.expiryDate ? formatDate(metadata.expiryDate) : 'Seumur Hidup'}
                       </strong>
                       {metadata.expiryDate && (
                         <span
-                          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded border ${
+                          className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
                             getExpiryDetails(metadata.expiryDate).badgeClass
                           }`}
                         >
@@ -647,121 +657,51 @@ export default function ItemDetailModal({
                 </div>
 
                 {metadata.notes && (
-                  <div className="pt-2 border-t border-[#EBE3D5] text-xs text-[#5C4533]">
-                    <span className="text-[#8C7460] block mb-1">Catatan Tambahan:</span>
-                    <p className="whitespace-pre-wrap">{metadata.notes}</p>
+                  <div className="pt-2.5 border-t border-[#DDD0BE] text-xs text-[#5A4332]">
+                    <span className="text-[#6D533E] block mb-1">Catatan Tambahan:</span>
+                    <p className="whitespace-pre-wrap leading-relaxed">{metadata.notes}</p>
                   </div>
                 )}
               </div>
             </div>
           )}
 
-          {/* C. BILL */}
-          {type === 'bill' && (
-            <div className="space-y-3">
-              <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#DEC8B0] space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#8C7460] block">
-                      Penyedia / Layanan
-                    </span>
-                    <strong className="text-base font-bold text-[#261C14]">
-                      {metadata.provider || '-'}
-                    </strong>
-                  </div>
-                  <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#8C7460] block">
-                      Estimasi Nominal
-                    </span>
-                    <strong className="text-lg font-extrabold text-[#261C14]">
-                      {isPrivacyMode ? 'Rp ••••••' : formatIDR(metadata.amount)}
-                    </strong>
-                  </div>
-                </div>
-
-                {metadata.accountNumber && (
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E5DACB]">
-                    <div>
-                      <span className="text-[10px] font-bold uppercase text-[#8C7460] block">
-                        Nomor Pelanggan / ID Tagihan
-                      </span>
-                      <span className="font-mono text-sm font-bold text-[#261C14]">
-                        {isPrivacyMode ? '••••••••' : metadata.accountNumber}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => copyToClipboard(metadata.accountNumber, 'bill_acc')}
-                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs font-semibold text-[#8C6239] hover:bg-[#F4ECE1] cursor-pointer shadow-2xs"
-                    >
-                      {copiedKey === 'bill_acc' ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600 stroke-[2.5]" />
-                          <span>Tersalin</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Salin ID</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                )}
-
-                {metadata.dueDate && (
-                  <div className="flex flex-wrap items-center justify-between pt-1 text-xs gap-2">
-                    <span className="text-[#8C7460]">Jatuh Tempo:</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#261C14]">
-                        {formatDate(metadata.dueDate)}
-                      </span>
-                      <span
-                        className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded border ${
-                          getExpiryDetails(metadata.dueDate).badgeClass
-                        }`}
-                      >
-                        {getExpiryDetails(metadata.dueDate).label}
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* D. CREDENTIAL */}
+          {/* C. CREDENTIAL */}
           {type === 'credential' && (
             <div className="space-y-3">
-              <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#DEC8B0] space-y-3">
+              <div className="p-4 rounded-2xl bg-[#F7F2EA] border border-[#DDD0BE] space-y-3">
                 {metadata.username && (
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E5DACB]">
-                    <div>
-                      <span className="text-[10px] font-bold uppercase text-[#8C7460] block">
+                  <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#FFFDF9] border border-[#DDD0BE]">
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6D533E] block">
                         Username / Akun
                       </span>
-                      <span className="font-mono text-sm font-semibold text-[#261C14]">
+                      <span className="font-mono text-sm font-semibold text-[#1F140D] break-all">
                         {metadata.username}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => copyToClipboard(metadata.username, 'cred_user')}
-                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs font-semibold text-[#8C6239] hover:bg-[#F4ECE1] cursor-pointer"
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F7F2EA] border border-[#8E7458] text-xs font-semibold text-[#1F140D] hover:bg-[#EFE6D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer shrink-0"
                     >
-                      {copiedKey === 'cred_user' ? <Check className="w-3.5 h-3.5 text-emerald-600 stroke-[2.5]" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>Salin</span>
+                      {copiedKey === 'cred_user' ? (
+                        <Check className="w-3.5 h-3.5 text-[#1B5E38] stroke-[2.5]" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5 text-[#8C5A1E]" />
+                      )}
+                      <span>{copiedKey === 'cred_user' ? 'Tersalin' : 'Salin'}</span>
                     </button>
                   </div>
                 )}
 
                 {metadata.secret && (
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E5DACB]">
-                    <div className="flex-1 pr-3">
-                      <span className="text-[10px] font-bold uppercase text-[#8C7460] block">
+                  <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#FFFDF9] border border-[#DDD0BE]">
+                    <div className="flex-1 min-w-0 pr-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6D533E] block">
                         Sandi / Token / Kunci Rahasia
                       </span>
-                      <span className="font-mono text-sm font-bold text-[#8C6239] break-all">
+                      <span className="font-mono text-sm font-semibold text-[#7A4E1D] break-all">
                         {isPrivacyMode
                           ? '••••••••••••'
                           : showSecret
@@ -774,8 +714,8 @@ export default function ItemDetailModal({
                         <button
                           type="button"
                           onClick={() => setShowSecret((prev) => !prev)}
-                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-[#DEC8B0] text-[#7A583B] hover:bg-[#FAF8F5] cursor-pointer"
-                          title={showSecret ? 'Sembunyikan' : 'Perlihatkan'}
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-[#8E7458] text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer"
+                          title={showSecret ? 'Sembunyikan sandi' : 'Perlihatkan sandi'}
                           aria-label={showSecret ? 'Sembunyikan sandi' : 'Perlihatkan sandi'}
                         >
                           {showSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -784,20 +724,24 @@ export default function ItemDetailModal({
                       <button
                         type="button"
                         onClick={() => copyToClipboard(metadata.secret, 'cred_sec')}
-                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#DEC8B0] text-xs font-semibold text-[#8C6239] hover:bg-[#F4ECE1] cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F7F2EA] border border-[#8E7458] text-xs font-semibold text-[#1F140D] hover:bg-[#EFE6D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer"
                         aria-label="Salin sandi"
                       >
-                        {copiedKey === 'cred_sec' ? <Check className="w-3.5 h-3.5 text-emerald-600 stroke-[2.5]" /> : <Copy className="w-3.5 h-3.5" />}
-                        <span>Salin Sandi</span>
+                        {copiedKey === 'cred_sec' ? (
+                          <Check className="w-3.5 h-3.5 text-[#1B5E38] stroke-[2.5]" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5 text-[#8C5A1E]" />
+                        )}
+                        <span>{copiedKey === 'cred_sec' ? 'Tersalin' : 'Salin Sandi'}</span>
                       </button>
                     </div>
                   </div>
                 )}
 
                 {metadata.notes && (
-                  <div className="text-xs text-[#5C4533] p-2">
-                    <span className="text-[#8C7460] block mb-0.5">Catatan / Backup Codes:</span>
-                    <p className="whitespace-pre-wrap font-mono text-[11px] bg-white p-2.5 rounded-lg border border-[#E5DACB]">
+                  <div className="text-xs text-[#5A4332] pt-1">
+                    <span className="text-[#6D533E] block mb-1">Catatan / Kode Pemulihan:</span>
+                    <p className="whitespace-pre-wrap font-mono text-xs bg-[#FFFDF9] p-3 rounded-xl border border-[#DDD0BE] text-[#1F140D]">
                       {metadata.notes}
                     </p>
                   </div>
@@ -806,22 +750,22 @@ export default function ItemDetailModal({
             </div>
           )}
 
-          {/* E. NOTE */}
+          {/* D. NOTE */}
           {type === 'note' && (
             <div className="space-y-2">
-              <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#DEC8B0] space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#8C7460] block">
+              <div className="p-4 rounded-2xl bg-[#F7F2EA] border border-[#DDD0BE] space-y-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#6D533E] block">
                   Kategori: {metadata.category || 'Pribadi'}
                 </span>
-                <div className="p-3.5 rounded-xl bg-white border border-[#E5DACB] text-sm text-[#261C14] leading-relaxed whitespace-pre-wrap font-sans">
+                <div className="p-3.5 rounded-xl bg-[#FFFDF9] border border-[#DDD0BE] text-sm text-[#1F140D] leading-relaxed whitespace-pre-wrap">
                   {isPrivacyMode ? (
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F5EEDB] border border-[#DFCBB5] text-[11px] font-semibold text-[#7A583B]">
-                        <Lock className="w-3 h-3 text-[#B48248] shrink-0" />
+                    <div className="space-y-1.5">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EFE6D8] border border-[#DDD0BE] text-xs font-semibold text-[#5A4332]">
+                        <Lock className="w-3.5 h-3.5 text-[#8C5A1E] shrink-0" />
                         <span>Isi catatan disensor oleh Privacy Shield</span>
                       </div>
-                      <p className="blur-[3px] select-none text-[#9E8C7C] line-clamp-3">
-                        {metadata.content || 'Isi catatan rahasia terlindungi dalam brankas Vaultra.'}
+                      <p className="text-xs text-[#6D533E]">
+                        Nonaktifkan Privacy Shield pada bilah navigasi untuk membaca isi catatan ini.
                       </p>
                     </div>
                   ) : (
@@ -835,18 +779,18 @@ export default function ItemDetailModal({
           {/* URL Link Section */}
           {currentItem.url && (
             <div>
-              <label className="block text-xs font-bold text-[#786858] uppercase tracking-wider mb-1.5">
+              <span className="block text-xs font-semibold text-[#6D533E] uppercase tracking-wider mb-1.5">
                 Alamat Tautan
-              </label>
-              <div className="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#E5DACB] font-mono text-xs sm:text-sm text-[#261C14] break-all">
+              </span>
+              <div className="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-[#F7F2EA] border border-[#DDD0BE] font-mono text-xs sm:text-sm text-[#1F140D] break-all">
                 <div className="flex items-center gap-2 min-w-0">
-                  <LinkIcon className="w-4 h-4 text-[#8C6239] shrink-0" />
+                  <LinkIcon className="w-4 h-4 text-[#8C5A1E] shrink-0" />
                   <a
                     href={currentItem.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:underline text-[#8C6239] font-medium truncate"
-                    title="Buka di tab baru"
+                    className="hover:underline text-[#7A4E1D] font-medium truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] rounded"
+                    title="Buka tautan di tab baru"
                   >
                     {currentItem.url}
                   </a>
@@ -854,30 +798,48 @@ export default function ItemDetailModal({
                 <button
                   type="button"
                   onClick={() => copyToClipboard(currentItem.url, 'url_link')}
-                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#8C7460] hover:text-[#261C14] hover:bg-[#F2E5D5] transition-colors duration-100 cursor-pointer shrink-0"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer shrink-0"
                   title="Salin tautan"
                   aria-label="Salin tautan ke clipboard"
                 >
-                  {copiedKey === 'url_link' ? <Check className="w-4 h-4 text-emerald-600 stroke-[2.5]" /> : <Copy className="w-4 h-4" />}
+                  {copiedKey === 'url_link' ? (
+                    <Check className="w-4 h-4 text-[#1B5E38] stroke-[2.5]" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
                 </button>
               </div>
             </div>
           )}
         </div>
 
-        {/* Modal Footer Actions with Inline Delete Confirmation */}
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4 px-6 border-t border-[#F5EFEB] bg-[#FAF8F5] shrink-0">
-          {confirmDelete ? (
-            <div className="flex flex-wrap items-center justify-between gap-2.5 w-full bg-rose-50 border border-rose-200 p-2.5 px-3.5 rounded-xl">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-rose-800">
-                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+        {/* Modal Footer Actions (Guarded by canModify) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 border-t border-[#DDD0BE] bg-[#F7F2EA] shrink-0">
+          {!canModify ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 w-full">
+              <div className="flex items-center gap-2 text-xs text-[#5A4332]">
+                <Lock className="w-4 h-4 text-[#8C5A1E] shrink-0" />
+                <span>Mode baca. Masuk sebagai pemilik atau admin untuk mengubah kompartemen ini.</span>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold text-[#1F140D] bg-[#FFFDF9] border border-[#8E7458] hover:bg-[#EFE6D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer shrink-0"
+              >
+                Tutup
+              </button>
+            </div>
+          ) : confirmDelete ? (
+            <div className="flex flex-wrap items-center justify-between gap-2.5 w-full bg-[#FDF2F2] border border-[#E4A5A8] p-3 rounded-xl">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#9B2226]">
+                <AlertTriangle className="w-4 h-4 text-[#9B2226] shrink-0" />
                 <span>Yakin ingin menghapus kompartemen ini dari brankas?</span>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#5C4533] bg-white border border-[#DEC8B0] hover:bg-[#F5EEDB] transition-colors duration-100 cursor-pointer"
+                  className="min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#1F140D] bg-[#FFFDF9] border border-[#8E7458] hover:bg-[#EFE6D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer"
                 >
                   Batal
                 </button>
@@ -885,11 +847,11 @@ export default function ItemDetailModal({
                   type="button"
                   onClick={handleDelete}
                   disabled={deleting}
-                  className="min-h-[44px] px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors duration-100 disabled:opacity-50 cursor-pointer flex items-center gap-1.5 shadow-sm"
+                  className="min-h-[44px] px-4 py-1.5 rounded-xl text-xs font-semibold text-[#FFFFFF] bg-[#9B2226] hover:bg-[#7E1B1E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B2226] focus-visible:ring-offset-1 transition-colors duration-100 disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                 >
                   {deleting ? (
                     <>
-                      <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <span className="w-3.5 h-3.5 border-2 border-[#FFFFFF] border-t-transparent rounded-full animate-spin" />
                       <span>Menghapus...</span>
                     </>
                   ) : (
@@ -907,7 +869,7 @@ export default function ItemDetailModal({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors duration-100 cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#9B2226] hover:bg-[#FDF2F2] border border-transparent hover:border-[#E4A5A8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                   <span>Hapus</span>
@@ -918,14 +880,14 @@ export default function ItemDetailModal({
                 <button
                   type="button"
                   onClick={() => onEdit(currentItem)}
-                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#FAF8F5] overflow-hidden border border-[#D4A373]/80 shadow-sm shadow-[#8C6239]/25 hover:shadow-lg hover:shadow-[#8C6239]/40 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#FAF4EA] overflow-hidden border border-[#E2B574]/65 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] focus-visible:ring-offset-1 transition-[transform,box-shadow] duration-150 cursor-pointer"
                   style={{
-                    backgroundImage: `linear-gradient(rgba(55, 30, 16, 0.72), rgba(35, 18, 9, 0.85)), url(${woodTexture})`,
+                    backgroundImage: `linear-gradient(180deg, rgba(38, 24, 15, 0.78) 0%, rgba(28, 16, 9, 0.92) 100%), url(${woodTexture})`,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
                   }}
                 >
-                  <Edit3 className="w-4 h-4 text-[#FFE8C2]" />
+                  <Edit3 className="w-4 h-4 text-[#F3DEC0]" />
                   <span>Edit Kompartemen</span>
                 </button>
               </div>

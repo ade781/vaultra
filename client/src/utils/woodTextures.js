@@ -1,18 +1,31 @@
-import woodPlank1 from '../assets/wood-plank-1.jpg';
-import woodPlank2 from '../assets/wood-plank-2.jpg';
-import woodPlank3 from '../assets/wood-plank-3.jpg';
-import woodPlank6 from '../assets/wood-plank-6.jpg';
+import woodAtelierBanner from '../assets/wood/wood-atelier-banner.webp';
+import woodWorkbenchStrip from '../assets/wood/wood-workbench-strip.webp';
+import woodGrainWalnut from '../assets/wood/wood-grain-walnut.webp';
+import woodCedar from '../assets/wood/wood-cedar.webp';
+import woodOak from '../assets/wood/wood-oak.webp';
+import woodMaple from '../assets/wood/wood-maple.webp';
+import woodSmoked from '../assets/wood/wood-smoked.webp';
+
+export const WOOD_MEDIA = {
+  atelierBanner: woodAtelierBanner,
+  workbenchStrip: woodWorkbenchStrip,
+  grainWalnut: woodGrainWalnut,
+  cedar: woodCedar,
+  oak: woodOak,
+  maple: woodMaple,
+  smoked: woodSmoked,
+};
 
 export const WOOD_PLANKS = [
-  woodPlank1,
-  woodPlank2,
-  woodPlank3,
-  woodPlank6,
+  woodGrainWalnut,
+  woodCedar,
+  woodOak,
+  woodMaple,
+  woodSmoked,
 ];
 
 /**
- * Returns a deterministic wood texture based on an item's id or index.
- * Consistently maps items across the 4 curated, ultra-lightweight wood textures.
+ * Deterministic WebP wood texture selector based on an item id or string key.
  */
 export function getWoodPlank(seed = 0) {
   if (typeof seed === 'string') {

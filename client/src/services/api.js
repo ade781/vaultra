@@ -20,10 +20,10 @@ const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000,
+  timeout: 12000,
 });
 
-// Interceptor to attach JWT token if available
+// Attach JWT token if available
 apiClient.interceptors.request.use((config) => {
   const token = localStorage.getItem('vaultra_token');
   if (token) {
@@ -72,6 +72,23 @@ export async function deleteItem(id) {
   return apiClient.delete(`/items/${id}`);
 }
 
+// Quick Links / Text Notes API (Catatan Link)
+export async function getQuickLinks() {
+  return apiClient.get('/quick-links');
+}
+
+export async function createQuickLink(content) {
+  return apiClient.post('/quick-links', { content });
+}
+
+export async function updateQuickLink(id, content) {
+  return apiClient.put(`/quick-links/${id}`, { content });
+}
+
+export async function deleteQuickLink(id) {
+  return apiClient.delete(`/quick-links/${id}`);
+}
+
 // Auth API
 export async function login({ username, password }) {
   const data = await apiClient.post('/auth/login', { username, password });
@@ -101,67 +118,6 @@ export async function getMe() {
 
 export async function getUsers() {
   return apiClient.get('/auth/users');
-}
-
-// Backup & Restore API
-export async function exportBackup() {
-  let backupData;
-  try {
-    const res = await apiClient.get('/backup/export');
-    backupData = res;
-  } catch {
-    const items = await getItems();
-    const itemList = Array.isArray(items) ? items : [];
-    backupData = {
-      vaultraVersion: '1.0.0',
-      exportedAt: new Date().toISOString(),
-      itemCount: itemList.length,
-      items: itemList,
-    };
-  }
-
-  const itemList = Array.isArray(backupData) ? backupData : (backupData?.items || []);
-  const normalizedBackup = {
-    vaultraVersion: backupData?.vaultraVersion || '1.0.0',
-    exportedAt: backupData?.exportedAt || new Date().toISOString(),
-    totalItems: backupData?.itemCount !== undefined ? backupData.itemCount : itemList.length,
-    items: itemList,
-  };
-
-  if (typeof document !== 'undefined') {
-    const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(
-      JSON.stringify(normalizedBackup, null, 2)
-    )}`;
-    const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute('href', jsonString);
-    const dateStr = new Date().toISOString().slice(0, 10);
-    downloadAnchor.setAttribute('download', `vaultra-backup-${dateStr}.json`);
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
-  }
-
-  return normalizedBackup;
-}
-
-export async function restoreBackup(jsonData) {
-  try {
-    return await apiClient.post('/backup/restore', jsonData);
-  } catch {
-    const data = typeof jsonData === 'string' ? JSON.parse(jsonData) : jsonData;
-    const itemsToRestore = Array.isArray(data) ? data : data?.items;
-    if (!Array.isArray(itemsToRestore)) {
-      throw new Error('Format berkas cadangan tidak valid: item tidak ditemukan');
-    }
-
-    const results = [];
-    for (const item of itemsToRestore) {
-      const { id, createdAt, updatedAt, ...payload } = item;
-      const created = await createItem(payload);
-      results.push(created);
-    }
-    return results;
-  }
 }
 
 export function logout() {

@@ -31,7 +31,7 @@ if (!process.env.JWT_SECRET) {
 
 const itemRoutes = require('./routes/itemRoutes');
 const authRoutes = require('./routes/authRoutes');
-const backupRoutes = require('./routes/backupRoutes');
+const quickLinkRoutes = require('./routes/quickLinkRoutes');
 const errorHandler = require('./middlewares/errorHandler');
 const { ensureTablesExist } = require('./config/initDb');
 
@@ -54,26 +54,35 @@ const allowedOrigins = [
   'https://www.vaultra.my.id',
 ];
 
+if (process.env.FRONTEND_URL) {
+  const extraOrigins = process.env.FRONTEND_URL.split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  allowedOrigins.push(...extraOrigins);
+}
+
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (curl, mobile, serverless internal)
       if (!origin) return callback(null, true);
+      const normalizedOrigin = origin.replace(/\/+$/, '');
       if (
-        allowedOrigins.includes(origin) ||
-        /^http:\/\/(localhost|127\.0\.0\.1):(517\d|518\d|3000)$/.test(origin) ||
-        origin.endsWith('.vercel.app') ||
-        origin.includes('vercel.app')
+        allowedOrigins.includes(normalizedOrigin) ||
+        /^http:\/\/(localhost|127\.0\.0\.1):(517\d|518\d|3000)$/.test(normalizedOrigin) ||
+        /^https:\/\/([a-zA-Z0-9-]+\.)+vercel\.app$/.test(normalizedOrigin)
       ) {
         return callback(null, true);
       }
-      return callback(null, true);
+      const corsErr = new Error('Not allowed by CORS');
+      corsErr.statusCode = 403;
+      return callback(corsErr);
     },
     credentials: true,
   })
 );
 
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
 // Request logger
 if (process.env.NODE_ENV !== 'test') {
@@ -91,10 +100,20 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Ensure database tables are initialized before handling API routes (prevents cold-start race conditions)
+app.use(async (req, res, next) => {
+  try {
+    await ensureTablesExist();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Mount Resource Routes
 app.use('/api/items', itemRoutes);
 app.use('/api/auth', authRoutes);
-app.use('/api/backup', backupRoutes);
+app.use('/api/quick-links', quickLinkRoutes);
 
 // 404 Handler
 app.use((req, res) => {

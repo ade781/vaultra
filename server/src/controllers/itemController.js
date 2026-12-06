@@ -3,7 +3,39 @@ const jwt = require('jsonwebtoken');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'vaultra_jwt_secret_wood_key_2026';
 
-const VALID_ITEM_TYPES = ['link', 'card_reminder', 'document', 'bill', 'credential', 'note'];
+const VALID_ITEM_TYPES = ['link', 'card_reminder', 'document', 'credential', 'note'];
+
+function parsePositiveId(raw) {
+  if (typeof raw !== 'string' && typeof raw !== 'number') return null;
+  const str = String(raw).trim();
+  if (!/^\d+$/.test(str)) return null;
+  const id = Number(str);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+function toBoolean(value) {
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'string') return value.trim().toLowerCase() === 'true';
+  return Boolean(value);
+}
+
+function isItemOwner(item, authUser) {
+  if (!authUser || !item || typeof item.creator !== 'string') return false;
+  const normalizedCreator = item.creator.trim().toLowerCase();
+  if (!normalizedCreator) return false;
+
+  const username = typeof authUser.username === 'string' ? authUser.username.trim().toLowerCase() : '';
+  const name = typeof authUser.name === 'string' ? authUser.name.trim().toLowerCase() : '';
+
+  return (Boolean(username) && normalizedCreator === username) || (Boolean(name) && normalizedCreator === name);
+}
+
+function isItemSharedWith(item, authUser) {
+  if (!authUser || !item || typeof item.sharedWith !== 'string') return false;
+  const normalizedShared = item.sharedWith.trim().toLowerCase();
+  const username = typeof authUser.username === 'string' ? authUser.username.trim().toLowerCase() : '';
+  return Boolean(normalizedShared) && Boolean(username) && normalizedShared === username;
+}
 
 function getAuthenticatedUser(req) {
   try {
@@ -95,9 +127,12 @@ async function getItems(req, res, next) {
       whereClause = {};
     } else {
       // User login: Publik + privat milik user atau dishare ke user
-      const userIdentities = [authUser.username];
-      if (authUser.name && authUser.name.trim() && authUser.name !== authUser.username) {
-        userIdentities.push(authUser.name.trim());
+      const cleanUsername = typeof authUser.username === 'string' ? authUser.username.trim() : '';
+      const cleanName = typeof authUser.name === 'string' ? authUser.name.trim() : '';
+      const userIdentities = [];
+      if (cleanUsername) userIdentities.push(cleanUsername);
+      if (cleanName && cleanName !== cleanUsername) {
+        userIdentities.push(cleanName);
       }
 
       whereClause = {
@@ -107,7 +142,7 @@ async function getItems(req, res, next) {
             isPrivate: true,
             OR: [
               { creator: { in: userIdentities } },
-              { sharedWith: authUser.username },
+              { sharedWith: cleanUsername },
             ],
           },
         ],
@@ -128,8 +163,8 @@ async function getItems(req, res, next) {
 
 async function getItemById(req, res, next) {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id)) {
+    const id = parsePositiveId(req.params.id);
+    if (!id) {
       return res.status(400).json({ error: 'ID tidak valid' });
     }
     const item = await prisma.item.findUnique({
@@ -145,10 +180,7 @@ async function getItemById(req, res, next) {
         return res.status(403).json({ error: 'Kompartemen ini bersifat privat' });
       }
       const isAdmin = authUser.role === 'admin';
-      const isOwnerOrShared =
-        item.creator === authUser.username ||
-        (authUser.name && item.creator === authUser.name) ||
-        item.sharedWith === authUser.username;
+      const isOwnerOrShared = isItemOwner(item, authUser) || isItemSharedWith(item, authUser);
 
       if (!isAdmin && !isOwnerOrShared) {
         return res.status(403).json({ error: 'Akses ditolak ke kompartemen privat ini' });
@@ -163,7 +195,7 @@ async function getItemById(req, res, next) {
 
 async function createItem(req, res, next) {
   try {
-    const { type, title, url, metadata, creator, sourceEmail, isPrivate, sharedWith } = req.body;
+    const { type, title, url, metadata, creator, sourceEmail, isPrivate, sharedWith } = req.body || {};
 
     if (!title || typeof title !== 'string' || !title.trim()) {
       return res.status(400).json({ error: 'Judul kompartemen wajib diisi' });
@@ -171,7 +203,10 @@ async function createItem(req, res, next) {
 
     // Tipe item (default 'link')
     let itemType = 'link';
-    if (type && typeof type === 'string' && type.trim()) {
+    if (type !== undefined && type !== null && String(type).trim()) {
+      if (typeof type !== 'string') {
+        return res.status(400).json({ error: `Tipe item tidak valid. Pilihan: ${VALID_ITEM_TYPES.join(', ')}` });
+      }
       const normalizedType = type.trim().toLowerCase();
       if (!VALID_ITEM_TYPES.includes(normalizedType)) {
         return res.status(400).json({ error: `Tipe item tidak valid. Pilihan: ${VALID_ITEM_TYPES.join(', ')}` });
@@ -210,6 +245,14 @@ async function createItem(req, res, next) {
     }
 
     const authUser = getAuthenticatedUser(req);
+    const requestedPrivate = toBoolean(isPrivate);
+
+    if (requestedPrivate && !authUser) {
+      return res.status(401).json({
+        error: 'Masuk ke akun terlebih dahulu untuk menyimpan kompartemen privat',
+      });
+    }
+
     let finalCreator = 'Anonim';
 
     if (authUser) {
@@ -224,6 +267,12 @@ async function createItem(req, res, next) {
       finalCreator = creator.trim();
     }
 
+    const finalIsPrivate = authUser ? requestedPrivate : false;
+    const finalSharedWith =
+      finalIsPrivate && sharedWith && typeof sharedWith === 'string' && sharedWith.trim()
+        ? sharedWith.trim()
+        : null;
+
     const item = await prisma.item.create({
       data: {
         title: title.trim(),
@@ -232,8 +281,8 @@ async function createItem(req, res, next) {
         metadata: finalMetadata,
         creator: finalCreator,
         sourceEmail: sourceEmail && typeof sourceEmail === 'string' && sourceEmail.trim() ? sourceEmail.trim() : null,
-        isPrivate: Boolean(isPrivate),
-        sharedWith: isPrivate && sharedWith && typeof sharedWith === 'string' && sharedWith.trim() ? sharedWith.trim() : null,
+        isPrivate: finalIsPrivate,
+        sharedWith: finalSharedWith,
       },
     });
 
@@ -245,8 +294,8 @@ async function createItem(req, res, next) {
 
 async function updateItem(req, res, next) {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id)) {
+    const id = parsePositiveId(req.params.id);
+    if (!id) {
       return res.status(400).json({ error: 'ID tidak valid' });
     }
 
@@ -256,10 +305,8 @@ async function updateItem(req, res, next) {
     }
 
     const authUser = getAuthenticatedUser(req);
-    const isAdmin = authUser && authUser.role === 'admin';
-    const isOwner =
-      authUser &&
-      (existingItem.creator === authUser.username || (authUser.name && existingItem.creator === authUser.name));
+    const isAdmin = Boolean(authUser && authUser.role === 'admin');
+    const isOwner = isItemOwner(existingItem, authUser);
 
     if (!isAdmin && !isOwner) {
       return res.status(403).json({
@@ -267,7 +314,7 @@ async function updateItem(req, res, next) {
       });
     }
 
-    const { type, title, url, metadata, creator, sourceEmail, isPrivate, sharedWith } = req.body;
+    const { type, title, url, metadata, creator, sourceEmail, isPrivate, sharedWith } = req.body || {};
 
     // Title validation
     let finalTitle = existingItem.title;
@@ -330,7 +377,7 @@ async function updateItem(req, res, next) {
       finalCreator = creator.trim();
     }
 
-    const finalIsPrivate = isPrivate !== undefined ? Boolean(isPrivate) : existingItem.isPrivate;
+    const finalIsPrivate = isPrivate !== undefined ? toBoolean(isPrivate) : existingItem.isPrivate;
     const finalSharedWith = finalIsPrivate
       ? sharedWith !== undefined
         ? sharedWith && typeof sharedWith === 'string' && sharedWith.trim()
@@ -368,8 +415,8 @@ async function updateItem(req, res, next) {
 
 async function deleteItem(req, res, next) {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id)) {
+    const id = parsePositiveId(req.params.id);
+    if (!id) {
       return res.status(400).json({ error: 'ID tidak valid' });
     }
 
@@ -382,10 +429,8 @@ async function deleteItem(req, res, next) {
     }
 
     const authUser = getAuthenticatedUser(req);
-    const isAdmin = authUser && authUser.role === 'admin';
-    const isOwner =
-      authUser &&
-      (existingItem.creator === authUser.username || (authUser.name && existingItem.creator === authUser.name));
+    const isAdmin = Boolean(authUser && authUser.role === 'admin');
+    const isOwner = isItemOwner(existingItem, authUser);
 
     if (!isAdmin && !isOwner) {
       return res.status(403).json({

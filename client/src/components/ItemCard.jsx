@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import {
   User,
   Clock,
@@ -8,19 +8,20 @@ import {
   Share2,
   CreditCard,
   FileText,
-  Receipt,
   Key,
   BookOpen,
   Link as LinkIcon,
   Copy,
   Check,
+  CheckCircle2,
   Eye,
   EyeOff,
   AlertCircle,
   ExternalLink,
 } from 'lucide-react';
 import { getWoodPlank } from '../utils/woodTextures';
-import { getExpiryDetails, getItemUrgency, formatIDR } from '../utils/cardHelper';
+import { getExpiryDetails, getItemUrgency } from '../utils/cardHelper';
+import { copyToClipboardSafe } from '../utils/clipboardHelper';
 import { playTumblerTick } from '../utils/soundHelper';
 
 function formatDate(dateString) {
@@ -63,18 +64,19 @@ const ItemCard = React.memo(function ItemCard({ item, onClick, isPrivacyMode = f
   const metadata = item.metadata || {};
   const woodTexture = getWoodPlank(item.id || item.title || 0);
 
-  const copyToClipboard = (e, text, key) => {
+  const copyToClipboard = async (e, text, key) => {
     e.stopPropagation();
     if (!text) return;
     playTumblerTick();
-    navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => {
-      setCopiedKey(null);
-    }, 1800);
+    const ok = await copyToClipboardSafe(text);
+    if (ok) {
+      setCopiedKey(key);
+      setTimeout(() => {
+        setCopiedKey((current) => (current === key ? null : current));
+      }, 1800);
+    }
   };
 
-  // Header Icon according to type
   const getTypeHeader = () => {
     switch (type) {
       case 'card_reminder':
@@ -88,12 +90,6 @@ const ItemCard = React.memo(function ItemCard({ item, onClick, isPrivacyMode = f
           icon: FileText,
           label: metadata.docType || 'Dokumen',
           badgeText: 'Identitas',
-        };
-      case 'bill':
-        return {
-          icon: Receipt,
-          label: metadata.provider || 'Tagihan Rutin',
-          badgeText: metadata.frequency || 'Bulanan',
         };
       case 'credential':
         return {
@@ -119,15 +115,13 @@ const ItemCard = React.memo(function ItemCard({ item, onClick, isPrivacyMode = f
 
   const headerMeta = getTypeHeader();
   const HeaderIcon = headerMeta.icon;
-
-  // Calculation for smart urgency alert badge across card_reminder, document, and bill
   const urgency = getItemUrgency(item);
 
   return (
     <article
       tabIndex={0}
       role="button"
-      aria-label={`Buka detail ${item.title || 'item'}`}
+      aria-label={`Buka detail ${item.title || 'kompartemen'}`}
       onClick={() => onClick(item)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -135,135 +129,127 @@ const ItemCard = React.memo(function ItemCard({ item, onClick, isPrivacyMode = f
           onClick(item);
         }
       }}
-      className="group relative flex flex-col justify-between rounded-2xl bg-[#FFFFFF] border border-[#E5DACB] hover:border-[#B48248] focus:border-[#B48248] focus:outline-none focus:ring-2 focus:ring-[#D49132]/50 shadow-sm hover:shadow-xl hover:shadow-[#8C6239]/15 hover:-translate-y-1 transition-[transform,box-shadow,border-color] duration-200 cursor-pointer overflow-hidden"
+      className="group relative flex flex-col justify-between rounded-2xl bg-[#FFFDF9] border border-[#DDD0BE] hover:border-[#8E7458] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F2EA] focus-visible:border-[#8C5A1E] shadow-sm hover:shadow-lg hover:shadow-[#26180F]/10 hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 cursor-pointer overflow-hidden"
     >
-      {/* 1. Prominent Wooden Plank Header Cap */}
+      {/* 1. Wooden Plank Header Cap with Smoked-Walnut Contrast Scrim */}
       <div
-        className="relative h-12 w-full px-4 flex items-center justify-between border-b border-[#3D271D]/40 overflow-hidden shadow-xs"
+        className="relative h-12 w-full px-4 flex items-center justify-between border-b border-[#26180F]/60 overflow-hidden"
         style={{
-          backgroundImage: `linear-gradient(rgba(35, 20, 12, 0.45), rgba(45, 25, 15, 0.7)), url(${woodTexture})`,
+          backgroundImage: `linear-gradient(180deg, rgba(28, 16, 9, 0.64) 0%, rgba(28, 16, 9, 0.84) 100%), url(${woodTexture})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       >
-        {/* Left: Icon & Title/Label */}
-        <div className="flex items-center gap-2 drop-shadow-xs max-w-[65%]">
-          <div className="w-6 h-6 rounded-md bg-[#FAF8F5]/15 border border-[#FFE3B3]/40 flex items-center justify-center text-[#FFE3B3] shrink-0">
+        <div className="flex items-center gap-2 max-w-[64%] min-w-0">
+          <div className="w-6 h-6 rounded-md bg-[#26180F]/75 border border-[#E2B574]/50 flex items-center justify-center text-[#F3DEC0] shrink-0">
             <HeaderIcon className="w-3.5 h-3.5 stroke-[2.2]" />
           </div>
-          <span className="text-[11px] font-bold tracking-wider uppercase text-[#FCEBD4] drop-shadow-sm truncate">
+          <span className="text-[11px] font-semibold tracking-wider uppercase text-[#FAF4EA] truncate">
             {headerMeta.label}
           </span>
         </div>
 
-        {/* Right: Public / Private Pill */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           {headerMeta.badgeText && (
-            <span className="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1C1008]/70 text-[#FFE3B3] border border-[#B48248]/40">
+            <span className="hidden sm:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#1F140D]/85 text-[#F3DEC0] border border-[#E2B574]/40">
               {headerMeta.badgeText}
             </span>
           )}
           {isPrivate ? (
             <span
-              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#26160D]/85 text-[#FCE3C3] border border-[#D4A373]/60 shadow-sm"
-              title={item.sharedWith ? `Tautan privat dibagikan ke @${item.sharedWith}` : 'Kompartemen privat'}
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#1F140D]/90 text-[#F3DEC0] border border-[#E2B574]/55"
+              title={item.sharedWith ? `Kompartemen privat dibagikan ke @${item.sharedWith}` : 'Kompartemen privat'}
             >
-              <Lock className="w-3 h-3 stroke-[2.5] text-[#FFCC00]" />
-              <span className="hidden xs:inline">Private</span>
+              <Lock className="w-3 h-3 stroke-[2.2] text-[#E2B574]" />
+              <span>Privat</span>
             </span>
           ) : (
             <span
-              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#1E3316]/85 text-[#D7F2CB] border border-[#7CB364]/60 shadow-sm"
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#143522]/90 text-[#EEF7F1] border border-[#72B88D]/60"
               title="Terbuka untuk umum"
             >
-              <Globe className="w-3 h-3 stroke-[2.5] text-[#9EE37D]" />
-              <span className="hidden xs:inline">Publik</span>
+              <Globe className="w-3 h-3 stroke-[2.2] text-[#A4E0BA]" />
+              <span>Publik</span>
             </span>
           )}
         </div>
 
-        {/* Bottom Wood Bevel Shadow Line */}
-        <div className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-black/40" />
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-[#1F140D]/50" />
       </div>
 
       {/* 2. Card Content Body */}
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
-        {/* Main Compartment Body */}
         <div>
-          {/* Header Title */}
-          <h3 className="text-base font-bold text-[#261C14] group-hover:text-[#8C6239] transition-colors duration-100 line-clamp-1 leading-snug">
+          <h3 className="font-display text-base font-semibold text-[#1F140D] group-hover:text-[#7A4E1D] transition-colors duration-100 line-clamp-1 leading-snug">
             {item.title}
           </h3>
 
-          {/* If Private and sharedWith is set */}
           {isPrivate && item.sharedWith && (
-            <div className="inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded-md bg-[#FAF4ED] text-[#8C6239] text-[10px] font-medium border border-[#E5DACB]">
-              <Share2 className="w-3 h-3 text-[#B48248]" />
+            <div className="inline-flex items-center gap-1.5 mt-1.5 px-2 py-0.5 rounded-md bg-[#EFE6D8] text-[#5A4332] text-[11px] font-medium border border-[#DDD0BE]">
+              <Share2 className="w-3 h-3 text-[#8C5A1E] shrink-0" />
               <span>
-                Dibagi ke: <strong>@{item.sharedWith}</strong>
+                Dibagi ke <strong className="font-mono text-[#1F140D]">@{item.sharedWith}</strong>
               </span>
             </div>
           )}
 
-          {/* DYNAMIC CONTENT PER TYPE */}
-
           {/* A. CARD REMINDER */}
           {type === 'card_reminder' && (
             <div className="mt-3 space-y-2.5">
-              {/* Smart Alert Badge */}
               {urgency.hasExpired ? (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-800 border border-rose-300 shadow-xs">
-                  <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                  <span>⚠️ Ada nomor kedaluwarsa!</span>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#FDF2F2] text-[#9B2226] border border-[#E4A5A8]">
+                  <AlertCircle className="w-3.5 h-3.5 text-[#9B2226] shrink-0" />
+                  <span>{urgency.reason || 'Ada nomor yang kedaluwarsa'}</span>
                 </div>
               ) : urgency.minDays !== null && urgency.minDays <= 7 ? (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 shadow-xs">
-                  <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                  <span>⏳ H-{urgency.minDays} Kadaluarsa</span>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#FEF6E6] text-[#8A4B08] border border-[#DFB975]">
+                  <Clock className="w-3.5 h-3.5 text-[#8A4B08] shrink-0" />
+                  <span>H-{urgency.minDays} menuju kedaluwarsa</span>
                 </div>
               ) : urgency.minDays !== null && urgency.minDays > 30 ? (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-xs">
-                  <span>✓ Masa aktif aman</span>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#EEF7F1] text-[#1B5E38] border border-[#9ECFB2]">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#1B5E38] shrink-0" />
+                  <span>Masa aktif aman</span>
                 </div>
               ) : urgency.minDays !== null ? (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50/70 text-amber-800 border border-amber-200 shadow-xs">
-                  <span>⏳ Sisa {urgency.minDays} hari</span>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#FEF6E6] text-[#8A4B08] border border-[#E5C992]">
+                  <Clock className="w-3.5 h-3.5 text-[#8A4B08] shrink-0" />
+                  <span>Sisa {urgency.minDays} hari</span>
                 </div>
               ) : null}
 
-              {/* Chips of Cards */}
-              <div className="space-y-1.5 pt-1">
+              <div className="space-y-1.5 pt-0.5">
                 {(metadata.cards || []).slice(0, 3).map((card, i) => {
                   const details = getExpiryDetails(card.expiryDate);
                   const isExpired = details.status === 'expired' || details.status === 'today';
                   const isWarning = details.status === 'warning';
                   const rowClass = isExpired
-                    ? 'border-l-4 border-l-rose-500 bg-rose-50/60 border-rose-200'
+                    ? 'bg-[#FDF2F2] border-[#E4A5A8]'
                     : isWarning
-                    ? 'border-l-4 border-l-amber-500 bg-amber-50/50 border-amber-200'
-                    : 'bg-[#FAF8F5] border-[#EBE3D5]';
+                    ? 'bg-[#FEF6E6] border-[#DFB975]'
+                    : 'bg-[#F7F2EA] border-[#DDD0BE]';
 
                   return (
                     <div
                       key={card.id || i}
-                      className={`flex items-center justify-between gap-2 p-2 rounded-xl text-xs border ${rowClass}`}
+                      className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs border ${rowClass}`}
                     >
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="font-semibold text-[#3D271D] truncate max-w-[90px]">
+                        <span className="font-semibold text-[#1F140D] truncate max-w-[92px]">
                           {card.label || `Kartu ${i + 1}`}
                         </span>
-                        <span className="font-mono text-[#8C6239] font-bold text-[11px] shrink-0">
+                        <span className="font-mono text-[#7A4E1D] font-semibold text-[11px] shrink-0">
                           {isPrivacyMode ? '•••• ••••' : `•••• ${card.lastDigits || card.last4 || '----'}`}
                         </span>
                         {formatCompactExpiry(card.expiryDate) && (
-                          <span className="text-[10px] font-mono text-[#786858] shrink-0 font-medium">
-                            Exp: {formatCompactExpiry(card.expiryDate)}
+                          <span className="text-[11px] font-mono text-[#5A4332] shrink-0">
+                            {formatCompactExpiry(card.expiryDate)}
                           </span>
                         )}
                       </div>
 
                       <span
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${details.badgeClass}`}
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${details.badgeClass}`}
                       >
                         {details.shortLabel}
                       </span>
@@ -272,8 +258,8 @@ const ItemCard = React.memo(function ItemCard({ item, onClick, isPrivacyMode = f
                 })}
 
                 {(metadata.cards?.length || 0) > 3 && (
-                  <span className="text-[10px] font-bold text-[#8C6239] block text-right pt-0.5">
-                    +{metadata.cards.length - 3} nomor kartu lainnya...
+                  <span className="text-[11px] font-medium text-[#6D533E] block text-right pt-0.5">
+                    +{metadata.cards.length - 3} nomor kartu lainnya
                   </span>
                 )}
               </div>
@@ -283,25 +269,24 @@ const ItemCard = React.memo(function ItemCard({ item, onClick, isPrivacyMode = f
           {/* B. DOCUMENT & NIK */}
           {type === 'document' && (
             <div className="mt-3 space-y-2">
-              {/* Universal Urgency Alert Badge for Document */}
               {urgency.hasExpired ? (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-800 border border-rose-300 shadow-xs">
-                  <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                  <span>⚠️ {urgency.reason || 'Masa berlaku dokumen habis!'}</span>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#FDF2F2] text-[#9B2226] border border-[#E4A5A8]">
+                  <AlertCircle className="w-3.5 h-3.5 text-[#9B2226] shrink-0" />
+                  <span>{urgency.reason || 'Masa berlaku dokumen telah kedaluwarsa'}</span>
                 </div>
               ) : urgency.minDays !== null && urgency.minDays <= 7 ? (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 shadow-xs">
-                  <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                  <span>⏳ {urgency.reason || `H-${urgency.minDays} Habis`}</span>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#FEF6E6] text-[#8A4B08] border border-[#DFB975]">
+                  <Clock className="w-3.5 h-3.5 text-[#8A4B08] shrink-0" />
+                  <span>{urgency.reason || `H-${urgency.minDays} menuju kedaluwarsa`}</span>
                 </div>
               ) : null}
 
-              <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#EBE3D5] flex items-center justify-between gap-2">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C7460] block">
+              <div className="p-2.5 rounded-xl bg-[#F7F2EA] border border-[#DDD0BE] flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6D533E] block">
                     {metadata.docType || 'Nomor Identitas'}
                   </span>
-                  <span className="font-mono text-xs sm:text-sm font-bold text-[#261C14] tracking-wider block mt-0.5">
+                  <span className="font-mono text-xs sm:text-sm font-semibold text-[#1F140D] tracking-wide block mt-0.5 truncate">
                     {isPrivacyMode
                       ? '•••• •••• •••• ••••'
                       : metadata.docNumber || 'Tidak ada nomor'}
@@ -312,12 +297,12 @@ const ItemCard = React.memo(function ItemCard({ item, onClick, isPrivacyMode = f
                   <button
                     type="button"
                     onClick={(e) => copyToClipboard(e, metadata.docNumber, 'doc')}
-                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white border border-[#DEC8B0] text-[#7A583B] hover:text-[#261C14] hover:bg-[#F5EEDB] transition-colors duration-100 cursor-pointer shadow-xs"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-[#FFFDF9] border border-[#8E7458] text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer shrink-0"
                     title="Salin nomor identitas"
                     aria-label="Salin nomor identitas"
                   >
                     {copiedKey === 'doc' ? (
-                      <Check className="w-4 h-4 text-emerald-600 stroke-[2.5]" />
+                      <Check className="w-4 h-4 text-[#1B5E38] stroke-[2.5]" />
                     ) : (
                       <Copy className="w-4 h-4" />
                     )}
@@ -325,100 +310,42 @@ const ItemCard = React.memo(function ItemCard({ item, onClick, isPrivacyMode = f
                 )}
               </div>
 
-              <div className="flex items-center justify-between text-xs text-[#786858] px-0.5">
+              <div className="flex items-center justify-between gap-2 text-xs text-[#5A4332] px-0.5">
                 {metadata.holderName ? (
-                  <div>
-                    <span className="text-[#9E8C7C]">Atas nama: </span>
-                    <span className="font-semibold text-[#261C14]">{metadata.holderName}</span>
+                  <div className="truncate">
+                    <span className="text-[#6D533E]">Atas nama: </span>
+                    <span className="font-semibold text-[#1F140D]">{metadata.holderName}</span>
                   </div>
-                ) : <div />}
+                ) : (
+                  <div />
+                )}
 
                 {metadata.expiryDate && (
-                  <span className="font-mono text-[11px] text-[#8C6239]">
-                    Exp: {formatCompactExpiry(metadata.expiryDate) || metadata.expiryDate}
+                  <span className="font-mono text-[11px] text-[#7A4E1D] shrink-0">
+                    {formatCompactExpiry(metadata.expiryDate) || metadata.expiryDate}
                   </span>
                 )}
               </div>
             </div>
           )}
 
-          {/* C. BILL */}
-          {type === 'bill' && (
-            <div className="mt-3 space-y-2">
-              {/* Universal Urgency Alert Badge for Bill */}
-              {urgency.hasExpired ? (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-800 border border-rose-300 shadow-xs">
-                  <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                  <span>⚠️ {urgency.reason || 'Tagihan lewat jatuh tempo!'}</span>
-                </div>
-              ) : urgency.minDays !== null && urgency.minDays <= 7 ? (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 shadow-xs">
-                  <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                  <span>⏳ {urgency.reason || `H-${urgency.minDays} Jatuh Tempo`}</span>
-                </div>
-              ) : null}
-
-              <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#EBE3D5] flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C7460] block">
-                    Estimasi Tagihan
-                  </span>
-                  <span className="text-sm sm:text-base font-extrabold text-[#261C14] block mt-0.5">
-                    {isPrivacyMode ? 'Rp ••••••' : formatIDR(metadata.amount)}
-                  </span>
-                </div>
-
-                {metadata.dueDate && (
-                  <div className="text-right">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C7460] block">
-                      Jatuh Tempo
-                    </span>
-                    <span
-                      className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded border mt-0.5 ${
-                        getExpiryDetails(metadata.dueDate).badgeClass
-                      }`}
-                    >
-                      {getExpiryDetails(metadata.dueDate).label}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {metadata.accountNumber && (
-                <div className="flex items-center justify-between text-xs text-[#786858] px-1">
-                  <span className="font-mono">
-                    ID: {isPrivacyMode ? '••••••••' : metadata.accountNumber}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={(e) => copyToClipboard(e, metadata.accountNumber, 'bill')}
-                    className="min-h-[44px] min-w-[44px] px-2 text-[#8C6239] hover:underline flex items-center justify-center gap-1 font-semibold cursor-pointer"
-                    aria-label="Salin nomor pelanggan tagihan"
-                  >
-                    {copiedKey === 'bill' ? 'Tersalin' : 'Salin ID'}
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* D. CREDENTIAL */}
+          {/* C. CREDENTIAL */}
           {type === 'credential' && (
             <div className="mt-3 space-y-2">
-              <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#EBE3D5] space-y-1.5">
+              <div className="p-2.5 rounded-xl bg-[#F7F2EA] border border-[#DDD0BE] space-y-1.5">
                 {metadata.username && (
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="text-[#8C7460]">Akun:</span>
-                    <span className="font-mono font-medium text-[#261C14] truncate max-w-[170px]">
+                    <span className="text-[#6D533E]">Akun:</span>
+                    <span className="font-mono font-medium text-[#1F140D] truncate max-w-[175px]">
                       {metadata.username}
                     </span>
                   </div>
                 )}
 
-                <div className="flex items-center justify-between gap-2 text-xs pt-1 border-t border-[#F5EFEB]">
-                  <span className="text-[#8C7460]">Kunci/Sandi:</span>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-[#8C6239]">
+                <div className="flex items-center justify-between gap-2 text-xs pt-1 border-t border-[#DDD0BE]">
+                  <span className="text-[#6D533E]">Kunci:</span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-mono font-semibold text-[#7A4E1D] truncate max-w-[120px]">
                       {isPrivacyMode
                         ? '••••••••••••'
                         : revealSecret
@@ -432,7 +359,7 @@ const ItemCard = React.memo(function ItemCard({ item, onClick, isPrivacyMode = f
                           e.stopPropagation();
                           setRevealSecret((prev) => !prev);
                         }}
-                        className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#9E826A] hover:text-[#261C14] cursor-pointer"
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer shrink-0"
                         aria-label={revealSecret ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
                       >
                         {revealSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -441,12 +368,12 @@ const ItemCard = React.memo(function ItemCard({ item, onClick, isPrivacyMode = f
                     <button
                       type="button"
                       onClick={(e) => copyToClipboard(e, metadata.secret, 'secret')}
-                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white border border-[#DEC8B0] text-[#7A583B] hover:text-[#261C14] cursor-pointer shadow-2xs"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-[#FFFDF9] border border-[#8E7458] text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] transition-colors duration-100 cursor-pointer shrink-0"
                       title="Salin sandi"
                       aria-label="Salin sandi ke clipboard"
                     >
                       {copiedKey === 'secret' ? (
-                        <Check className="w-4 h-4 text-emerald-600 stroke-[2.5]" />
+                        <Check className="w-4 h-4 text-[#1B5E38] stroke-[2.5]" />
                       ) : (
                         <Copy className="w-4 h-4" />
                       )}
@@ -457,23 +384,21 @@ const ItemCard = React.memo(function ItemCard({ item, onClick, isPrivacyMode = f
             </div>
           )}
 
-          {/* E. NOTE */}
+          {/* D. NOTE */}
           {type === 'note' && (
             <div className="mt-3">
               {isPrivacyMode ? (
-                <div className="space-y-1.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#DFCBB5]">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#8C6239]">
-                    <Lock className="w-3.5 h-3.5 text-[#B48248] shrink-0" />
-                    <span>Catatan Disensor (Privacy Shield)</span>
+                <div className="space-y-1.5 p-3 rounded-xl bg-[#EFE6D8] border border-[#DDD0BE]">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#5A4332]">
+                    <Lock className="w-3.5 h-3.5 text-[#8C5A1E] shrink-0" />
+                    <span>Catatan disensor (Privacy Shield)</span>
                   </div>
-                  <div className="select-none overflow-hidden rounded-lg bg-[#F2ECE4] p-2.5 border border-[#E5DACB]">
-                    <p className="blur-[3px] text-xs text-[#786858] line-clamp-2 select-none opacity-60">
-                      {metadata.content || 'Isi catatan rahasia terlindungi dalam brankas Vaultra.'}
-                    </p>
-                  </div>
+                  <p className="text-xs text-[#6D533E]">
+                    Nonaktifkan Privacy Shield untuk membaca isi catatan ini.
+                  </p>
                 </div>
               ) : (
-                <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#EBE3D5] text-xs text-[#5C4533] leading-relaxed">
+                <div className="p-3 rounded-xl bg-[#F7F2EA] border border-[#DDD0BE] text-xs text-[#5A4332] leading-relaxed">
                   <p className="line-clamp-3 whitespace-pre-wrap">
                     {metadata.content || '(Catatan kosong)'}
                   </p>
@@ -482,47 +407,49 @@ const ItemCard = React.memo(function ItemCard({ item, onClick, isPrivacyMode = f
             </div>
           )}
 
-          {/* F. LINK */}
+          {/* E. LINK */}
           {type === 'link' && item.url && (
             <div className="mt-3">
-              <div className="flex items-center gap-1.5 p-2 rounded-xl bg-[#FAF8F5] border border-[#EBE3D5] font-mono text-[11px] text-[#8C6239] truncate">
-                <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#B48248]" />
+              <div className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#F7F2EA] border border-[#DDD0BE] font-mono text-[11px] text-[#7A4E1D] truncate">
+                <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#8C5A1E]" />
                 <span className="truncate">{item.url}</span>
               </div>
             </div>
           )}
         </div>
 
-        {/* Info Meta: Pembuat, Asal Email, Tanggal Dibuat */}
-        <div className="pt-3.5 mt-3 border-t border-[#F5EFEB] flex flex-wrap items-center justify-between gap-y-2 text-xs text-[#786858]">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        {/* Footer Metadata */}
+        <div className="pt-3 mt-3.5 border-t border-[#DDD0BE] flex flex-wrap items-center justify-between gap-y-1.5 text-xs text-[#6D533E]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
             <div className="flex items-center gap-1.5 font-medium">
-              <User className="w-3.5 h-3.5 text-[#B48248] shrink-0" />
-              <span className="truncate max-w-[120px] text-[#261C14]">
+              <User className="w-3.5 h-3.5 text-[#8C5A1E] shrink-0" />
+              <span className="truncate max-w-[120px] text-[#1F140D]">
                 {item.creator || 'Anonim'}
               </span>
             </div>
 
             {item.sourceEmail && (
-              <div className="flex items-center gap-1 font-mono text-[11px] text-[#786858]">
-                <Mail className="w-3.5 h-3.5 text-[#B48248]/80 shrink-0" />
+              <div className="flex items-center gap-1 font-mono text-[11px] text-[#5A4332]">
+                <Mail className="w-3.5 h-3.5 text-[#8C5A1E] shrink-0" />
                 <span className="truncate max-w-[130px]">{item.sourceEmail}</span>
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-1 text-[#9E8C7C] shrink-0">
-            <Clock className="w-3.5 h-3.5 text-[#B48248]/70 shrink-0" />
-            <time dateTime={item.createdAt}>{formatDate(item.createdAt)}</time>
+          <div className="flex items-center gap-1 text-[#6D533E] shrink-0">
+            <Clock className="w-3.5 h-3.5 text-[#8C5A1E] shrink-0" />
+            <time dateTime={item.createdAt} className="font-mono text-[11px]">
+              {formatDate(item.createdAt)}
+            </time>
           </div>
         </div>
       </div>
 
-      {/* 3. Subtle Bottom Wood Plank Footer Edge */}
+      {/* 3. Subtle Bottom Timber Inlay Edge */}
       <div
-        className="h-1.5 w-full opacity-60 group-hover:opacity-100 transition-opacity"
+        className="h-1.5 w-full opacity-75 group-hover:opacity-100 transition-opacity duration-150"
         style={{
-          backgroundImage: `url(${woodTexture})`,
+          backgroundImage: `linear-gradient(90deg, rgba(28, 16, 9, 0.35), rgba(28, 16, 9, 0.25)), url(${woodTexture})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}

@@ -11,8 +11,8 @@ export function getExpiryDetails(dateStr) {
       daysLeft: null,
       status: 'none',
       label: 'Belum diatur',
-      shortLabel: '-',
-      badgeClass: 'bg-[#F5EFEB] text-[#786858] border-[#DEC8B0]',
+      shortLabel: 'Belum diatur',
+      badgeClass: 'bg-[#EFE6D8] text-[#5A4332] border-[#C9B7A0]',
       isUrgent: false,
     };
   }
@@ -25,8 +25,8 @@ export function getExpiryDetails(dateStr) {
         daysLeft: null,
         status: 'none',
         label: 'Format tanggal salah',
-        shortLabel: 'Error',
-        badgeClass: 'bg-[#F5EFEB] text-[#786858] border-[#DEC8B0]',
+        shortLabel: 'Format salah',
+        badgeClass: 'bg-[#EFE6D8] text-[#5A4332] border-[#C9B7A0]',
         isUrgent: false,
       };
     }
@@ -40,8 +40,8 @@ export function getExpiryDetails(dateStr) {
         daysLeft: null,
         status: 'none',
         label: 'Format tanggal salah',
-        shortLabel: 'Error',
-        badgeClass: 'bg-[#F5EFEB] text-[#786858] border-[#DEC8B0]',
+        shortLabel: 'Format salah',
+        badgeClass: 'bg-[#EFE6D8] text-[#5A4332] border-[#C9B7A0]',
         isUrgent: false,
       };
     }
@@ -57,8 +57,8 @@ export function getExpiryDetails(dateStr) {
         daysLeft: null,
         status: 'none',
         label: 'Format tanggal salah',
-        shortLabel: 'Error',
-        badgeClass: 'bg-[#F5EFEB] text-[#786858] border-[#DEC8B0]',
+        shortLabel: 'Format salah',
+        badgeClass: 'bg-[#EFE6D8] text-[#5A4332] border-[#C9B7A0]',
         isUrgent: false,
       };
     }
@@ -70,7 +70,7 @@ export function getExpiryDetails(dateStr) {
         status: 'expired',
         label: overdue === 1 ? 'Kedaluwarsa kemarin' : `Kedaluwarsa ${overdue} hari lalu`,
         shortLabel: 'Kedaluwarsa',
-        badgeClass: 'bg-[#FEE2E2] text-[#991B1B] border-[#FCA5A5]',
+        badgeClass: 'bg-[#FDF2F2] text-[#9B2226] border-[#E4A5A8]',
         isUrgent: true,
       };
     }
@@ -79,9 +79,9 @@ export function getExpiryDetails(dateStr) {
       return {
         daysLeft: 0,
         status: 'today',
-        label: 'Kedaluwarsa hari ini!',
+        label: 'Kedaluwarsa hari ini',
         shortLabel: 'Hari ini',
-        badgeClass: 'bg-[#FEE2E2] text-[#991B1B] border-[#EF4444] animate-pulse',
+        badgeClass: 'bg-[#FDF2F2] text-[#9B2226] border-[#C95C60]',
         isUrgent: true,
       };
     }
@@ -92,7 +92,7 @@ export function getExpiryDetails(dateStr) {
         status: 'warning',
         label: `H-${daysLeft} (${daysLeft} hari lagi)`,
         shortLabel: `H-${daysLeft}`,
-        badgeClass: 'bg-[#FEF3C7] text-[#92400E] border-[#FCD34D]',
+        badgeClass: 'bg-[#FEF6E6] text-[#8A4B08] border-[#DFB975]',
         isUrgent: true,
       };
     }
@@ -102,8 +102,8 @@ export function getExpiryDetails(dateStr) {
         daysLeft,
         status: 'attention',
         label: `${daysLeft} hari lagi`,
-        shortLabel: `${daysLeft} hr`,
-        badgeClass: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
+        shortLabel: `${daysLeft} hari`,
+        badgeClass: 'bg-[#FEF6E6] text-[#8A4B08] border-[#E5C992]',
         isUrgent: false,
       };
     }
@@ -113,7 +113,7 @@ export function getExpiryDetails(dateStr) {
       status: 'safe',
       label: `Aman (${daysLeft} hari)`,
       shortLabel: 'Aman',
-      badgeClass: 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]',
+      badgeClass: 'bg-[#EEF7F1] text-[#1B5E38] border-[#9ECFB2]',
       isUrgent: false,
     };
   } catch {
@@ -121,15 +121,15 @@ export function getExpiryDetails(dateStr) {
       daysLeft: null,
       status: 'none',
       label: 'Format tanggal salah',
-      shortLabel: 'Error',
-      badgeClass: 'bg-[#F5EFEB] text-[#786858] border-[#DEC8B0]',
+      shortLabel: 'Format salah',
+      badgeClass: 'bg-[#EFE6D8] text-[#5A4332] border-[#C9B7A0]',
       isUrgent: false,
     };
   }
 }
 
 /**
- * Checks overall status of a card_reminder, bill, or document item
+ * Checks overall urgency status of a card_reminder or document item
  */
 export function getItemUrgency(item) {
   if (!item) return { isUrgent: false, reason: null, minDays: null, hasExpired: false };
@@ -146,7 +146,6 @@ export function getItemUrgency(item) {
     let hasExpired = false;
     let expiredCount = 0;
     let todayCount = 0;
-    let warningCount = 0;
 
     for (const card of cards) {
       if (!card.expiryDate) continue;
@@ -161,8 +160,6 @@ export function getItemUrgency(item) {
         } else if (details.status === 'expired') {
           hasExpired = true;
           expiredCount++;
-        } else if (details.status === 'warning') {
-          warningCount++;
         }
       }
     }
@@ -171,7 +168,7 @@ export function getItemUrgency(item) {
       return {
         isUrgent: true,
         hasExpired: true,
-        reason: todayCount === 1 ? '1 nomor kedaluwarsa hari ini!' : `${todayCount} nomor kedaluwarsa hari ini!`,
+        reason: todayCount === 1 ? '1 nomor kedaluwarsa hari ini' : `${todayCount} nomor kedaluwarsa hari ini`,
         minDays,
       };
     }
@@ -184,7 +181,7 @@ export function getItemUrgency(item) {
         reason:
           total === 1
             ? todayCount === 1
-              ? '1 nomor kedaluwarsa hari ini!'
+              ? '1 nomor kedaluwarsa hari ini'
               : '1 nomor telah kedaluwarsa'
             : `${total} nomor kedaluwarsa`,
         minDays,
@@ -216,7 +213,7 @@ export function getItemUrgency(item) {
         if (details.isUrgent) {
           let reason = '';
           if (details.status === 'today') {
-            reason = 'Masa berlaku dokumen berakhir hari ini!';
+            reason = 'Masa berlaku dokumen berakhir hari ini';
           } else if (details.status === 'expired') {
             reason = 'Masa berlaku dokumen telah kedaluwarsa';
           } else {
@@ -233,37 +230,6 @@ export function getItemUrgency(item) {
           isUrgent: false,
           hasExpired: false,
           reason: 'Dokumen masih berlaku',
-          minDays: details.daysLeft,
-        };
-      }
-    }
-  }
-
-  if (type === 'bill') {
-    const dueDate = item.metadata?.dueDate;
-    if (dueDate) {
-      const details = getExpiryDetails(dueDate);
-      if (details.daysLeft !== null) {
-        if (details.isUrgent) {
-          let reason = '';
-          if (details.status === 'today') {
-            reason = 'Tagihan jatuh tempo HARI INI!';
-          } else if (details.status === 'expired') {
-            reason = 'Tagihan lewat jatuh tempo';
-          } else {
-            reason = `Jatuh tempo H-${details.daysLeft} (${details.daysLeft} hari lagi)`;
-          }
-          return {
-            isUrgent: true,
-            hasExpired: details.status === 'expired' || details.status === 'today',
-            reason,
-            minDays: details.daysLeft,
-          };
-        }
-        return {
-          isUrgent: false,
-          hasExpired: false,
-          reason: 'Tagihan belum jatuh tempo',
           minDays: details.daysLeft,
         };
       }
@@ -288,8 +254,6 @@ export function addDaysOrYearsToDate(currentDateStr, { days = 0, months = 0, yea
       const existing = new Date(y, m - 1, d);
       existing.setHours(0, 0, 0, 0);
 
-      // If existing date is in the future, extend from existing.
-      // If already in the past (expired), extend from today!
       if (!isNaN(existing.getTime()) && existing.getTime() >= baseDate.getTime()) {
         baseDate = existing;
       }
@@ -299,7 +263,6 @@ export function addDaysOrYearsToDate(currentDateStr, { days = 0, months = 0, yea
   if (years > 0) {
     const originalMonth = baseDate.getMonth();
     baseDate.setFullYear(baseDate.getFullYear() + years);
-    // If Feb 29 jumped to March in non-leap year, setDate(0) brings it to Feb 28
     if (baseDate.getMonth() !== originalMonth) {
       baseDate.setDate(0);
     }
@@ -308,7 +271,6 @@ export function addDaysOrYearsToDate(currentDateStr, { days = 0, months = 0, yea
   if (months > 0) {
     const anchorDay = baseDate.getDate();
     baseDate.setMonth(baseDate.getMonth() + months);
-    // If month rollover occurred (e.g. 31st into month with 30 days), setDate(0) goes to last day of target month
     if (baseDate.getDate() !== anchorDay) {
       baseDate.setDate(0);
     }
@@ -322,18 +284,4 @@ export function addDaysOrYearsToDate(currentDateStr, { days = 0, months = 0, yea
   const m = String(baseDate.getMonth() + 1).padStart(2, '0');
   const d = String(baseDate.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
-}
-
-/**
- * Format currency to Indonesian Rupiah
- */
-export function formatIDR(amount) {
-  if (amount === undefined || amount === null || amount === '') return '-';
-  const num = Number(amount);
-  if (isNaN(num)) return String(amount);
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(num);
 }
