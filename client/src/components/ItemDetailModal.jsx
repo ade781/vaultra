@@ -22,7 +22,6 @@ import {
 import { QRCodeSVG } from 'qrcode.react';
 import { getWoodPlank } from '../utils/woodTextures';
 import { copyToClipboardSafe } from '../utils/clipboardHelper';
-import { playDrawerGlide, playTumblerTick } from '../utils/soundHelper';
 
 const WOOD_SCRIM = 'linear-gradient(rgba(28, 17, 10, 0.64), rgba(34, 20, 11, 0.84))';
 
@@ -105,6 +104,7 @@ export default function ItemDetailModal({
   const [modalError, setModalError] = useState('');
 
   const dialogRef = useRef(null);
+  const closeBtnRef = useRef(null);
 
   useEffect(() => {
     setCurrentItem(item);
@@ -116,9 +116,9 @@ export default function ItemDetailModal({
 
   useEffect(() => {
     if (isOpen) {
-      playDrawerGlide();
       const frame = requestAnimationFrame(() => {
         setIsVisible(true);
+        closeBtnRef.current?.focus();
       });
       return () => cancelAnimationFrame(frame);
     } else {
@@ -178,16 +178,22 @@ export default function ItemDetailModal({
   const woodTexture = getWoodPlank(currentItem.id || currentItem.title || 0);
   const safeHref = getSafeHref(currentItem.url);
 
+  const normalizedCreator =
+    typeof currentItem.creator === 'string' ? currentItem.creator.trim().toLowerCase() : '';
+  const normalizedUsername =
+    typeof currentUser?.username === 'string' ? currentUser.username.trim().toLowerCase() : '';
+  const normalizedName =
+    typeof currentUser?.name === 'string' ? currentUser.name.trim().toLowerCase() : '';
+
   const canModify = Boolean(
     currentUser &&
       (currentUser.role === 'admin' ||
-        currentItem.creator === currentUser.username ||
-        (currentUser.name && currentItem.creator === currentUser.name))
+        (normalizedCreator && normalizedUsername && normalizedCreator === normalizedUsername) ||
+        (normalizedCreator && normalizedName && normalizedCreator === normalizedName))
   );
 
   const copyToClipboard = async (text, key) => {
     if (!text) return;
-    playTumblerTick();
     const ok = await copyToClipboardSafe(text);
     if (ok) {
       setCopiedKey(key);
@@ -216,7 +222,7 @@ export default function ItemDetailModal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#1F140D]/65 dark:bg-[#0A0503]/78 overflow-y-auto transition-opacity duration-200 ${
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#1F140D]/65 dark:bg-[#0A0503]/78 overflow-y-auto transition-opacity duration-200 ${
         isVisible ? 'opacity-100' : 'opacity-0'
       }`}
       onClick={onClose}
@@ -226,8 +232,8 @@ export default function ItemDetailModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="item-detail-title"
-        className={`w-full max-w-2xl rounded-3xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col transition-[opacity,transform] duration-200 ${
-          isVisible ? 'scale-100 opacity-100 translate-y-0' : 'scale-[0.97] opacity-0 translate-y-2'
+        className={`w-full max-w-2xl bg-[#FFFDF9] dark:bg-[#21150E] border-t sm:border border-[#DDD0BE] dark:border-[#432D1F] shadow-2xl overflow-hidden fixed bottom-0 inset-x-0 rounded-t-3xl max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:rounded-3xl sm:max-h-[90vh] flex flex-col transition-[opacity,transform] duration-200 ${
+          isVisible ? 'scale-100 opacity-100 translate-y-0' : 'scale-[0.98] opacity-0 translate-y-4 sm:translate-y-2'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -241,6 +247,7 @@ export default function ItemDetailModal({
             backgroundPosition: 'center',
           }}
         >
+          <div className="sm:hidden absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-[#FAF4EA]/35 pointer-events-none" />
           <div className="flex items-center gap-3 relative z-10 min-w-0">
             <div className="w-9 h-9 rounded-lg bg-[#26180F]/80 border border-[#E2B574]/55 flex items-center justify-center text-[#F3DEC0] shrink-0">
               <LinkIcon className="w-4 h-4 stroke-[2.2]" />
@@ -256,6 +263,7 @@ export default function ItemDetailModal({
           </div>
 
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#FAF4EA] hover:bg-[#FAF4EA]/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer relative z-10 shrink-0"
@@ -266,7 +274,7 @@ export default function ItemDetailModal({
         </div>
 
         {/* Scrollable Content Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+        <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain space-y-5 flex-1">
           {modalError && (
             <div
               role="alert"
@@ -480,8 +488,8 @@ export default function ItemDetailModal({
           )}
         </div>
 
-        {/* Modal Footer Actions (Guarded by canModify) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 border-t border-[#DDD0BE] dark:border-[#432D1F] bg-[#F7F2EA] dark:bg-[#2B1C13] shrink-0">
+        {/* Modal Footer Actions (Guarded by canModify, safe-area aware on mobile) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#DDD0BE] dark:border-[#432D1F] bg-[#F7F2EA] dark:bg-[#2B1C13] shrink-0">
           {!canModify ? (
             <div className="flex flex-wrap items-center justify-between gap-3 w-full">
               <div className="flex items-center gap-2 text-xs text-[#5A4332] dark:text-[#D6C3AE]">

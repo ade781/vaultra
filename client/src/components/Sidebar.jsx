@@ -62,6 +62,17 @@ export default function Sidebar({
     fetchUsers();
   }, [fetchUsers, user]);
 
+  useEffect(() => {
+    if (!isOpenMobile || !onCloseMobile) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onCloseMobile();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpenMobile, onCloseMobile]);
+
   const handleNavClick = (viewId) => {
     if (onNavigateView) {
       onNavigateView(viewId);
@@ -135,7 +146,7 @@ export default function Sidebar({
 
           {/* Navigation Menu Section (Strictly 2 Destinations) */}
           <div className="px-3 pt-4 pb-3 shrink-0 border-b border-[#DDD0BE] dark:border-[#432D1F]">
-            <span className="text-[11px] font-semibold text-[#6D533E] dark:text-[#BBA289] uppercase tracking-wider px-2.5 block mb-2">
+            <span className="text-xs font-medium text-[#6D533E] dark:text-[#BBA289] px-2.5 block mb-2">
               Menu Brankas
             </span>
             <nav className="space-y-1.5" aria-label="Menu utama">
@@ -180,7 +191,7 @@ export default function Sidebar({
             >
               <span className="flex items-center gap-2 min-w-0">
                 <Users className="w-4 h-4 text-[#8C5A1E] dark:text-[#E2B574] shrink-0" />
-                <span className="text-xs font-bold uppercase tracking-wider truncate">
+                <span className="text-xs font-semibold truncate">
                   Daftar Pengguna
                 </span>
               </span>
@@ -196,19 +207,21 @@ export default function Sidebar({
               </span>
             </button>
 
-            <button
-              type="button"
-              onClick={fetchUsers}
-              className="min-w-[44px] min-h-[44px] shrink-0 rounded-xl text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#2B1C13] flex items-center justify-center transition-colors duration-100 cursor-pointer touch-manipulation"
-              title="Perbarui daftar pengguna"
-              aria-label="Perbarui daftar pengguna"
-            >
-              <RefreshCw
-                className={`w-4 h-4 ${
-                  loadingUsers ? 'animate-spin text-[#8C5A1E] dark:text-[#E2B574]' : ''
-                }`}
-              />
-            </button>
+            {isUsersOpen && (
+              <button
+                type="button"
+                onClick={fetchUsers}
+                className="min-w-[44px] min-h-[44px] shrink-0 rounded-xl text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#2B1C13] flex items-center justify-center transition-colors duration-100 cursor-pointer touch-manipulation"
+                title="Perbarui daftar pengguna"
+                aria-label="Perbarui daftar pengguna"
+              >
+                <RefreshCw
+                  className={`w-4 h-4 ${
+                    loadingUsers ? 'animate-spin text-[#8C5A1E] dark:text-[#E2B574]' : ''
+                  }`}
+                />
+              </button>
+            )}
           </div>
 
           {/* Section: Daftar Pengguna Scrollable Panel (Rendered Only When Expanded) */}

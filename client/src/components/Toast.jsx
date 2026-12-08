@@ -52,7 +52,7 @@ export default function Toast({
     remainingRef.current = effectiveDuration;
     isPausedRef.current = false;
     if (progressBarRef.current) {
-      progressBarRef.current.style.width = '100%';
+      progressBarRef.current.style.transform = 'scaleX(1)';
     }
 
     let animId;
@@ -64,9 +64,9 @@ export default function Toast({
 
       if (!isPausedRef.current) {
         remainingRef.current -= delta;
-        const pct = Math.max(0, (remainingRef.current / effectiveDuration) * 100);
+        const ratio = Math.max(0, Math.min(1, remainingRef.current / effectiveDuration));
         if (progressBarRef.current) {
-          progressBarRef.current.style.width = `${pct}%`;
+          progressBarRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
         }
 
         if (remainingRef.current <= 0) {
@@ -98,7 +98,7 @@ export default function Toast({
     <div
       role={isSuccess ? 'status' : 'alert'}
       aria-live={isSuccess ? 'polite' : 'assertive'}
-      className={`fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 md:bottom-6 z-50 sm:max-w-md transition-[opacity,transform] duration-200 ease-out ${
+      className={`fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-3.5 right-3.5 sm:left-auto sm:right-6 md:bottom-6 z-50 sm:max-w-md transition-[opacity,transform] duration-200 ease-out ${
         isExiting
           ? 'opacity-0 translate-y-2 pointer-events-none'
           : 'opacity-100 translate-y-0'
@@ -165,8 +165,8 @@ export default function Toast({
         <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-black/15 dark:bg-white/10 overflow-hidden">
           <div
             ref={progressBarRef}
-            className={`h-full ${isSuccess ? 'bg-[#E2B574]' : 'bg-[#9B2226] dark:bg-[#F8B4B4]'}`}
-            style={{ width: '100%', willChange: 'width' }}
+            className={`h-full w-full origin-left ${isSuccess ? 'bg-[#E2B574]' : 'bg-[#9B2226] dark:bg-[#F8B4B4]'}`}
+            style={{ transform: 'scaleX(1)', willChange: 'transform' }}
           />
         </div>
       </div>

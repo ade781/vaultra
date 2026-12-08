@@ -91,7 +91,9 @@ apiClient.interceptors.response.use(
     const message = String(extractErrorMessage(error));
 
     if (error?.response?.status === 401) {
-      if (typeof window !== 'undefined') {
+      const reqUrl = String(error?.config?.url || '');
+      const isAuthAttempt = reqUrl.includes('/auth/login') || reqUrl.includes('/auth/register');
+      if (typeof window !== 'undefined' && !isAuthAttempt && localStorage.getItem('vaultra_token')) {
         window.dispatchEvent(new CustomEvent('vaultra:unauthorized'));
       }
     }
@@ -139,6 +141,15 @@ export async function deleteQuickLink(id) {
 }
 
 // Auth API
+export async function register({ username, name, password }) {
+  const data = await apiClient.post('/auth/register', { username, name, password });
+  if (data.token) {
+    localStorage.setItem('vaultra_token', data.token);
+    localStorage.setItem('vaultra_user', JSON.stringify(data.user));
+  }
+  return data;
+}
+
 export async function login({ username, password }) {
   const data = await apiClient.post('/auth/login', { username, password });
   if (data.token) {

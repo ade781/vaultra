@@ -98,3 +98,80 @@
 .dark ::-webkit-scrollbar-thumb:hover {
   background: #E2B574;
 }
+
+/* Natural Lamp Ignition & Ambient Micro-Motion (GPU transform/opacity only) */
+@keyframes vaultra-lamp-ignite {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  38% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes vaultra-cord-hint {
+  0%, 100% {
+    opacity: 0.56;
+  }
+  50% {
+    opacity: 0.96;
+  }
+}
+
+@keyframes vaultra-capture-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(226, 181, 116, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(226, 181, 116, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(226, 181, 116, 0);
+  }
+}
+
+@keyframes vaultra-card-popup {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.92);
+  }
+  68% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.vaultra-lamp-ignite {
+  animation: vaultra-lamp-ignite 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vaultra-card-popup {
+  animation: vaultra-card-popup 380ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.vaultra-cord-hint {
+  animation: vaultra-cord-hint 3.2s ease-in-out infinite;
+}
+
+.vaultra-capture-pulse {
+  animation: vaultra-capture-pulse 950ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

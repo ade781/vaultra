@@ -1,9 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   Plus,
   Menu,
-  Volume2,
-  VolumeX,
   Sun,
   Moon,
   LayoutGrid,
@@ -11,35 +9,14 @@ import {
 } from 'lucide-react';
 import VaultraLogo from './VaultraLogo';
 import { WOOD_MEDIA } from '../utils/woodTextures';
-import { isSoundMuted, toggleSoundMute } from '../utils/soundHelper';
 
 export default function Navbar({
   onOpenAddModal,
   onToggleSidebar,
-  totalItems = 0,
   currentView = 'dashboard',
   theme = 'light',
   onToggleTheme,
 }) {
-  const [isMuted, setIsMuted] = useState(() => isSoundMuted());
-
-  useEffect(() => {
-    const handleMuteChange = (e) => {
-      if (e.detail && typeof e.detail.muted === 'boolean') {
-        setIsMuted(e.detail.muted);
-      } else {
-        setIsMuted(isSoundMuted());
-      }
-    };
-    window.addEventListener('vaultra:sound-mute-changed', handleMuteChange);
-    return () => window.removeEventListener('vaultra:sound-mute-changed', handleMuteChange);
-  }, []);
-
-  const handleToggleSound = () => {
-    const nextMuted = toggleSoundMute();
-    setIsMuted(nextMuted);
-  };
-
   const isDark = theme === 'dark';
   const isQuickLinks = currentView === 'quicklinks';
   const SectionIcon = isQuickLinks ? BookmarkPlus : LayoutGrid;
@@ -73,12 +50,17 @@ export default function Navbar({
             <Menu className="w-5 h-5 stroke-[2.2]" />
           </button>
 
-          {/* Mobile Contextual Brand */}
+          {/* Mobile Contextual Brand + Active Page Indicator */}
           <div className="flex md:hidden items-center gap-2 min-w-0">
-            <VaultraLogo variant="icon" size={32} />
-            <span className="font-display text-base font-bold tracking-tight text-[#1F140D] dark:text-[#F5EDE0] truncate">
-              Vaultra
-            </span>
+            <VaultraLogo variant="icon" size={32} className="shrink-0" />
+            <div className="min-w-0">
+              <span className="font-display text-sm font-bold tracking-tight text-[#1F140D] dark:text-[#F5EDE0] block leading-tight truncate">
+                Vaultra
+              </span>
+              <span className="text-[11px] font-medium text-[#6D533E] dark:text-[#BBA289] block leading-tight truncate">
+                {sectionTitle}
+              </span>
+            </div>
           </div>
 
           {/* Desktop Active Section Context (Zero Duplicate Nav Links) */}
@@ -97,8 +79,8 @@ export default function Navbar({
           </div>
         </div>
 
-        {/* Right: Theme Toggle, Sound Toggle, Link Counter & Add Link Button */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Right: Theme Toggle & Add Link Button */}
+        <div className="flex items-center gap-2 shrink-0">
           {onToggleTheme && (
             <button
               type="button"
@@ -118,38 +100,9 @@ export default function Navbar({
 
           <button
             type="button"
-            onClick={handleToggleSound}
-            aria-pressed={!isMuted}
-            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#EFE6D8] hover:bg-[#DDD0BE]/80 text-[#5A4332] hover:text-[#1F140D] border border-[#8E7458]/70 dark:bg-[#2B1C13] dark:hover:bg-[#3A2517] dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:border-[#9E8264]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
-            title={
-              isMuted
-                ? 'Efek suara nonaktif (Klik untuk aktifkan)'
-                : 'Efek suara aktif (Klik untuk bisukan)'
-            }
-            aria-label={isMuted ? 'Aktifkan efek suara' : 'Bisukan efek suara'}
-          >
-            {isMuted ? (
-              <VolumeX className="w-4 h-4 text-[#5A4332] dark:text-[#BBA289]" />
-            ) : (
-              <Volume2 className="w-4 h-4 text-[#8C5A1E] dark:text-[#E2B574]" />
-            )}
-          </button>
-
-          <div
-            className="hidden sm:flex items-center min-h-[44px] px-2.5 lg:px-3 py-2 rounded-xl bg-[#EFE6D8] border border-[#DDD0BE] text-xs font-medium text-[#5A4332] dark:bg-[#2B1C13] dark:border-[#432D1F] dark:text-[#D6C3AE]"
-            title={`${totalItems} Tautan tersimpan`}
-          >
-            <span className="font-mono font-semibold text-[#1F140D] dark:text-[#F5EDE0]">
-              {totalItems}
-            </span>
-            <span className="hidden lg:inline ml-1.5">Tautan</span>
-          </div>
-
-          <button
-            type="button"
             onClick={onOpenAddModal}
             aria-label="Tambah tautan ke brankas"
-            className="relative min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 lg:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#FAF4EA] bg-[#26180F] dark:bg-[#E2B574] dark:hover:bg-[#ECC58D] dark:text-[#160E09] overflow-hidden border border-[#E2B574]/60 dark:border-[#F3DEC0] shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-[transform,box-shadow,background-color] duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#FFFDF9] dark:focus-visible:ring-offset-[#21150E]"
+            className="hidden md:inline-flex relative min-w-[44px] min-h-[44px] items-center justify-center gap-1.5 px-3.5 lg:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#FAF4EA] bg-[#26180F] dark:bg-[#E2B574] dark:hover:bg-[#ECC58D] dark:text-[#160E09] overflow-hidden border border-[#E2B574]/60 dark:border-[#F3DEC0] shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-[transform,box-shadow,background-color] duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#FFFDF9] dark:focus-visible:ring-offset-[#21150E]"
           >
             <span
               aria-hidden="true"

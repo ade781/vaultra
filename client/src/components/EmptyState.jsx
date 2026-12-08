@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Archive, Plus, Search, LayoutGrid } from 'lucide-react';
 import { WOOD_MEDIA } from '../utils/woodTextures';
 
@@ -14,8 +14,11 @@ export default function EmptyState({
     ? 'Tidak Ada Tautan yang Cocok'
     : 'Brankas Tautan Masih Kosong';
 
+  const trimmedQuery = String(searchQuery || '').trim();
   const description = isSearch
-    ? `Tidak ditemukan tautan yang mengandung kata kunci "${searchQuery}". Coba kata kunci lain atau bersihkan pencarian.`
+    ? trimmedQuery
+      ? `Tidak ditemukan tautan yang mengandung kata kunci "${trimmedQuery}". Coba kata kunci lain atau bersihkan filter.`
+      : 'Tidak ada tautan yang cocok dengan filter visibilitas saat ini. Atur ulang filter untuk melihat semua tautan.'
     : 'Mulai simpan tautan web atau Google Drive penting Anda ke dalam brankas.';
 
   return (

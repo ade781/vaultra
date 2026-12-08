@@ -263,7 +263,7 @@ export default function ItemModal({
         </div>
 
         {/* Scrollable Form Body */}
-        <form ref={formRef} onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
+        <form ref={formRef} onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-4 flex-1">
           {error && (
             <div
               role="alert"
@@ -499,11 +499,17 @@ export default function ItemModal({
                 className={`${inputBaseClass} text-xs sm:text-sm font-medium cursor-pointer`}
               >
                 <option value="">(Hanya saya / Simpan pribadi)</option>
-                {usersList.map((u) => (
-                  <option key={u.id} value={u.username}>
-                    {u.name ? `${u.name} (@${u.username})` : `@${u.username}`}
-                  </option>
-                ))}
+                {usersList
+                  .filter(
+                    (u) =>
+                      !currentUser?.username ||
+                      u.username?.toLowerCase() !== currentUser.username.toLowerCase()
+                  )
+                  .map((u) => (
+                    <option key={u.id} value={u.username}>
+                      {u.name ? `${u.name} (@${u.username})` : `@${u.username}`}
+                    </option>
+                  ))}
               </select>
             </div>
           )}
