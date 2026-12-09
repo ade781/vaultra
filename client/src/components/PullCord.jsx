@@ -1,26 +1,38 @@
 import React, { useRef, useEffect, useCallback, useId } from 'react';
-import { playSwitchSound, triggerHaptic } from '../utils/soundHelper';
+import { triggerHaptic } from '../utils/soundHelper';
 
 /**
- * PullCord - Ultra Low-INP Elastic Lamp Pull String (< 16ms Pointer Response)
+ * PullCord - Low-INP Elastic Lamp Pull String (< 16ms Pointer Response)
  * 1. Direct SVG DOM ref mutations to bypass React reconciliation.
- * 2. Decoupled toggle trigger via setTimeout(0) to free pointer event frame.
- * 3. CSS GPU drop-shadow replacing CPU software SVG feDropShadow.
+ * 2. Delta-time normalized harmonic spring + pendulum sway for 60Hz/120Hz/144Hz parity.
+ * 3. Real-time normalized physics coupling (onPullMove) for lamp shade tilt feedback.
  */
-export default function PullCord({ isLampOn, onToggle }) {
+export default function PullCord({ isLampOn, onToggle, onPullMove, className = '' }) {
   const REST_LENGTH = 64; // resting length in pixels
   const TRIGGER_DIST = 36; // distance needed to trigger lamp switch
   const MAX_STRETCH = 145; // maximum stretch constraint
 
-  const beadWoodId = useId();
-  const beadBrassId = useId();
+  const rawWoodId = useId();
+  const rawBrassId = useId();
+  const rawEyeletId = useId();
+
+  const beadWoodId = `wood_${rawWoodId.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+  const beadBrassId = `brass_${rawBrassId.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+  const cordEyeletId = `eyelet_${rawEyeletId.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
 
   const pathStringRef = useRef(null);
   const pathHighlightRef = useRef(null);
   const beadGroupRef = useRef(null);
+  const eyeletTensionRef = useRef(null);
+  const beadTensionRef = useRef(null);
+  const onPullMoveRef = useRef(onPullMove);
+
+  useEffect(() => {
+    onPullMoveRef.current = onPullMove;
+  }, [onPullMove]);
 
   const anchorX = 40;
-  const anchorY = 0;
+  const anchorY = 2;
 
   const stateRef = useRef({
     y: REST_LENGTH,
@@ -35,7 +47,7 @@ export default function PullCord({ isLampOn, onToggle }) {
     rafMoveId: null,
   });
 
-  // Direct DOM Mutator: Updates SVG path curves & bead translation with ZERO React overhead
+  // Direct DOM Mutator: Updates SVG path curves, tension rings, bead transform & coupled shade physics
   const updateDOMCoords = useCallback((x, y) => {
     const beadX = anchorX + x;
     const beadY = y;
@@ -45,36 +57,66 @@ export default function PullCord({ isLampOn, onToggle }) {
 
     if (pathStringRef.current) pathStringRef.current.setAttribute('d', d);
     if (pathHighlightRef.current) pathHighlightRef.current.setAttribute('d', d);
-    if (beadGroupRef.current) beadGroupRef.current.setAttribute('transform', `translate(${beadX}, ${beadY}) rotate(${x * 0.75})`);
+    if (beadGroupRef.current) {
+      beadGroupRef.current.setAttribute(
+        'transform',
+        `translate(${beadX}, ${beadY}) rotate(${x * 0.75})`
+      );
+    }
+
+    const pullRatio = Math.max(0, Math.min(1, (y - REST_LENGTH) / TRIGGER_DIST));
+    if (eyeletTensionRef.current) {
+      eyeletTensionRef.current.setAttribute('opacity', (pullRatio * 0.65).toFixed(3));
+      eyeletTensionRef.current.setAttribute('rx', (4.6 + pullRatio * 2.4).toFixed(2));
+    }
+    if (beadTensionRef.current) {
+      beadTensionRef.current.setAttribute('opacity', (pullRatio * 0.55).toFixed(3));
+    }
+
+    const normX = Math.max(-1, Math.min(1, x / 28)) || 0;
+    const normY = Math.max(-0.4, Math.min(1.5, (y - REST_LENGTH) / TRIGGER_DIST)) || 0;
+    if (onPullMoveRef.current) {
+      onPullMoveRef.current(normX, normY);
+    }
   }, []);
 
-  // Spring Snapback Animation Loop (Damped harmonic spring + pendulum sway)
+  // Delta-Time Spring Snapback Animation Loop (Damped harmonic spring + pendulum sway)
   const startSpringAnimation = useCallback(() => {
     if (stateRef.current.animId) {
       cancelAnimationFrame(stateRef.current.animId);
+      stateRef.current.animId = null;
     }
 
-    const springK = 0.09;
+    const springK = 0.105;
     const dampingY = 0.84;
-    const pendK = 0.05;
-    const dampingX = 0.92;
+    const pendK = 0.055;
+    const dampingX = 0.90;
+    let lastTime = performance.now();
 
     const step = () => {
       const s = stateRef.current;
       if (s.isDragging) return;
 
-      const dy = s.y - REST_LENGTH;
-      const ay = -springK * dy;
-      s.vy = (s.vy + ay) * dampingY;
-      s.y += s.vy;
+      const now = performance.now();
+      const dt = Math.min(Math.max((now - lastTime) / 16.6667, 0.25), 2.5);
+      lastTime = now;
 
-      const ax = -pendK * s.x;
-      s.vx = (s.vx + ax) * dampingX;
-      s.x += s.vx;
+      const dy = s.y - REST_LENGTH;
+      s.vy = (s.vy - springK * dy * dt) * Math.pow(dampingY, dt);
+      s.y += s.vy * dt;
+
+      s.vx = (s.vx - pendK * s.x * dt) * Math.pow(dampingX, dt);
+      s.x += s.vx * dt;
 
       updateDOMCoords(s.x, s.y);
 
-      if (Math.abs(dy) > 0.08 || Math.abs(s.vy) > 0.08 || Math.abs(s.x) > 0.08 || Math.abs(s.vx) > 0.08) {
+      const remDy = s.y - REST_LENGTH;
+      if (
+        Math.abs(remDy) > 0.08 ||
+        Math.abs(s.vy) > 0.08 ||
+        Math.abs(s.x) > 0.08 ||
+        Math.abs(s.vx) > 0.08
+      ) {
         s.animId = requestAnimationFrame(step);
       } else {
         s.y = REST_LENGTH;
@@ -89,7 +131,7 @@ export default function PullCord({ isLampOn, onToggle }) {
     stateRef.current.animId = requestAnimationFrame(step);
   }, [updateDOMCoords]);
 
-  // Clean up animation on unmount
+  // Clean up animation frames on unmount
   useEffect(() => {
     return () => {
       const s = stateRef.current;
@@ -103,7 +145,7 @@ export default function PullCord({ isLampOn, onToggle }) {
     updateDOMCoords(0, REST_LENGTH);
   }, [updateDOMCoords]);
 
-  // Pointer Down - Instantaneous execution
+  // Pointer Down - Instantaneous capture with subtle tactile feedback
   const handlePointerDown = (e) => {
     const s = stateRef.current;
     if (s.animId) {
@@ -114,8 +156,10 @@ export default function PullCord({ isLampOn, onToggle }) {
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // Fallback
+      // Fallback if pointer capture is unavailable
     }
+
+    triggerHaptic([8]);
 
     s.isDragging = true;
     s.hasToggled = false;
@@ -125,7 +169,7 @@ export default function PullCord({ isLampOn, onToggle }) {
     s.vx = 0;
   };
 
-  // Pointer Move - Throttled with RAF & decoupled toggle
+  // Pointer Move - Throttled with RAF & decoupled toggle (no duplicate sound here)
   const handlePointerMove = (e) => {
     const s = stateRef.current;
     if (!s.isDragging) return;
@@ -142,17 +186,14 @@ export default function PullCord({ isLampOn, onToggle }) {
     s.y = newY;
     s.x = newX;
 
-    // Trigger toggle decoupled from the pointer event frame (Guarantees < 16ms INP)
+    // Trigger toggle decoupled from pointer event frame; parent onToggle handles switch audio/haptic
     if (!s.hasToggled && newY - REST_LENGTH >= TRIGGER_DIST) {
       s.hasToggled = true;
-      playSwitchSound(!isLampOn);
-      triggerHaptic([15, 20]);
       setTimeout(() => {
         if (onToggle) onToggle();
       }, 0);
     }
 
-    // Direct DOM update on next frame
     if (!s.rafMoveId) {
       s.rafMoveId = requestAnimationFrame(() => {
         updateDOMCoords(s.x, s.y);
@@ -161,31 +202,43 @@ export default function PullCord({ isLampOn, onToggle }) {
     }
   };
 
-  // Pointer Up / Cancel
+  // Pointer Up / Cancel - Smooth impulse without instant teleportation
   const handlePointerUp = (e) => {
     const s = stateRef.current;
     if (!s.isDragging) return;
 
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {}
+    } catch {
+      // Ignore release errors
+    }
+
+    if (s.rafMoveId) {
+      cancelAnimationFrame(s.rafMoveId);
+      s.rafMoveId = null;
+    }
 
     s.isDragging = false;
 
-    // Quick tap handling decoupled from event loop
     const rawDy = e.clientY - s.startY;
-    if (!s.hasToggled && Math.abs(rawDy) < 8) {
+    const rawDx = e.clientX - s.startX;
+
+    if (
+      e.type !== 'pointercancel' &&
+      !s.hasToggled &&
+      Math.abs(rawDy) < 8 &&
+      Math.abs(rawDx) < 8
+    ) {
       s.hasToggled = true;
-      playSwitchSound(!isLampOn);
-      triggerHaptic([15, 20]);
       setTimeout(() => {
         if (onToggle) onToggle();
       }, 0);
-      s.y = REST_LENGTH + 30;
-      s.vy = -16;
+      // Smooth downward velocity impulse from current resting position (zero teleport jump)
+      s.vy = 9.2;
+      s.vx = 1.1;
     } else {
-      s.vy = -(s.y - REST_LENGTH) * 0.35;
-      s.vx = -s.x * 0.3;
+      s.vy = -(s.y - REST_LENGTH) * 0.18;
+      s.vx = -s.x * 0.14;
     }
 
     startSpringAnimation();
@@ -199,10 +252,15 @@ export default function PullCord({ isLampOn, onToggle }) {
   const initialCtrlY = anchorY + (REST_LENGTH - anchorY) * 0.55;
   const initialD = `M ${anchorX} ${anchorY} Q ${initialCtrlX} ${initialCtrlY} ${initialBeadX} ${initialBeadY}`;
 
+  const positionClass =
+    className && className.trim()
+      ? className.trim()
+      : 'absolute top-14 sm:top-18 md:top-20 right-2 sm:right-3 md:right-4 z-30';
+
   return (
     <div
-      className="absolute top-14 sm:top-18 md:top-22 right-2 sm:right-4 md:right-6 z-30 select-none touch-none cursor-grab active:cursor-grabbing will-change-transform"
-      style={{ width: `${svgWidth}px`, height: `${svgHeight}px`, touchAction: 'none' }}
+      className={`${positionClass} select-none touch-none cursor-grab active:cursor-grabbing will-change-transform`}
+      style={{ width: '80px', height: '180px', touchAction: 'none' }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -217,92 +275,184 @@ export default function PullCord({ isLampOn, onToggle }) {
       >
         <defs>
           <linearGradient id={beadWoodId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#D4A373" />
-            <stop offset="35%" stopColor="#A86E3C" />
-            <stop offset="70%" stopColor="#7A4C24" />
+            <stop offset="0%" stopColor={isLampOn ? '#E0B282' : '#CFA070'} />
+            <stop offset="35%" stopColor={isLampOn ? '#AE733F' : '#9A6638'} />
+            <stop offset="72%" stopColor={isLampOn ? '#7D4E25' : '#6E4521'} />
             <stop offset="100%" stopColor="#4A2B11" />
           </linearGradient>
 
           <linearGradient id={beadBrassId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#FFF2CE" />
-            <stop offset="50%" stopColor="#FFCC00" />
-            <stop offset="100%" stopColor="#9E6B28" />
+            <stop offset="0%" stopColor="#FFF4D4" />
+            <stop offset="48%" stopColor="#E8B44C" />
+            <stop offset="100%" stopColor="#946222" />
+          </linearGradient>
+
+          <linearGradient id={cordEyeletId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#F7E1AD" />
+            <stop offset="48%" stopColor="#D69C3C" />
+            <stop offset="100%" stopColor="#734A18" />
           </linearGradient>
         </defs>
 
-        {/* 1. Hanging String with Bezier Curve */}
+        {/* Subtle Brass Tension Halo around Eyelet */}
+        <ellipse
+          ref={eyeletTensionRef}
+          cx={anchorX}
+          cy={anchorY + 0.5}
+          rx="4.6"
+          ry="1.9"
+          fill="none"
+          stroke={isLampOn ? '#FFE39E' : '#C99B64'}
+          strokeWidth="0.85"
+          opacity="0"
+        />
+
+        {/* 1. Brass Cord Eyelet / Socket Fitting at (40, 2) */}
+        <g>
+          <rect
+            x={anchorX - 4.4}
+            y="-0.6"
+            width="8.8"
+            height="2.4"
+            rx="1"
+            fill={`url(#${cordEyeletId})`}
+            stroke={isLampOn ? '#FFE6A8' : '#9C7348'}
+            strokeWidth="0.55"
+          />
+          <ellipse
+            cx={anchorX}
+            cy={anchorY}
+            rx="3.7"
+            ry="1.3"
+            fill={`url(#${cordEyeletId})`}
+            stroke={isLampOn ? '#6E4618' : '#8C673E'}
+            strokeWidth="0.45"
+          />
+          <rect
+            x={anchorX - 2.8}
+            y="-0.1"
+            width="2.5"
+            height="0.7"
+            rx="0.35"
+            fill="#FFF8E3"
+            fillOpacity={isLampOn ? '0.8' : '0.48'}
+          />
+          <ellipse
+            cx={anchorX}
+            cy={anchorY + 0.15}
+            rx="1.7"
+            ry="0.68"
+            fill="#1C1108"
+          />
+        </g>
+
+        {/* 2. Hanging Braided Cord with Bezier Curve */}
         <path
           ref={pathStringRef}
           d={initialD}
           fill="none"
-          stroke={isLampOn ? '#8C6847' : '#423325'}
-          strokeWidth="1.8"
+          stroke={isLampOn ? '#966F4B' : '#6B533B'}
+          strokeWidth="1.9"
           strokeLinecap="round"
         />
 
-        {/* Cord Highlights */}
+        {/* Braided Cord Highlights (readable even when vault room is dark) */}
         <path
           ref={pathHighlightRef}
           d={initialD}
           fill="none"
-          stroke={isLampOn ? '#FFE49E' : '#7D6246'}
+          stroke={isLampOn ? '#FFE49E' : '#A68460'}
           strokeWidth="1.8"
           strokeDasharray="2 4"
-          strokeOpacity={isLampOn ? '0.75' : '0.4'}
+          strokeOpacity={isLampOn ? '0.78' : '0.45'}
           strokeLinecap="round"
         />
 
-        {/* 2. Bead Group with Hardware-Accelerated CSS Drop-Shadow & Dynamic Tilt */}
-        <g 
-          ref={beadGroupRef} 
+        {/* 3. Wooden-Brass Acorn Handle with GPU CSS Drop-Shadow & Dynamic Tilt */}
+        <g
+          ref={beadGroupRef}
           transform={`translate(${initialBeadX}, ${initialBeadY}) rotate(0)`}
-          style={{ filter: 'drop-shadow(1px 3px 2px rgba(0,0,0,0.8))' }}
+          style={{ filter: 'drop-shadow(1px 3px 2px rgba(0,0,0,0.78))' }}
         >
+          {/* Subtle Pull-Tension Brass Ring */}
+          <circle
+            ref={beadTensionRef}
+            cx="0"
+            cy="8.2"
+            r="6.5"
+            fill="none"
+            stroke={isLampOn ? '#FFE49E' : '#C99B64'}
+            strokeWidth="0.75"
+            opacity="0"
+          />
+
+          {/* Top Brass Ferrule Cap */}
           <rect
-            x="-2"
-            y="-2"
-            width="4"
-            height="3"
-            rx="1"
+            x="-2.3"
+            y="-2.2"
+            width="4.6"
+            height="3.2"
+            rx="1.1"
             fill={`url(#${beadBrassId})`}
-            stroke="#5C3B14"
+            stroke={isLampOn ? '#5C3B14' : '#9C7348'}
             strokeWidth="0.5"
           />
 
-          {/* 3. Carved Wooden Acorn Handle */}
+          {/* Carved Wooden Acorn Body */}
           <g>
             <path
               d="M 0 0 C 6 2, 7 12, 4 19 C 2 23, -2 23, -4 19 C -7 12, -6 2, 0 0 Z"
               fill={`url(#${beadWoodId})`}
-              stroke={isLampOn ? '#FFE2A8' : '#6B4522'}
-              strokeWidth="0.8"
+              stroke={isLampOn ? '#FFE2A8' : '#9C7348'}
+              strokeWidth="0.85"
             />
 
+            {/* Inlaid Center Brass Collar + Specular Glint */}
             <rect
-              x="-4.5"
-              y="7"
-              width="9"
-              height="2"
-              rx="0.5"
+              x="-4.7"
+              y="6.9"
+              width="9.4"
+              height="2.2"
+              rx="0.6"
               fill={`url(#${beadBrassId})`}
+              stroke={isLampOn ? '#6B4316' : '#4E3112'}
+              strokeWidth="0.35"
+            />
+            <rect
+              x="-3.3"
+              y="7.3"
+              width="2.9"
+              height="0.7"
+              rx="0.35"
+              fill="#FFF9E6"
+              fillOpacity={isLampOn ? '0.85' : '0.52'}
             />
 
+            {/* Wood Specular Sheen */}
             <ellipse
               cx="-1.5"
-              cy="9"
+              cy="9.2"
               rx="1.2"
-              ry="5"
+              ry="4.9"
               fill="#FFFFFF"
-              fillOpacity={isLampOn ? '0.45' : '0.2'}
+              fillOpacity={isLampOn ? '0.45' : '0.26'}
             />
 
+            {/* Bottom Brass Finial Tip + Glint */}
             <circle
               cx="0"
-              cy="20.5"
-              r="2"
+              cy="20.6"
+              r="2.05"
               fill={`url(#${beadBrassId})`}
-              stroke="#4A2B11"
-              strokeWidth="0.4"
+              stroke={isLampOn ? '#4A2B11' : '#8C6538'}
+              strokeWidth="0.45"
+            />
+            <circle
+              cx="-0.55"
+              cy="20.1"
+              r="0.6"
+              fill="#FFF9E6"
+              fillOpacity={isLampOn ? '0.82' : '0.48'}
             />
           </g>
         </g>
