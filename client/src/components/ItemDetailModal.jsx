@@ -7,7 +7,6 @@ import {
   Link as LinkIcon,
   Trash2,
   Edit3,
-  AlertTriangle,
   Globe,
   Lock,
   Share2,
@@ -95,8 +94,6 @@ export default function ItemDetailModal({
   onDelete,
   onError,
 }) {
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const [copiedKey, setCopiedKey] = useState(null);
   const [showMobileQr, setShowMobileQr] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
@@ -109,8 +106,6 @@ export default function ItemDetailModal({
 
   useEffect(() => {
     setCurrentItem(item);
-    setConfirmDelete(false);
-    setDeleting(false);
     setShowMobileQr(false);
     setModalError('');
     setCopiedKey(null);
@@ -222,21 +217,10 @@ export default function ItemDetailModal({
     }
   };
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!canModify) return;
-    try {
-      setDeleting(true);
-      setModalError('');
-      await onDelete(currentItem.id);
-      onClose();
-    } catch (err) {
-      setDeleting(false);
-      const msg = err?.message || 'Gagal menghapus tautan dari server';
-      setModalError(msg);
-      if (onError) {
-        onError(msg);
-      }
-    }
+    onDelete(currentItem.id);
+    onClose();
   };
 
   return (
@@ -523,46 +507,12 @@ export default function ItemDetailModal({
                 Tutup
               </button>
             </div>
-          ) : confirmDelete ? (
-            <div className="flex flex-wrap items-center justify-between gap-2.5 w-full bg-[#FDF2F2] dark:bg-[#3B1517] border border-[#E4A5A8] dark:border-[#8C3B3F] p-3 rounded-xl">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#9B2226] dark:text-[#F8B4B4]">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>Yakin ingin menghapus tautan ini dari brankas?</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setConfirmDelete(false)}
-                  className="min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#1F140D] dark:text-[#F5EDE0] bg-[#FFFDF9] dark:bg-[#21150E] border border-[#8E7458] dark:border-[#9E8264] hover:bg-[#EFE6D8] dark:hover:bg-[#3A2517] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  disabled={deleting}
-                  className="min-h-[44px] px-4 py-1.5 rounded-xl text-xs font-semibold text-[#FFFFFF] bg-[#9B2226] hover:bg-[#7E1B1E] border border-transparent dark:border-[#F8B4B4]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B2226] dark:focus-visible:ring-[#F8B4B4] focus-visible:ring-offset-1 transition-colors duration-100 disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
-                >
-                  {deleting ? (
-                    <>
-                      <span className="w-3.5 h-3.5 border-2 border-[#FFFFFF] border-t-transparent rounded-full animate-spin" />
-                      <span>Menghapus...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Ya, Hapus</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
           ) : (
             <>
               <div>
                 <button
                   type="button"
-                  onClick={() => setConfirmDelete(true)}
+                  onClick={handleDelete}
                   className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#9B2226] dark:text-[#F8B4B4] hover:bg-[#FDF2F2] dark:hover:bg-[#3B1517] border border-transparent hover:border-[#E4A5A8] dark:hover:border-[#8C3B3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />

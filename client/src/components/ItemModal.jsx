@@ -124,9 +124,9 @@ export default function ItemModal({
         setTitle(initialData.title || '');
         setUrl(initialData.url || '');
         setCreator(
-          initialData.creator === 'Anonim'
+          initialData.creator === 'Anonim' || !initialData.creator
             ? currentUser?.name || currentUser?.username || ''
-            : initialData.creator || ''
+            : initialData.creator
         );
         setSourceEmail(initialData.sourceEmail || '');
         setIsPrivate(Boolean(currentUser && initialData.isPrivate));
