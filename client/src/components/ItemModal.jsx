@@ -56,10 +56,25 @@ export default function ItemModal({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [invalidField, setInvalidField] = useState('');
+  const [isVisible, setIsVisible] = useState(false);
 
   const inputRef = useRef(null);
+  const urlInputRef = useRef(null);
+  const creatorInputRef = useRef(null);
   const dialogRef = useRef(null);
   const formRef = useRef(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      const frame = requestAnimationFrame(() => {
+        setIsVisible(true);
+      });
+      return () => cancelAnimationFrame(frame);
+    } else {
+      setIsVisible(false);
+    }
+  }, [isOpen]);
 
   // Body scroll lock while modal is open
   useEffect(() => {
@@ -126,18 +141,45 @@ export default function ItemModal({
       }
 
       setError('');
+      setInvalidField('');
       setLoading(false);
-      setTimeout(() => inputRef.current?.focus(), 50);
+      const timer = setTimeout(() => inputRef.current?.focus(), 60);
+      return () => clearTimeout(timer);
     }
   }, [isOpen, initialData, currentUser]);
 
-  // Handle ESC key to close modal
+  // Handle ESC key and keyboard Tab focus trap while modal is open
   useEffect(() => {
+    if (!isOpen) return;
+
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape') {
         onClose();
+        return;
+      }
+
+      if (e.key === 'Tab') {
+        const focusableElements = dialogRef.current?.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusableElements || focusableElements.length === 0) return;
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+
+        if (e.shiftKey) {
+          if (document.activeElement === firstElement) {
+            lastElement.focus();
+            e.preventDefault();
+          }
+        } else {
+          if (document.activeElement === lastElement) {
+            firstElement.focus();
+            e.preventDefault();
+          }
+        }
       }
     };
+
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
@@ -146,9 +188,13 @@ export default function ItemModal({
 
   const isEditing = Boolean(initialData && initialData.id);
 
-  const triggerError = (msg) => {
+  const triggerError = (msg, fieldId = '', targetRef = null) => {
     setError(msg);
+    setInvalidField(fieldId);
     formRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    if (targetRef?.current) {
+      targetRef.current.focus({ preventScroll: true });
+    }
   };
 
   const handleUrlBlur = () => {
@@ -165,15 +211,16 @@ export default function ItemModal({
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setInvalidField('');
 
     if (!title.trim()) {
-      triggerError('Judul tautan wajib diisi');
+      triggerError('Judul tautan wajib diisi', 'modal-item-title', inputRef);
       return;
     }
 
     const urlCheck = normalizeAndValidateUrl(url);
     if (!urlCheck.valid) {
-      triggerError(urlCheck.error);
+      triggerError(urlCheck.error, 'item-url', urlInputRef);
       return;
     }
 
@@ -181,7 +228,11 @@ export default function ItemModal({
       ? currentUser.name || currentUser.username
       : creator.trim();
     if (!currentUser && (!resolvedCreator || resolvedCreator.toLowerCase() === 'anonim')) {
-      triggerError('Nama pembuat wajib diisi karena Anda belum masuk ke akun');
+      triggerError(
+        'Nama pembuat wajib diisi karena Anda belum masuk ke akun',
+        'item-creator',
+        creatorInputRef
+      );
       return;
     }
 
@@ -209,11 +260,13 @@ export default function ItemModal({
   };
 
   const inputBaseClass =
-    'w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] dark:bg-[#160E09] border border-[#8E7458] dark:border-[#9E8264] text-[#1F140D] dark:text-[#F5EDE0] text-sm placeholder-[#6D533E] dark:placeholder-[#BBA289] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] focus:border-[#8C5A1E] dark:focus:border-[#E2B574] transition-colors duration-100';
+    'w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] dark:bg-[#160E09] border border-[#8E7458] dark:border-[#9E8264] text-[#1F140D] dark:text-[#F5EDE0] text-sm placeholder-[#6D533E] dark:placeholder-[#BBA289] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] focus:border-[#8C5A1E] dark:focus:border-[#E2B574] aria-[invalid=true]:border-[#9B2226] dark:aria-[invalid=true]:border-[#F8B4B4] aria-[invalid=true]:focus-visible:ring-[#9B2226] dark:aria-[invalid=true]:focus-visible:ring-[#F8B4B4] transition-colors duration-100';
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#1F140D]/65 dark:bg-[#0A0503]/78 overflow-y-auto"
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#1F140D]/65 dark:bg-[#0A0503]/78 overflow-y-auto transition-opacity duration-200 ${
+        isVisible ? 'opacity-100' : 'opacity-0'
+      }`}
       onClick={onClose}
     >
       <div
@@ -221,7 +274,9 @@ export default function ItemModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-link-title"
-        className="w-full max-w-xl bg-[#FFFDF9] dark:bg-[#21150E] border-t sm:border border-[#DDD0BE] dark:border-[#432D1F] shadow-2xl overflow-hidden fixed bottom-0 inset-x-0 rounded-t-3xl max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:rounded-3xl sm:max-h-[90vh] flex flex-col"
+        className={`w-full max-w-xl bg-[#FFFDF9] dark:bg-[#21150E] border-t sm:border border-[#DDD0BE] dark:border-[#432D1F] shadow-2xl overflow-hidden fixed bottom-0 inset-x-0 rounded-t-3xl max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:rounded-3xl sm:max-h-[90vh] flex flex-col transition-[opacity,transform] duration-200 ${
+          isVisible ? 'scale-100 opacity-100 translate-y-0' : 'scale-[0.98] opacity-0 translate-y-4 sm:translate-y-2'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Walnut Wood Header Plaque */}
@@ -263,7 +318,7 @@ export default function ItemModal({
         </div>
 
         {/* Scrollable Form Body */}
-        <form ref={formRef} onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-4 flex-1">
+        <form ref={formRef} onSubmit={handleSubmit} noValidate className="p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-4 flex-1">
           {error && (
             <div
               role="alert"
@@ -287,8 +342,12 @@ export default function ItemModal({
               ref={inputRef}
               type="text"
               required
+              aria-invalid={invalidField === 'modal-item-title'}
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                if (invalidField === 'modal-item-title') setInvalidField('');
+              }}
               placeholder="Contoh: Folder Laporan Proyek atau Google Drive"
               className={inputBaseClass}
             />
@@ -307,12 +366,17 @@ export default function ItemModal({
             </label>
             <input
               id="item-url"
+              ref={urlInputRef}
               type="text"
               inputMode="url"
               autoComplete="url"
               required
+              aria-invalid={invalidField === 'item-url'}
               value={url}
-              onChange={(e) => setUrl(e.target.value)}
+              onChange={(e) => {
+                setUrl(e.target.value);
+                if (invalidField === 'item-url') setInvalidField('');
+              }}
               onBlur={handleUrlBlur}
               placeholder="https://drive.google.com/..."
               className={`${inputBaseClass} font-mono text-xs sm:text-sm`}
@@ -363,10 +427,15 @@ export default function ItemModal({
                   </div>
                   <input
                     id="item-creator"
+                    ref={creatorInputRef}
                     type="text"
                     required
+                    aria-invalid={invalidField === 'item-creator'}
                     value={creator}
-                    onChange={(e) => setCreator(e.target.value)}
+                    onChange={(e) => {
+                      setCreator(e.target.value);
+                      if (invalidField === 'item-creator') setInvalidField('');
+                    }}
                     placeholder="Nama Anda"
                     className={`${inputBaseClass} text-xs sm:text-sm`}
                   />

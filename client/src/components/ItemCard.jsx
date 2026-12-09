@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   User,
   Clock,
   Globe,
   Lock,
   Share2,
-  Link as LinkIcon,
   Copy,
   Check,
   ExternalLink,
@@ -61,17 +60,34 @@ function getSafeHref(rawUrl) {
   }
 }
 
+function formatDisplayUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const stripped = rawUrl.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+  return stripped.endsWith('/') && stripped.indexOf('/') === stripped.length - 1
+    ? stripped.slice(0, -1)
+    : stripped;
+}
+
 const ItemCard = React.memo(function ItemCard({
   item,
   onClick,
-  viewMode = 'grid',
   onNotify = null,
 }) {
   const [copiedKey, setCopiedKey] = useState(null);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const isPrivate = Boolean(item.isPrivate);
   const woodTexture = getWoodPlank(item.id || item.title || 0);
   const safeHref = getSafeHref(item.url);
+  const displayUrl = formatDisplayUrl(item.url);
 
   const copyToClipboard = async (e, text, key, notifyMessage = null) => {
     e.stopPropagation();
@@ -82,9 +98,14 @@ const ItemCard = React.memo(function ItemCard({
       if (notifyMessage) {
         onNotify?.(notifyMessage, 'success');
       }
-      setTimeout(() => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = setTimeout(() => {
         setCopiedKey((current) => (current === key ? null : current));
       }, 1800);
+    } else {
+      onNotify?.('Gagal menyalin tautan ke clipboard', 'error');
     }
   };
 
@@ -95,131 +116,6 @@ const ItemCard = React.memo(function ItemCard({
       onClick(item);
     }
   };
-
-  if (viewMode === 'list') {
-    return (
-      <article
-        tabIndex={0}
-        role="button"
-        aria-label={`Buka detail ${item.title || 'tautan'}`}
-        onClick={() => onClick(item)}
-        onKeyDown={handleArticleKeyDown}
-        className="group relative flex items-center justify-between gap-2.5 sm:gap-3 px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] hover:border-[#8C5A1E] dark:hover:border-[#E2B574] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F2EA] dark:focus-visible:ring-offset-[#160E09] shadow-xs hover:shadow-md hover:shadow-[#26180F]/10 dark:hover:shadow-black/35 transition-[box-shadow,border-color,background-color] duration-150 cursor-pointer"
-      >
-        {/* Left: Compact Wood Plank Badge + Title & URL Preview */}
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div
-            className="w-10 h-10 rounded-lg border border-[#26180F]/50 dark:border-[#E2B574]/35 flex items-center justify-center text-[#FAF4EA] shrink-0 overflow-hidden shadow-xs"
-            style={{
-              backgroundColor: '#3B2314',
-              backgroundImage: `${WOOD_SCRIM}, url(${woodTexture})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }}
-            title={`Tautan #${item.id || 1}`}
-          >
-            <LinkIcon className="w-4 h-4 stroke-[2.2] text-[#FAF4EA]" />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 min-w-0">
-              <h3 className="font-display text-sm sm:text-[15px] font-semibold text-[#1F140D] dark:text-[#F5EDE0] group-hover:text-[#7A4E1D] dark:group-hover:text-[#E2B574] transition-colors duration-100 truncate leading-snug">
-                {item.title}
-              </h3>
-              {isPrivate && item.sharedWith && (
-                <span className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#EFE6D8] dark:bg-[#2B1C13] text-[#5A4332] dark:text-[#D6C3AE] text-[10px] font-medium border border-[#DDD0BE] dark:border-[#432D1F] shrink-0">
-                  <Share2 className="w-2.5 h-2.5 text-[#8C5A1E] dark:text-[#E2B574]" />
-                  <span className="font-mono text-[#1F140D] dark:text-[#F5EDE0]">
-                    @{item.sharedWith}
-                  </span>
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5 sm:gap-2 mt-0.5 min-w-0">
-              {isPrivate ? (
-                <span className="sm:hidden inline-flex items-center gap-0.5 px-1.5 py-0.25 rounded-md text-[10px] font-semibold bg-[#FEF6E6] text-[#8A4B08] border border-[#DFB975] dark:bg-[#3A2609] dark:text-[#FDE68A] dark:border-[#9E7022] shrink-0">
-                  <Lock className="w-2.5 h-2.5 stroke-[2.2]" />
-                  <span>Privat</span>
-                </span>
-              ) : (
-                <span className="sm:hidden inline-flex items-center gap-0.5 px-1.5 py-0.25 rounded-md text-[10px] font-semibold bg-[#EEF7F1] text-[#1B5E38] border border-[#9ECFB2] dark:bg-[#123222] dark:text-[#A7F3D0] dark:border-[#2C7A52] shrink-0">
-                  <Globe className="w-2.5 h-2.5 stroke-[2.2]" />
-                  <span>Publik</span>
-                </span>
-              )}
-              <span className="font-mono text-[11px] sm:text-xs text-[#7A4E1D] dark:text-[#E2B574] truncate">
-                {item.url || 'Tidak ada tautan'}
-              </span>
-              <span className="hidden xl:inline text-[11px] text-[#6D533E] dark:text-[#BBA289] shrink-0">
-                · {item.creator || 'Anonim'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: 1-Click Copy/Open, Privacy Badge & Compact Date */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {item.url && (
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={(e) => copyToClipboard(e, item.url, 'link_url', 'Tautan tersalin')}
-                className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-xl bg-[#FAF6F0] dark:bg-[#2B1C13] border border-[#8E7458] dark:border-[#9E8264] text-[#5A4332] dark:text-[#D6C3AE] hover:text-[#1F140D] dark:hover:text-[#F5EDE0] hover:bg-[#EFE6D8] dark:hover:bg-[#3A2517] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
-                title="Salin tautan"
-                aria-label="Salin tautan ke clipboard"
-              >
-                {copiedKey === 'link_url' ? (
-                  <Check className="w-4 h-4 text-[#1B5E38] dark:text-[#A7F3D0] stroke-[2.5]" />
-                ) : (
-                  <Copy className="w-4 h-4" />
-                )}
-              </button>
-
-              {safeHref && (
-                <a
-                  href={safeHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-xl bg-[#8C5A1E] hover:bg-[#7A4E1D] text-[#FFFFFF] border border-[#7A4E1D] dark:bg-[#E2B574] dark:hover:bg-[#EBC48A] dark:text-[#160E09] dark:border-[#F3DEC0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
-                  title="Buka tautan di tab baru"
-                  aria-label="Buka tautan di tab baru"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              )}
-            </div>
-          )}
-
-          {isPrivate ? (
-            <span
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FEF6E6] text-[#8A4B08] border border-[#DFB975] dark:bg-[#3A2609] dark:text-[#FDE68A] dark:border-[#9E7022]"
-              title={item.sharedWith ? `Tautan privat dibagikan ke @${item.sharedWith}` : 'Tautan privat'}
-            >
-              <Lock className="w-3 h-3 stroke-[2.2] shrink-0" />
-              <span>Privat</span>
-            </span>
-          ) : (
-            <span
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF7F1] text-[#1B5E38] border border-[#9ECFB2] dark:bg-[#123222] dark:text-[#A7F3D0] dark:border-[#2C7A52]"
-              title="Terbuka untuk umum"
-            >
-              <Globe className="w-3 h-3 stroke-[2.2] shrink-0" />
-              <span>Publik</span>
-            </span>
-          )}
-
-          <time
-            dateTime={item.createdAt}
-            className="hidden md:inline font-mono text-[11px] text-[#6D533E] dark:text-[#BBA289] whitespace-nowrap"
-          >
-            {formatCompactDate(item.createdAt)}
-          </time>
-        </div>
-      </article>
-    );
-  }
 
   return (
     <article
@@ -281,8 +177,11 @@ const ItemCard = React.memo(function ItemCard({
           {/* Clean URL Row with 1-Click Copy & Open */}
           {item.url && (
             <div className="mt-3 flex items-center justify-between gap-2 pt-2.5 border-t border-[#EFE6D8] dark:border-[#2B1C13]">
-              <span className="font-mono text-xs text-[#7A4E1D] dark:text-[#E2B574] truncate min-w-0">
-                {item.url}
+              <span
+                title={item.url}
+                className="font-mono text-xs text-[#7A4E1D] dark:text-[#E2B574] truncate min-w-0"
+              >
+                {displayUrl}
               </span>
 
               <div className="flex items-center gap-1.5 shrink-0">

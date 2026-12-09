@@ -25,7 +25,13 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
   const ade7LineId = `ade7Line_${safeId}`;
 
   const loginUsernameRef = useRef(null);
+  const loginPasswordRef = useRef(null);
   const registerUsernameRef = useRef(null);
+  const registerPasswordRef = useRef(null);
+  const registerConfirmRef = useRef(null);
+  const setupAdminUsernameRef = useRef(null);
+  const setupAdminPasswordRef = useRef(null);
+  const setupAdminConfirmRef = useRef(null);
 
   const isInitialAdminSession = Boolean(
     initialAdminUser?.isInitial && initialAdminUser?.role === 'admin'
@@ -126,6 +132,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
     if (!password) {
       setError('Kata sandi wajib diisi.');
       setInvalidField('login-password');
+      loginPasswordRef.current?.focus();
       return;
     }
 
@@ -171,26 +178,31 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
     if (cleanUser.length < 3 || cleanUser.length > 30) {
       setError('Username harus terdiri dari 3 hingga 30 karakter.');
       setInvalidField('reg-username');
+      registerUsernameRef.current?.focus();
       return;
     }
     if (!USERNAME_PATTERN.test(cleanUser)) {
       setError('Username hanya boleh berisi huruf kecil, angka, titik (.), garis bawah (_), atau tanda hubung (-).');
       setInvalidField('reg-username');
+      registerUsernameRef.current?.focus();
       return;
     }
     if (cleanUser === 'admin') {
       setError('Username "admin" dicadangkan oleh sistem. Gunakan username lain.');
       setInvalidField('reg-username');
+      registerUsernameRef.current?.focus();
       return;
     }
     if (!regPassword || regPassword.length < 6) {
       setError('Kata sandi minimal 6 karakter.');
       setInvalidField('reg-password');
+      registerPasswordRef.current?.focus();
       return;
     }
     if (regPassword !== regConfirmPassword) {
       setError('Konfirmasi kata sandi tidak cocok.');
       setInvalidField('reg-confirm');
+      registerConfirmRef.current?.focus();
       return;
     }
 
@@ -221,21 +233,25 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
     if (!newAdminUsername.trim()) {
       setError('Username admin baru wajib diisi.');
       setInvalidField('setup-admin-username');
+      setupAdminUsernameRef.current?.focus();
       return;
     }
     if (newAdminUsername.trim().toLowerCase() === 'admin') {
       setError('Gunakan username selain "admin" untuk akun administrator permanen Anda.');
       setInvalidField('setup-admin-username');
+      setupAdminUsernameRef.current?.focus();
       return;
     }
     if (!newAdminPassword || newAdminPassword.length < 6) {
       setError('Kata sandi admin baru minimal 6 karakter.');
       setInvalidField('setup-admin-password');
+      setupAdminPasswordRef.current?.focus();
       return;
     }
     if (newAdminPassword !== newAdminConfirmPassword) {
       setError('Konfirmasi kata sandi tidak cocok.');
       setInvalidField('setup-admin-confirm');
+      setupAdminConfirmRef.current?.focus();
       return;
     }
 
@@ -273,7 +289,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
   };
 
   const inputClass =
-    'w-full min-h-[44px] py-2.5 rounded-xl bg-[#160E09] border border-[#8E7458] text-sm text-[#FAF4EA] placeholder-[#B8A38C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] focus:border-[#E2B574] transition-colors duration-100';
+    'w-full min-h-[44px] py-2.5 rounded-xl bg-[#160E09] border border-[#8E7458] text-sm text-[#FAF4EA] placeholder-[#B8A38C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] focus:border-[#E2B574] aria-[invalid=true]:border-[#E4787B] aria-[invalid=true]:focus-visible:ring-[#E4787B] transition-colors duration-100';
 
   const labelClass = 'block text-[13px] font-medium text-[#F3DEC0] mb-1.5';
 
@@ -285,7 +301,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
           type="button"
           onClick={onBack}
           disabled={loading}
-          className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-3 sm:top-5 sm:left-5 z-30 min-h-[44px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold text-[#F3DEC0] hover:text-[#FAF4EA] bg-[#1D120B]/85 hover:bg-[#2E1D12] border border-[#8E7458]/55 hover:border-[#E2B574]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] transition-[background-color,border-color,color] duration-150 cursor-pointer touch-manipulation"
+          className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-3 sm:top-5 sm:left-5 z-30 min-h-[44px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold text-[#F3DEC0] hover:text-[#FAF4EA] bg-[#1D120B]/88 hover:bg-[#2E1D12] backdrop-blur-xs shadow-sm border border-[#8E7458]/55 hover:border-[#E2B574]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] transition-[background-color,border-color,color] duration-150 cursor-pointer touch-manipulation"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-[#E2B574] shrink-0" />
           <span>Beranda</span>
@@ -332,12 +348,18 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
           isMobileViewport={isMobileViewport}
         />
 
-        {/* RIGHT / BOTTOM: Woodcraft Auth Cabinet Stage (Always in flow — zero layout jump) */}
-        <div className="relative w-full max-w-[440px]">
+        {/* RIGHT / BOTTOM: Woodcraft Auth Cabinet Stage (Collapsed on mobile when OFF to prevent blank scroll void) */}
+        <div
+          className={`relative w-full max-w-[440px] ${
+            isLampOn
+              ? ''
+              : 'max-h-24 overflow-hidden md:max-h-none md:overflow-visible'
+          }`}
+        >
           {/* Quiet Mobile OFF-State Cue centered cleanly beneath the static pendant */}
           <div
             aria-hidden={isLampOn}
-            className={`md:hidden absolute top-10 inset-x-0 px-4 text-center transition-opacity duration-300 select-none ${
+            className={`md:hidden absolute top-6 inset-x-0 px-4 text-center transition-opacity duration-300 select-none ${
               isLampOn ? 'opacity-0 pointer-events-none' : 'opacity-100 vaultra-cord-hint'
             }`}
           >
@@ -439,6 +461,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
                     </div>
                     <input
                       id="setup-admin-username"
+                      ref={setupAdminUsernameRef}
                       type="text"
                       required
                       aria-invalid={invalidField === 'setup-admin-username'}
@@ -479,6 +502,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
                     </div>
                     <input
                       id="setup-admin-password"
+                      ref={setupAdminPasswordRef}
                       type={showNewPassword ? 'text' : 'password'}
                       required
                       minLength={6}
@@ -507,6 +531,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
                   </label>
                   <input
                     id="setup-admin-confirm"
+                    ref={setupAdminConfirmRef}
                     type={showNewPassword ? 'text' : 'password'}
                     required
                     minLength={6}
@@ -655,6 +680,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
                       </div>
                       <input
                         id="login-password"
+                        ref={loginPasswordRef}
                         type={showPassword ? 'text' : 'password'}
                         required
                         aria-invalid={invalidField === 'login-password'}
@@ -748,6 +774,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
                       </div>
                       <input
                         id="reg-password"
+                        ref={registerPasswordRef}
                         type={showRegPassword ? 'text' : 'password'}
                         required
                         minLength={6}
@@ -776,6 +803,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
                     </label>
                     <input
                       id="reg-confirm"
+                      ref={registerConfirmRef}
                       type={showRegPassword ? 'text' : 'password'}
                       required
                       minLength={6}

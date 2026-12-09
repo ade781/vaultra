@@ -16,7 +16,6 @@ import {
   Plus,
   X,
   LayoutGrid,
-  List,
   BookmarkPlus,
   AlertCircle,
   Loader2,
@@ -33,15 +32,6 @@ export default function App() {
       return localStorage.getItem('vaultra_theme') === 'dark' ? 'dark' : 'light';
     } catch {
       return 'light';
-    }
-  });
-
-  // Dashboard View Mode ('grid' | 'list')
-  const [viewMode, setViewMode] = useState(() => {
-    try {
-      return localStorage.getItem('vaultra_view_mode') === 'list' ? 'list' : 'grid';
-    } catch {
-      return 'grid';
     }
   });
 
@@ -69,8 +59,9 @@ export default function App() {
   const [editingItem, setEditingItem] = useState(null);
   const [selectedItemForPopup, setSelectedItemForPopup] = useState(null);
 
-  // Toast Notification State (supports optional Undo/action + custom duration)
+  // Toast Notification State (supports unique id reset, optional Undo/action + custom duration)
   const [toast, setToast] = useState({
+    id: 0,
     message: '',
     type: 'success',
     actionLabel: null,
@@ -80,6 +71,7 @@ export default function App() {
 
   const showToast = useCallback((message, type = 'success', options = null) => {
     setToast({
+      id: Date.now() + Math.random(),
       message,
       type,
       actionLabel: options?.actionLabel || null,
@@ -101,15 +93,6 @@ export default function App() {
 
   const handleToggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
-
-  const handleChangeViewMode = useCallback((nextMode) => {
-    setViewMode(nextMode);
-    try {
-      localStorage.setItem('vaultra_view_mode', nextMode);
-    } catch {
-      // Ignore storage failures
-    }
   }, []);
 
   // 1. Fetch items
@@ -170,6 +153,7 @@ export default function App() {
     setToast((prev) =>
       prev.actionLabel
         ? {
+            id: 0,
             message: '',
             type: 'success',
             actionLabel: null,
@@ -403,7 +387,7 @@ export default function App() {
                   }}
                 />
 
-                <div className="px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="px-4 py-3.5 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
                   <div className="min-w-0">
                     <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#FAF4EA] leading-tight">
                       Brankas Utama Vaultra
@@ -426,7 +410,7 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Fast Client-Side Search Bar, Privacy Filter & Grid/List View Toggle */}
+              {/* Fast Client-Side Search Bar & Optional Privacy Filter */}
               <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 text-[#6D533E] dark:text-[#BBA289] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -439,10 +423,10 @@ export default function App() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari judul tautan, URL, atau pembuat... (tekan /)"
+                    placeholder="Cari judul tautan, URL, atau pembuat..."
                     className="w-full min-h-[46px] pl-10 pr-12 py-2 rounded-xl border border-[#8E7458] bg-[#FFFDF9] text-sm text-[#1F140D] placeholder-[#6D533E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] focus:border-[#8C5A1E] dark:border-[#9E8264] dark:bg-[#21150E] dark:text-[#F5EDE0] dark:placeholder-[#BBA289] dark:focus-visible:ring-[#E2B574] dark:focus:border-[#E2B574] shadow-xs transition-colors duration-100"
                   />
-                  {searchQuery && (
+                  {searchQuery ? (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
@@ -451,76 +435,43 @@ export default function App() {
                     >
                       <X className="w-4 h-4" />
                     </button>
+                  ) : (
+                    <kbd
+                      aria-hidden="true"
+                      className="hidden md:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-md border border-[#DDD0BE] dark:border-[#432D1F] bg-[#F7F2EA] dark:bg-[#2B1C13] text-[11px] font-mono font-semibold text-[#6D533E] dark:text-[#BBA289] pointer-events-none select-none"
+                    >
+                      /
+                    </kbd>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 flex-wrap">
-                  {hasPrivateItems && (
-                    <div
-                      role="group"
-                      aria-label="Filter visibilitas tautan"
-                      className="inline-flex items-center p-0.5 rounded-xl bg-[#EFE6D8] dark:bg-[#2B1C13] border border-[#8E7458]/75 dark:border-[#9E8264]/75 shrink-0"
-                    >
-                      {[
-                        { id: 'all', label: 'Semua' },
-                        { id: 'public', label: 'Publik' },
-                        { id: 'private', label: 'Privat' },
-                      ].map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => setPrivacyFilter(opt.id)}
-                          aria-pressed={privacyFilter === opt.id}
-                          className={`min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] ${
-                            privacyFilter === opt.id
-                              ? 'bg-[#26180F] text-[#FAF4EA] dark:bg-[#E2B574] dark:text-[#160E09] shadow-xs'
-                              : 'text-[#5A4332] hover:text-[#1F140D] hover:bg-[#FFFDF9]/80 dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#21150E]/80'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Grid / List View Segmented Control */}
+                {hasPrivateItems && (
                   <div
                     role="group"
-                    aria-label="Mode tampilan brankas"
-                    className="inline-flex items-center p-0.5 rounded-xl bg-[#EFE6D8] dark:bg-[#2B1C13] border border-[#8E7458]/75 dark:border-[#9E8264]/75 shrink-0 ml-auto sm:ml-0"
+                    aria-label="Filter visibilitas tautan"
+                    className="inline-flex items-center self-start sm:self-auto p-0.5 rounded-xl bg-[#EFE6D8] dark:bg-[#2B1C13] border border-[#8E7458]/75 dark:border-[#9E8264]/75 shrink-0"
                   >
-                    <button
-                      type="button"
-                      onClick={() => handleChangeViewMode('grid')}
-                      aria-pressed={viewMode === 'grid'}
-                      aria-label="Tampilan Grid"
-                      title="Tampilan Grid"
-                      className={`min-w-[44px] min-h-[44px] px-2.5 sm:px-3.5 py-2 rounded-[10px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation ${
-                        viewMode === 'grid'
-                          ? 'bg-[#26180F] text-[#FAF4EA] dark:bg-[#E2B574] dark:text-[#160E09] shadow-xs'
-                          : 'text-[#5A4332] hover:text-[#1F140D] hover:bg-[#FFFDF9]/80 dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#21150E]/80'
-                      }`}
-                    >
-                      <LayoutGrid className="w-4 h-4 shrink-0" />
-                      <span className="hidden sm:inline">Grid</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleChangeViewMode('list')}
-                      aria-pressed={viewMode === 'list'}
-                      aria-label="Tampilan Daftar"
-                      title="Tampilan Daftar"
-                      className={`min-w-[44px] min-h-[44px] px-2.5 sm:px-3.5 py-2 rounded-[10px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation ${
-                        viewMode === 'list'
-                          ? 'bg-[#26180F] text-[#FAF4EA] dark:bg-[#E2B574] dark:text-[#160E09] shadow-xs'
-                          : 'text-[#5A4332] hover:text-[#1F140D] hover:bg-[#FFFDF9]/80 dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#21150E]/80'
-                      }`}
-                    >
-                      <List className="w-4 h-4 shrink-0" />
-                      <span className="hidden sm:inline">Daftar</span>
-                    </button>
+                    {[
+                      { id: 'all', label: 'Semua' },
+                      { id: 'public', label: 'Publik' },
+                      { id: 'private', label: 'Privat' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setPrivacyFilter(opt.id)}
+                        aria-pressed={privacyFilter === opt.id}
+                        className={`min-h-[44px] px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] ${
+                          privacyFilter === opt.id
+                            ? 'bg-[#26180F] text-[#FAF4EA] dark:bg-[#E2B574] dark:text-[#160E09] shadow-xs'
+                            : 'text-[#5A4332] hover:text-[#1F140D] hover:bg-[#FFFDF9]/80 dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#21150E]/80'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
                   </div>
-                </div>
+                )}
               </div>
 
               {/* Error Alert */}
@@ -548,41 +499,21 @@ export default function App() {
                     <Loader2 className="w-4 h-4 animate-spin text-[#8C5A1E] dark:text-[#E2B574]" />
                     <span>Memuat tautan brankas...</span>
                   </div>
-                  {viewMode === 'list' ? (
-                    <div className="flex flex-col gap-2.5" aria-hidden="true">
-                      {[1, 2, 3, 4, 5].map((idx) => (
-                        <div
-                          key={idx}
-                          className="h-16 rounded-2xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] px-4 flex items-center justify-between gap-4"
-                        >
-                          <div className="flex items-center gap-3 flex-1">
-                            <div className="w-9 h-9 rounded-xl bg-[#EFE6D8] dark:bg-[#2B1C13] shrink-0" />
-                            <div className="space-y-2 flex-1 max-w-md">
-                              <div className="h-3.5 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-md w-2/3" />
-                              <div className="h-3 bg-[#F7F2EA] dark:bg-[#160E09] rounded-md w-1/3" />
-                            </div>
-                          </div>
-                          <div className="h-7 w-20 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-lg shrink-0" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-hidden="true">
+                    {[1, 2, 3, 4, 5, 6].map((idx) => (
+                      <div
+                        key={idx}
+                        className="h-44 rounded-2xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] p-5 flex flex-col justify-between animate-pulse"
+                      >
+                        <div className="space-y-2.5">
+                          <div className="h-4 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-md w-3/4" />
+                          <div className="h-3 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-md w-1/2" />
+                          <div className="h-10 bg-[#F7F2EA] dark:bg-[#160E09] rounded-xl w-full mt-2" />
                         </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-hidden="true">
-                      {[1, 2, 3, 4, 5, 6].map((idx) => (
-                        <div
-                          key={idx}
-                          className="h-44 rounded-2xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] p-5 flex flex-col justify-between"
-                        >
-                          <div className="space-y-2.5">
-                            <div className="h-4 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-md w-3/4" />
-                            <div className="h-3 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-md w-1/2" />
-                            <div className="h-10 bg-[#F7F2EA] dark:bg-[#160E09] rounded-xl w-full mt-2" />
-                          </div>
-                          <div className="h-3 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-md w-2/3" />
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                        <div className="h-3 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-md w-2/3" />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
@@ -596,21 +527,14 @@ export default function App() {
                 />
               )}
 
-              {/* Links Grid / List */}
+              {/* Links Grid */}
               {!loading && !error && cleanDashboardItems.length > 0 && (
                 <section aria-label="Daftar tautan brankas">
-                  <div
-                    className={
-                      viewMode === 'list'
-                        ? 'flex flex-col gap-2.5'
-                        : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'
-                    }
-                  >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     {cleanDashboardItems.map((item) => (
                       <ItemCard
                         key={item.id}
                         item={item}
-                        viewMode={viewMode}
                         onNotify={showToast}
                         onClick={(clickedItem) => setSelectedItemForPopup(clickedItem)}
                       />
@@ -738,6 +662,7 @@ export default function App() {
 
       {/* 5. Toast Notification */}
       <Toast
+        id={toast.id}
         message={toast.message}
         type={toast.type}
         actionLabel={toast.actionLabel}
@@ -745,6 +670,7 @@ export default function App() {
         duration={toast.duration}
         onClose={() =>
           setToast({
+            id: 0,
             message: '',
             type: 'success',
             actionLabel: null,

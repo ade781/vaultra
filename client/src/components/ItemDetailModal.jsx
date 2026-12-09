@@ -105,6 +105,7 @@ export default function ItemDetailModal({
 
   const dialogRef = useRef(null);
   const closeBtnRef = useRef(null);
+  const copyTimerRef = useRef(null);
 
   useEffect(() => {
     setCurrentItem(item);
@@ -112,7 +113,20 @@ export default function ItemDetailModal({
     setDeleting(false);
     setShowMobileQr(false);
     setModalError('');
+    setCopiedKey(null);
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
   }, [isOpen, item]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -197,9 +211,14 @@ export default function ItemDetailModal({
     const ok = await copyToClipboardSafe(text);
     if (ok) {
       setCopiedKey(key);
-      setTimeout(() => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = setTimeout(() => {
         setCopiedKey((current) => (current === key ? null : current));
       }, 1800);
+    } else if (onError) {
+      onError('Gagal menyalin tautan ke clipboard');
     }
   };
 

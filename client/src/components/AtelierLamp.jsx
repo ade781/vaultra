@@ -156,27 +156,27 @@ export default function AtelierLamp({
 
   return (
     <div className="w-full max-w-[280px] sm:max-w-[320px] md:max-w-[260px] lg:max-w-[340px] relative flex flex-col items-center justify-start md:justify-end shrink-0 select-none">
-      {/* Layer 1: Warm Ambient Wall Halo (pure CSS radial gradient, GPU opacity only) */}
+      {/* Layer 1: Warm Ambient Wall Halo (generous bounds + strict no-clip radial math) */}
       <div
         aria-hidden="true"
-        className={`absolute -top-8 md:-top-10 left-1/2 -translate-x-1/2 w-[320px] sm:w-[380px] md:w-[460px] h-[280px] sm:h-[340px] md:h-[440px] pointer-events-none transition-opacity duration-500 z-0 ${
+        className={`absolute -top-20 sm:-top-24 md:-top-40 left-1/2 -translate-x-1/2 w-[420px] sm:w-[540px] md:w-[680px] h-[440px] sm:h-[500px] md:h-[640px] pointer-events-none transition-opacity duration-500 z-0 ${
           isLampOn ? 'opacity-100 vaultra-lamp-ignite' : 'opacity-0'
         }`}
         style={{
           background:
-            'radial-gradient(ellipse 56% 50% at 50% 30%, rgba(248, 206, 134, 0.30) 0%, rgba(214, 152, 72, 0.14) 38%, rgba(140, 90, 30, 0.04) 66%, transparent 100%)',
+            'radial-gradient(ellipse 45% 42% at 50% 44%, rgba(250, 212, 144, 0.28) 0%, rgba(224, 166, 86, 0.14) 28%, rgba(164, 108, 42, 0.05) 54%, rgba(118, 70, 22, 0.012) 72%, transparent 86%)',
         }}
       />
 
-      {/* Subtle OFF-state inviting ember behind shade so silhouette reads cleanly */}
+      {/* Subtle OFF-state inviting ember behind shade (strict no-clip bounds) */}
       <div
         aria-hidden="true"
-        className={`absolute top-4 md:top-6 left-1/2 -translate-x-1/2 w-56 h-40 pointer-events-none transition-opacity duration-500 z-0 ${
+        className={`absolute -top-4 sm:-top-6 md:-top-10 left-1/2 -translate-x-1/2 w-72 sm:w-80 h-56 sm:h-64 pointer-events-none transition-opacity duration-500 z-0 ${
           isLampOn ? 'opacity-0' : 'opacity-100'
         }`}
         style={{
           background:
-            'radial-gradient(ellipse 55% 50% at 50% 45%, rgba(226, 181, 116, 0.11) 0%, rgba(140, 90, 30, 0.04) 55%, transparent 100%)',
+            'radial-gradient(ellipse 44% 42% at 50% 48%, rgba(226, 181, 116, 0.11) 0%, rgba(140, 90, 30, 0.035) 50%, transparent 84%)',
         }}
       />
 
@@ -193,10 +193,10 @@ export default function AtelierLamp({
           ref={headPivotRef}
           className="relative z-20 flex flex-col items-center origin-[50%_10px] will-change-transform"
         >
-          {/* Layer 2: Soft Organic Volumetric Light Cone (Feathered radial ellipse, zero harsh trapezoid) */}
+          {/* Layer 2: Soft Organic Volumetric Light Cone (origin-top so ignition expands naturally from bulb) */}
           <div
             aria-hidden="true"
-            className={`absolute top-[74px] sm:top-[82px] md:top-[92px] left-1/2 -translate-x-1/2 w-[300px] sm:w-[360px] md:w-[440px] h-[220px] sm:h-[260px] md:h-[360px] pointer-events-none transition-opacity duration-500 z-0 ${
+            className={`absolute top-[74px] sm:top-[82px] md:top-[92px] left-1/2 -translate-x-1/2 origin-top w-[300px] sm:w-[360px] md:w-[440px] h-[220px] sm:h-[250px] md:h-[304px] pointer-events-none transition-opacity duration-500 z-0 ${
               isLampOn ? 'opacity-100 vaultra-lamp-ignite' : 'opacity-0'
             }`}
           >
@@ -206,15 +206,16 @@ export default function AtelierLamp({
               className="w-full h-full overflow-visible"
             >
               <defs>
-                <radialGradient id={coneGradId} cx="50%" cy="0%" r="88%" fx="50%" fy="2%">
-                  <stop offset="0%" stopColor="#FFF6DF" stopOpacity="0.58" />
-                  <stop offset="22%" stopColor="#F2C884" stopOpacity="0.28" />
-                  <stop offset="56%" stopColor="#C88A3E" stopOpacity="0.09" />
-                  <stop offset="100%" stopColor="#8C5A1E" stopOpacity="0" />
+                <radialGradient id={coneGradId} cx="50%" cy="0%" r="86%" fx="50%" fy="2%">
+                  <stop offset="0%" stopColor="#FFF6DF" stopOpacity="0.54" />
+                  <stop offset="20%" stopColor="#F2C884" stopOpacity="0.28" />
+                  <stop offset="48%" stopColor="#CE9244" stopOpacity="0.11" />
+                  <stop offset="74%" stopColor="#9A6424" stopOpacity="0.028" />
+                  <stop offset="94%" stopColor="#8C5A1E" stopOpacity="0" />
                 </radialGradient>
               </defs>
               <path
-                d="M 148 0 Q 220 -8 292 0 C 350 95, 412 225, 440 360 L 0 360 C 28 225, 90 95, 148 0 Z"
+                d="M 148 0 Q 220 -8 292 0 C 352 92, 412 222, 440 360 L 0 360 C 28 222, 88 92, 148 0 Z"
                 fill={`url(#${coneGradId})`}
               />
             </svg>
@@ -372,7 +373,7 @@ export default function AtelierLamp({
           {/* Layer 3: Immediate Warm Bulb Bloom right under Edison glass */}
           <div
             aria-hidden="true"
-            className={`absolute top-[74px] sm:top-[84px] md:top-[94px] left-1/2 -translate-x-1/2 w-44 sm:w-52 md:w-56 h-16 rounded-full pointer-events-none transition-opacity duration-300 z-10 ${
+            className={`absolute top-[74px] sm:top-[84px] md:top-[94px] left-1/2 -translate-x-1/2 origin-top w-44 sm:w-52 md:w-56 h-16 rounded-full pointer-events-none transition-opacity duration-300 z-10 ${
               isLampOn ? 'opacity-100 vaultra-lamp-ignite' : 'opacity-0'
             }`}
             style={{
@@ -395,9 +396,44 @@ export default function AtelierLamp({
 
         {/* Desktop Standing Atelier Stem & Stepped Walnut-Brass Base (Stationary, grounded) */}
         <div className="hidden md:flex flex-col items-center relative z-10 -mt-5 pointer-events-none">
+          {/* Unified 3-Layer Ground Plane tucked flush behind base foot (y ≈ 264px) */}
+          <div
+            aria-hidden="true"
+            className="absolute -bottom-11 left-1/2 -translate-x-1/2 w-[380px] h-[96px] flex items-center justify-center pointer-events-none z-0"
+          >
+            {/* 1. Wide Feathered Warm Floor Light Spill (catches downward light cone seamlessly) */}
+            <div
+              className={`absolute inset-0 transition-opacity duration-500 ${
+                isLampOn ? 'opacity-100' : 'opacity-0'
+              }`}
+              style={{
+                background:
+                  'radial-gradient(ellipse 46% 44% at 50% 50%, rgba(242, 198, 126, 0.28) 0%, rgba(206, 146, 68, 0.14) 30%, rgba(140, 88, 30, 0.045) 58%, transparent 86%)',
+              }}
+            />
+
+            {/* 2. Soft Ambient Floor Penumbra (grounds pedestal into surface in ON & OFF states) */}
+            <div
+              className="absolute w-[228px] h-[36px]"
+              style={{
+                background:
+                  'radial-gradient(ellipse 46% 44% at 50% 50%, rgba(4, 2, 1, 0.64) 0%, rgba(6, 3, 1, 0.28) 46%, rgba(8, 4, 2, 0.06) 72%, transparent 88%)',
+              }}
+            />
+
+            {/* 3. Tight Contact Occlusion Shadow (hugs 148px pedestal footprint with zero gap) */}
+            <div
+              className="absolute w-[156px] h-[14px] -translate-y-[2px]"
+              style={{
+                background:
+                  'radial-gradient(ellipse 48% 45% at 50% 50%, rgba(2, 1, 0, 0.94) 0%, rgba(4, 2, 1, 0.68) 44%, rgba(6, 3, 1, 0.22) 72%, transparent 92%)',
+              }}
+            />
+          </div>
+
           <svg
-            viewBox="0 0 180 264"
-            className="w-[180px] h-auto overflow-visible block"
+            viewBox="0 0 180 268"
+            className="w-[180px] h-auto overflow-visible block relative z-10"
             aria-hidden="true"
           >
             <defs>
@@ -456,54 +492,39 @@ export default function AtelierLamp({
               strokeWidth="1"
             />
 
-            {/* Weighted Base Pedestal */}
+            {/* Flush Underside Contact Rim behind pedestal foot */}
+            <ellipse
+              cx="90"
+              cy="264.5"
+              rx="71"
+              ry="3.2"
+              fill="rgba(3, 1, 0, 0.78)"
+            />
+
+            {/* Weighted Base Pedestal with gentle 3D perspective foot curve */}
             <path
-              d="M 22 246 C 22 243, 158 243, 158 246 L 164 257 C 164 260, 160 262, 154 262 L 26 262 C 20 262, 16 260, 16 257 Z"
+              d="M 22 246 C 22 243, 158 243, 158 246 L 164 257 C 164 261, 159 263.5, 152 264 Q 90 267.5 28 264 C 21 263.5, 16 261, 16 257 Z"
               fill={`url(#${walnutGradId})`}
               stroke={isLampOn ? 'rgba(226, 181, 116, 0.38)' : 'rgba(226, 181, 116, 0.12)'}
               strokeWidth="1"
             />
 
             {/* Subtle Brass Hairline Trim on Base */}
-            <line
-              x1="28"
-              y1="255"
-              x2="152"
-              y2="255"
+            <path
+              d="M 28 255 Q 90 257.2 152 255"
+              fill="none"
               stroke={isLampOn ? 'rgba(243, 222, 192, 0.45)' : 'rgba(243, 222, 192, 0.14)'}
               strokeWidth="1"
               strokeLinecap="round"
             />
           </svg>
-
-          {/* Ground Contact Shadow + Warm Floor Light Pool */}
-          <div className="relative flex flex-col items-center w-full -mt-2">
-            <div
-              aria-hidden="true"
-              className={`w-64 h-8 rounded-full transition-opacity duration-500 ${
-                isLampOn ? 'opacity-100' : 'opacity-0'
-              }`}
-              style={{
-                background:
-                  'radial-gradient(ellipse at center, rgba(235, 188, 114, 0.28) 0%, rgba(168, 112, 46, 0.10) 52%, transparent 78%)',
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="w-44 h-3 -mt-6"
-              style={{
-                background:
-                  'radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 0%, transparent 72%)',
-              }}
-            />
-          </div>
         </div>
       </div>
 
       {/* Quiet Desktop OFF-State Interaction Cue (Fixed height so lamp never shifts) */}
       <p
         aria-hidden={isLampOn}
-        className={`hidden md:block h-5 mt-3 text-center text-xs font-medium text-[#E2B574]/90 transition-opacity duration-300 select-none ${
+        className={`hidden md:block relative z-20 h-5 mt-4 text-center text-xs font-medium text-[#E2B574]/90 transition-opacity duration-300 select-none ${
           isLampOn
             ? 'opacity-0 pointer-events-none'
             : 'opacity-100 vaultra-cord-hint'

@@ -487,7 +487,7 @@ export default function QuickLinksPage({ showToast, focusCaptureSignal = 0 }) {
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Tempel tautan atau tulis catatan..."
             autoComplete="off"
-            className="flex-1 min-w-0 min-h-[48px] px-3 sm:px-4 py-3 rounded-xl bg-[#F7F2EA]/75 dark:bg-[#2B1C13] border border-[#8E7458] dark:border-[#9E8264] text-sm text-[#1F140D] dark:text-[#F5EDE0] placeholder-[#6D533E] dark:placeholder-[#BBA289] focus:bg-[#FFFDF9] dark:focus:bg-[#21150E] focus:border-[#8C5A1E] dark:focus:border-[#E2B574] transition-colors duration-100"
+            className="flex-1 min-w-0 min-h-[48px] px-3 sm:px-4 py-3 rounded-xl bg-[#F7F2EA]/75 dark:bg-[#2B1C13] border border-[#8E7458] dark:border-[#9E8264] text-sm text-[#1F140D] dark:text-[#F5EDE0] placeholder-[#6D533E] dark:placeholder-[#BBA289] focus:bg-[#FFFDF9] dark:focus:bg-[#21150E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] focus:border-[#8C5A1E] dark:focus:border-[#E2B574] transition-colors duration-100"
           />
           <button
             type="button"
@@ -495,7 +495,7 @@ export default function QuickLinksPage({ showToast, focusCaptureSignal = 0 }) {
             disabled={isSubmitting}
             aria-label="Tempel dari papan klip"
             title="Tempel dari papan klip"
-            className="min-w-[48px] min-h-[48px] px-3 sm:px-4 rounded-xl bg-[#EFE6D8] hover:bg-[#E4D6C2] dark:bg-[#2B1C13] dark:hover:bg-[#3A2517] disabled:opacity-45 disabled:cursor-not-allowed text-[#1F140D] dark:text-[#F5EDE0] border border-[#8E7458] dark:border-[#9E8264] font-semibold text-sm inline-flex items-center justify-center gap-1.5 transition-colors duration-100 cursor-pointer shrink-0 touch-manipulation"
+            className="min-w-[48px] min-h-[48px] px-3 sm:px-4 rounded-xl bg-[#EFE6D8] hover:bg-[#E4D6C2] dark:bg-[#2B1C13] dark:hover:bg-[#3A2517] disabled:opacity-45 disabled:cursor-not-allowed text-[#1F140D] dark:text-[#F5EDE0] border border-[#8E7458] dark:border-[#9E8264] font-semibold text-sm inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer shrink-0 touch-manipulation"
           >
             <ClipboardPaste className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#7A4E1D] dark:text-[#E2B574] shrink-0" />
             <span className="hidden sm:inline">Tempel</span>
@@ -504,7 +504,7 @@ export default function QuickLinksPage({ showToast, focusCaptureSignal = 0 }) {
             type="submit"
             disabled={isSubmitting || !draft.trim()}
             aria-label="Tambah catatan"
-            className="min-w-[48px] min-h-[48px] px-3.5 sm:px-5 rounded-xl bg-[#26180F] hover:bg-[#472D1C] dark:bg-[#E2B574] dark:hover:bg-[#EBC68E] disabled:opacity-45 disabled:cursor-not-allowed text-[#FAF4EA] dark:text-[#160E09] border border-[#8C5A1E] dark:border-[#E2B574] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors duration-100 cursor-pointer shrink-0 touch-manipulation focus-visible:outline-[#E2B574] dark:focus-visible:outline-[#F5EDE0]"
+            className="min-w-[48px] min-h-[48px] px-3.5 sm:px-5 rounded-xl bg-[#26180F] hover:bg-[#472D1C] dark:bg-[#E2B574] dark:hover:bg-[#EBC68E] disabled:opacity-45 disabled:cursor-not-allowed text-[#FAF4EA] dark:text-[#160E09] border border-[#8C5A1E] dark:border-[#E2B574] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors duration-100 cursor-pointer shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574]"
           >
             {isSubmitting ? (
               <Loader2 className="w-5 h-5 animate-spin text-[#E2B574] dark:text-[#160E09]" />
@@ -556,14 +556,14 @@ export default function QuickLinksPage({ showToast, focusCaptureSignal = 0 }) {
                 value={filterQuery}
                 onChange={(e) => setFilterQuery(e.target.value)}
                 placeholder="Cari di catatan tersimpan..."
-                className="w-full min-h-[44px] pl-9 pr-11 py-2 rounded-xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#8E7458] dark:border-[#9E8264] text-xs sm:text-sm text-[#1F140D] dark:text-[#F5EDE0] placeholder-[#6D533E] dark:placeholder-[#BBA289] focus:border-[#8C5A1E] dark:focus:border-[#E2B574] transition-colors duration-100"
+                className="w-full min-h-[44px] pl-9 pr-11 py-2 rounded-xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#8E7458] dark:border-[#9E8264] text-xs sm:text-sm text-[#1F140D] dark:text-[#F5EDE0] placeholder-[#6D533E] dark:placeholder-[#BBA289] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] focus:border-[#8C5A1E] dark:focus:border-[#E2B574] transition-colors duration-100"
               />
               {filterQuery && (
                 <button
                   type="button"
                   onClick={() => setFilterQuery('')}
                   aria-label="Bersihkan filter catatan"
-                  className="min-w-[44px] min-h-[44px] absolute right-0 top-1/2 -translate-y-1/2 rounded-xl text-[#5A4332] dark:text-[#D6C3AE] hover:text-[#1F140D] dark:hover:text-[#F5EDE0] hover:bg-[#EFE6D8] dark:hover:bg-[#3A2517] inline-flex items-center justify-center transition-colors duration-100 cursor-pointer touch-manipulation"
+                  className="min-w-[44px] min-h-[44px] absolute right-0 top-1/2 -translate-y-1/2 rounded-xl text-[#5A4332] dark:text-[#D6C3AE] hover:text-[#1F140D] dark:hover:text-[#F5EDE0] hover:bg-[#EFE6D8] dark:hover:bg-[#3A2517] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] inline-flex items-center justify-center transition-colors duration-100 cursor-pointer touch-manipulation"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -583,7 +583,7 @@ export default function QuickLinksPage({ showToast, focusCaptureSignal = 0 }) {
               {[1, 2, 3].map((row) => (
                 <div
                   key={row}
-                  className="p-4 rounded-xl bg-[#F7F2EA]/70 dark:bg-[#2B1C13]/80 border border-[#DDD0BE] dark:border-[#432D1F] flex items-center justify-between gap-4"
+                  className="p-4 rounded-xl bg-[#F7F2EA]/70 dark:bg-[#2B1C13]/80 border border-[#DDD0BE] dark:border-[#432D1F] flex items-center justify-between gap-4 animate-pulse"
                 >
                   <div className="space-y-2 flex-1">
                     <div className="h-3.5 w-24 rounded bg-[#EFE6D8] dark:bg-[#432D1F]/70" />
@@ -728,21 +728,21 @@ export default function QuickLinksPage({ showToast, focusCaptureSignal = 0 }) {
                                   handleCancelEdit();
                                 }
                               }}
-                              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#8C5A1E] dark:border-[#E2B574] text-sm text-[#1F140D] dark:text-[#F5EDE0] transition-colors duration-100"
+                              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#8C5A1E] dark:border-[#E2B574] text-sm text-[#1F140D] dark:text-[#F5EDE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
                             />
                             <div className="flex items-center justify-end gap-2">
                               <button
                                 type="button"
                                 onClick={handleCancelEdit}
                                 disabled={isSaving}
-                                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#FFFDF9] dark:bg-[#21150E] hover:bg-[#EFE6D8] dark:hover:bg-[#3A2517] text-[#5A4332] dark:text-[#D6C3AE] border border-[#8E7458] dark:border-[#9E8264] text-xs sm:text-sm font-semibold transition-colors duration-100 cursor-pointer touch-manipulation"
+                                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#FFFDF9] dark:bg-[#21150E] hover:bg-[#EFE6D8] dark:hover:bg-[#3A2517] text-[#5A4332] dark:text-[#D6C3AE] border border-[#8E7458] dark:border-[#9E8264] text-xs sm:text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
                               >
                                 Batal
                               </button>
                               <button
                                 type="submit"
                                 disabled={isSaving || !editText.trim()}
-                                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#26180F] hover:bg-[#472D1C] dark:bg-[#E2B574] dark:hover:bg-[#EBC68E] disabled:opacity-50 text-[#FAF4EA] dark:text-[#160E09] border border-[#8C5A1E] dark:border-[#E2B574] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-[#E2B574] dark:focus-visible:outline-[#F5EDE0]"
+                                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#26180F] hover:bg-[#472D1C] dark:bg-[#E2B574] dark:hover:bg-[#EBC68E] disabled:opacity-50 text-[#FAF4EA] dark:text-[#160E09] border border-[#8C5A1E] dark:border-[#E2B574] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574]"
                               >
                                 {isSaving && (
                                   <Loader2 className="w-4 h-4 animate-spin text-[#E2B574] dark:text-[#160E09]" />
@@ -796,7 +796,7 @@ export default function QuickLinksPage({ showToast, focusCaptureSignal = 0 }) {
                               <button
                                 type="button"
                                 onClick={() => handleCopy(entry)}
-                                className={`flex-1 md:flex-none min-w-[44px] min-h-[44px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-100 cursor-pointer touch-manipulation ${
+                                className={`flex-1 md:flex-none min-w-[44px] min-h-[44px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation ${
                                   isCopied
                                     ? 'bg-[#EEF7F1] dark:bg-[#123222] text-[#1B5E38] dark:text-[#A7F3D0] border-[#1B5E38]/40 dark:border-[#A7F3D0]/45'
                                     : 'bg-[#FFFDF9] dark:bg-[#2B1C13] hover:bg-[#EFE6D8] dark:hover:bg-[#3A2517] text-[#1F140D] dark:text-[#F5EDE0] border-[#8E7458]/60 dark:border-[#9E8264]/65 hover:border-[#8E7458] dark:hover:border-[#9E8264]'
@@ -821,7 +821,7 @@ export default function QuickLinksPage({ showToast, focusCaptureSignal = 0 }) {
                                   href={href}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="flex-1 md:flex-none min-w-[44px] min-h-[44px] px-3 rounded-xl bg-[#8C5A1E] hover:bg-[#7A4E1D] dark:bg-[#E2B574] dark:hover:bg-[#EBC68E] text-white dark:text-[#160E09] border border-[#8C5A1E] dark:border-[#E2B574] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-100 touch-manipulation"
+                                  className="flex-1 md:flex-none min-w-[44px] min-h-[44px] px-3 rounded-xl bg-[#8C5A1E] hover:bg-[#7A4E1D] dark:bg-[#E2B574] dark:hover:bg-[#EBC68E] text-white dark:text-[#160E09] border border-[#8C5A1E] dark:border-[#E2B574] text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 touch-manipulation"
                                   aria-label="Buka tautan di tab baru"
                                 >
                                   <ExternalLink className="w-4 h-4" />
@@ -832,7 +832,7 @@ export default function QuickLinksPage({ showToast, focusCaptureSignal = 0 }) {
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(entry)}
-                                className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-[#FFFDF9] dark:bg-[#2B1C13] hover:bg-[#EFE6D8] dark:hover:bg-[#3A2517] text-[#5A4332] dark:text-[#D6C3AE] hover:text-[#1F140D] dark:hover:text-[#F5EDE0] border border-[#8E7458]/60 dark:border-[#9E8264]/65 hover:border-[#8E7458] dark:hover:border-[#9E8264] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-100 cursor-pointer touch-manipulation"
+                                className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-[#FFFDF9] dark:bg-[#2B1C13] hover:bg-[#EFE6D8] dark:hover:bg-[#3A2517] text-[#5A4332] dark:text-[#D6C3AE] hover:text-[#1F140D] dark:hover:text-[#F5EDE0] border border-[#8E7458]/60 dark:border-[#9E8264]/65 hover:border-[#8E7458] dark:hover:border-[#9E8264] text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
                                 aria-label="Edit catatan"
                                 title="Edit catatan"
                               >
@@ -843,7 +843,7 @@ export default function QuickLinksPage({ showToast, focusCaptureSignal = 0 }) {
                               <button
                                 type="button"
                                 onClick={() => handleInstantDelete(entry)}
-                                className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-[#FFFDF9] dark:bg-[#2B1C13] hover:bg-[#FDF2F2] dark:hover:bg-[#3B1517] text-[#5A4332] dark:text-[#D6C3AE] hover:text-[#9B2226] dark:hover:text-[#F8B4B4] border border-[#8E7458]/60 dark:border-[#9E8264]/65 hover:border-[#9B2226]/50 dark:hover:border-[#F8B4B4]/55 text-xs font-semibold inline-flex items-center justify-center transition-colors duration-100 cursor-pointer touch-manipulation"
+                                className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-[#FFFDF9] dark:bg-[#2B1C13] hover:bg-[#FDF2F2] dark:hover:bg-[#3B1517] text-[#5A4332] dark:text-[#D6C3AE] hover:text-[#9B2226] dark:hover:text-[#F8B4B4] border border-[#8E7458]/60 dark:border-[#9E8264]/65 hover:border-[#9B2226]/50 dark:hover:border-[#F8B4B4]/55 text-xs font-semibold inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
                                 aria-label="Hapus catatan"
                                 title="Hapus catatan"
                               >

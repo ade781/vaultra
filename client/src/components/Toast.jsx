@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
 
 export default function Toast({
+  id = null,
   message,
   type = 'success',
   actionLabel = null,
@@ -87,7 +88,7 @@ export default function Toast({
         closeTimerRef.current = null;
       }
     };
-  }, [message, type, actionLabel, onAction, effectiveDuration, handleClose]);
+  }, [id, message, type, actionLabel, onAction, effectiveDuration, handleClose]);
 
   if (!message) return null;
 
