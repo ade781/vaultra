@@ -10,7 +10,9 @@
       (function () {
         try {
           var saved = localStorage.getItem('vaultra_theme');
-          if (saved === 'dark') {
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolved = saved === 'dark' || (saved !== 'light' && prefersDark) ? 'dark' : 'light';
+          if (resolved === 'dark') {
             document.documentElement.classList.add('dark');
             document.documentElement.dataset.theme = 'dark';
           } else {

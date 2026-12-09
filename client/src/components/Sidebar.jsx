@@ -62,12 +62,46 @@ export default function Sidebar({
     fetchUsers();
   }, [fetchUsers, user]);
 
+  useEffect(() => {
+    if (!isOpenMobile) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && onCloseMobile) {
+        onCloseMobile();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpenMobile, onCloseMobile]);
+
   const handleNavClick = (viewId) => {
     if (onNavigateView) {
       onNavigateView(viewId);
     }
     if (onCloseMobile) {
       onCloseMobile();
+    }
+  };
+
+  const handleLoginClick = () => {
+    if (onCloseMobile) {
+      onCloseMobile();
+    }
+    if (onNavigateLogin) {
+      onNavigateLogin();
+    }
+  };
+
+  const handleLogoutClick = () => {
+    if (onCloseMobile) {
+      onCloseMobile();
+    }
+    if (onLogout) {
+      onLogout();
     }
   };
 
@@ -117,7 +151,7 @@ export default function Sidebar({
               <button
                 type="button"
                 onClick={onCloseMobile}
-                className="min-w-[44px] min-h-[44px] md:hidden rounded-xl text-[#FAF4EA] hover:bg-white/10 flex items-center justify-center cursor-pointer transition-colors duration-100 focus-visible:outline-[#E2B574]"
+                className="min-w-[44px] min-h-[44px] md:hidden rounded-xl text-[#FAF4EA] hover:bg-white/10 flex items-center justify-center cursor-pointer transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574]"
                 aria-label="Tutup navigasi"
               >
                 <X className="w-5 h-5 stroke-[2.2]" />
@@ -135,7 +169,7 @@ export default function Sidebar({
 
           {/* Navigation Menu Section (Strictly 2 Destinations) */}
           <div className="px-3 pt-4 pb-3 shrink-0 border-b border-[#DDD0BE] dark:border-[#432D1F]">
-            <span className="text-[11px] font-semibold text-[#6D533E] dark:text-[#BBA289] uppercase tracking-wider px-2.5 block mb-2">
+            <span className="text-xs font-medium text-[#6D533E] dark:text-[#BBA289] px-2.5 block mb-2">
               Menu Brankas
             </span>
             <nav className="space-y-1.5" aria-label="Menu utama">
@@ -149,9 +183,9 @@ export default function Sidebar({
                     type="button"
                     onClick={() => handleNavClick(item.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-100 cursor-pointer touch-manipulation ${
+                    className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation ${
                       isActive
-                        ? 'bg-[#26180F] text-[#FAF4EA] border border-[#8C5A1E] dark:bg-[#2B1C13] dark:text-[#F5EDE0] dark:border-[#E2B574]/60 shadow-xs focus-visible:outline-[#E2B574]'
+                        ? 'bg-[#26180F] text-[#FAF4EA] border border-[#8C5A1E] dark:bg-[#2B1C13] dark:text-[#F5EDE0] dark:border-[#E2B574]/60 shadow-xs'
                         : 'text-[#5A4332] hover:bg-[#EFE6D8] hover:text-[#1F140D] dark:text-[#D6C3AE] dark:hover:bg-[#2B1C13] dark:hover:text-[#F5EDE0] border border-transparent'
                     }`}
                   >
@@ -176,11 +210,11 @@ export default function Sidebar({
               onClick={() => setIsUsersOpen((prev) => !prev)}
               aria-expanded={isUsersOpen}
               aria-controls="sidebar-users-panel"
-              className="flex-1 min-h-[44px] px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 text-left text-[#1F140D] dark:text-[#F5EDE0] hover:bg-[#EFE6D8] dark:hover:bg-[#2B1C13] transition-colors duration-100 cursor-pointer touch-manipulation"
+              className="flex-1 min-h-[44px] px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 text-left text-[#1F140D] dark:text-[#F5EDE0] hover:bg-[#EFE6D8] dark:hover:bg-[#2B1C13] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
             >
               <span className="flex items-center gap-2 min-w-0">
                 <Users className="w-4 h-4 text-[#8C5A1E] dark:text-[#E2B574] shrink-0" />
-                <span className="text-xs font-bold uppercase tracking-wider truncate">
+                <span className="text-xs font-semibold truncate">
                   Daftar Pengguna
                 </span>
               </span>
@@ -196,19 +230,21 @@ export default function Sidebar({
               </span>
             </button>
 
-            <button
-              type="button"
-              onClick={fetchUsers}
-              className="min-w-[44px] min-h-[44px] shrink-0 rounded-xl text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#2B1C13] flex items-center justify-center transition-colors duration-100 cursor-pointer touch-manipulation"
-              title="Perbarui daftar pengguna"
-              aria-label="Perbarui daftar pengguna"
-            >
-              <RefreshCw
-                className={`w-4 h-4 ${
-                  loadingUsers ? 'animate-spin text-[#8C5A1E] dark:text-[#E2B574]' : ''
-                }`}
-              />
-            </button>
+            {isUsersOpen && (
+              <button
+                type="button"
+                onClick={fetchUsers}
+                className="min-w-[44px] min-h-[44px] shrink-0 rounded-xl text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#2B1C13] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] flex items-center justify-center transition-colors duration-100 cursor-pointer touch-manipulation"
+                title="Perbarui daftar pengguna"
+                aria-label="Perbarui daftar pengguna"
+              >
+                <RefreshCw
+                  className={`w-4 h-4 ${
+                    loadingUsers ? 'animate-spin text-[#8C5A1E] dark:text-[#E2B574]' : ''
+                  }`}
+                />
+              </button>
+            )}
           </div>
 
           {/* Section: Daftar Pengguna Scrollable Panel (Rendered Only When Expanded) */}
@@ -226,7 +262,7 @@ export default function Sidebar({
                     <div
                       key={i}
                       aria-hidden="true"
-                      className="h-12 rounded-xl bg-[#EFE6D8] dark:bg-[#2B1C13] border border-[#DDD0BE] dark:border-[#432D1F]"
+                      className="h-12 rounded-xl bg-[#EFE6D8] dark:bg-[#2B1C13] border border-[#DDD0BE] dark:border-[#432D1F] animate-pulse"
                     />
                   ))}
                 </div>
@@ -348,8 +384,8 @@ export default function Sidebar({
 
               <button
                 type="button"
-                onClick={onLogout}
-                className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#1F140D] bg-[#FFFDF9] hover:bg-[#F7F2EA] border border-[#8E7458] dark:text-[#F5EDE0] dark:bg-[#2B1C13] dark:hover:bg-[#3A2517] dark:border-[#9E8264] transition-colors duration-100 cursor-pointer touch-manipulation"
+                onClick={handleLogoutClick}
+                className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#1F140D] bg-[#FFFDF9] hover:bg-[#F7F2EA] border border-[#8E7458] dark:text-[#F5EDE0] dark:bg-[#2B1C13] dark:hover:bg-[#3A2517] dark:border-[#9E8264] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
               >
                 <LogOut className="w-4 h-4 text-[#8C5A1E] dark:text-[#E2B574]" />
                 <span>Keluar Akun</span>
@@ -358,8 +394,8 @@ export default function Sidebar({
           ) : (
             <button
               type="button"
-              onClick={onNavigateLogin}
-              className="relative w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#FAF4EA] bg-[#26180F] dark:bg-[#E2B574] dark:hover:bg-[#ECC58D] dark:text-[#160E09] overflow-hidden border border-[#E2B574]/60 dark:border-[#F3DEC0] shadow-sm hover:-translate-y-0.5 active:translate-y-0 transition-[transform,box-shadow,background-color] duration-150 cursor-pointer touch-manipulation focus-visible:outline-[#E2B574]"
+              onClick={handleLoginClick}
+              className="relative w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#FAF4EA] bg-[#26180F] dark:bg-[#E2B574] dark:hover:bg-[#ECC58D] dark:text-[#160E09] overflow-hidden border border-[#E2B574]/60 dark:border-[#F3DEC0] shadow-sm hover:-translate-y-0.5 active:translate-y-0 transition-[transform,box-shadow,background-color] duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#EFE6D8] dark:focus-visible:ring-offset-[#21150E]"
             >
               <span
                 aria-hidden="true"

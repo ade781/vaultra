@@ -111,10 +111,10 @@ export default function VaultraLogo({ variant = 'icon', size = 36, className = '
     <div className={`inline-flex items-center gap-2.5 ${className}`}>
       {iconMark}
       <div className="flex flex-col justify-center leading-none select-none">
-        <span className="text-lg sm:text-xl font-extrabold tracking-tight text-[#261C14] block leading-none font-sans">
+        <span className="text-lg sm:text-xl font-extrabold tracking-tight text-[#261C14] dark:text-[#FAF4EA] block leading-none font-sans">
           Vaultra
         </span>
-        <span className="text-[10px] font-bold text-[#7A4F26] tracking-widest uppercase block mt-1 font-mono">
+        <span className="text-[10px] font-bold text-[#7A4F26] dark:text-[#E2B574] tracking-widest uppercase block mt-1 font-mono">
           Woodcraft Vault
         </span>
       </div>

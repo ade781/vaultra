@@ -9,20 +9,21 @@ import {
   ShieldAlert,
   CheckCircle2,
   UserPlus,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import VaultraLogo from './VaultraLogo';
 import PullCord from './PullCord';
 import * as api from '../services/api';
-import {
-  playSwitchSound,
-  playTumblerTick,
-  triggerHaptic,
-  isSoundMuted,
-  toggleSoundMute,
-} from '../utils/soundHelper';
 import { WOOD_MEDIA } from '../utils/woodTextures';
+
+function triggerHaptic(pattern = [15]) {
+  if (typeof navigator !== 'undefined' && navigator.vibrate) {
+    try {
+      navigator.vibrate(pattern);
+    } catch {
+      // Ignore vibration errors
+    }
+  }
+}
 
 // Smooth G1-continuous offset swan-neck brass tube (clears dome shade rim with 18px air gap)
 const GOOSENECK_PATH =
@@ -56,9 +57,6 @@ export default function LoginPage({ onBack, onLoginSuccess }) {
   // Interactive Lamp State (Starts false: vault room begins dark until switch is pulled/tapped)
   const [isLampOn, setIsLampOn] = useState(false);
 
-  // Sound mute state synced with global Vaultra sound preference
-  const [isMuted, setIsMuted] = useState(() => isSoundMuted());
-
   // Setup New Admin state (triggered when logging in with temporary seed admin)
   const [isSetupAdminStep, setIsSetupAdminStep] = useState(false);
   const [newAdminUsername, setNewAdminUsername] = useState('');
@@ -66,18 +64,6 @@ export default function LoginPage({ onBack, onLoginSuccess }) {
   const [newAdminPassword, setNewAdminPassword] = useState('');
   const [newAdminConfirmPassword, setNewAdminConfirmPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
-
-  useEffect(() => {
-    const handleMuteChange = (e) => {
-      if (e.detail && typeof e.detail.muted === 'boolean') {
-        setIsMuted(e.detail.muted);
-      } else {
-        setIsMuted(isSoundMuted());
-      }
-    };
-    window.addEventListener('vaultra:sound-mute-changed', handleMuteChange);
-    return () => window.removeEventListener('vaultra:sound-mute-changed', handleMuteChange);
-  }, []);
 
   // Autofocus active primary field when lamp illuminates or setup step activates
   useEffect(() => {
@@ -92,18 +78,10 @@ export default function LoginPage({ onBack, onLoginSuccess }) {
     return () => clearTimeout(timer);
   }, [isLampOn, isSetupAdminStep]);
 
-  const handleToggleSound = () => {
-    const nextMuted = toggleSoundMute();
-    setIsMuted(nextMuted);
-    if (!nextMuted) {
-      playTumblerTick();
-    }
-  };
-
   const toggleLamp = useCallback(() => {
     const next = !isLampOnRef.current;
     isLampOnRef.current = next;
-    playSwitchSound(next);
+    triggerHaptic([15, 20]);
     startTransition(() => {
       setIsLampOn(next);
     });
@@ -215,7 +193,7 @@ export default function LoginPage({ onBack, onLoginSuccess }) {
   };
 
   const handleCancelSetupAdmin = () => {
-    playTumblerTick();
+    triggerHaptic([10]);
     api.logout();
     startTransition(() => {
       setIsSetupAdminStep(false);
@@ -281,7 +259,7 @@ export default function LoginPage({ onBack, onLoginSuccess }) {
         <button
           type="button"
           onClick={() => {
-            playTumblerTick();
+            triggerHaptic([10]);
             onBack?.();
           }}
           disabled={loading}
@@ -292,28 +270,9 @@ export default function LoginPage({ onBack, onLoginSuccess }) {
         </button>
 
         <div className="flex items-center gap-2.5">
-          <span className="hidden sm:inline text-xs font-medium text-[#D6C3AE]">
+          <span className="text-xs font-medium text-[#D6C3AE]">
             {isLampOn ? 'Lampu Brankas: Menyala' : 'Lampu Brankas: Padam'}
           </span>
-
-          <button
-            type="button"
-            onClick={handleToggleSound}
-            aria-pressed={!isMuted}
-            title={
-              isMuted
-                ? 'Efek suara saklar nonaktif (Klik untuk aktifkan)'
-                : 'Efek suara saklar aktif (Klik untuk bisukan)'
-            }
-            aria-label={isMuted ? 'Aktifkan efek suara saklar' : 'Bisukan efek suara saklar'}
-            className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl inline-flex items-center justify-center bg-[#1E130C]/90 hover:bg-[#2E1D13] text-[#FAF4EA] border border-[#8E7458]/60 hover:border-[#E2B574]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
-          >
-            {isMuted ? (
-              <VolumeX className="w-4 h-4 text-[#BBA289]" />
-            ) : (
-              <Volume2 className="w-4 h-4 text-[#E2B574]" />
-            )}
-          </button>
         </div>
       </header>
 
@@ -887,7 +846,7 @@ export default function LoginPage({ onBack, onLoginSuccess }) {
                       <button
                         type="button"
                         onClick={() => {
-                          playTumblerTick();
+                          triggerHaptic([10]);
                           setShowNewPassword((prev) => !prev);
                         }}
                         className="absolute inset-y-0 right-0 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#F3DEC0] hover:text-[#FAF4EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] rounded-r-xl transition-colors duration-100 cursor-pointer touch-manipulation"
@@ -1034,7 +993,7 @@ export default function LoginPage({ onBack, onLoginSuccess }) {
                       <button
                         type="button"
                         onClick={() => {
-                          playTumblerTick();
+                          triggerHaptic([10]);
                           setShowPassword((prev) => !prev);
                         }}
                         className="absolute inset-y-0 right-0 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#F3DEC0] hover:text-[#FAF4EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] rounded-r-xl transition-colors duration-100 cursor-pointer touch-manipulation"

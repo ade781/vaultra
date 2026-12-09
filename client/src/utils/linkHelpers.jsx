@@ -1,0 +1,179 @@
+import React from 'react';
+import {
+  Globe,
+  HardDrive,
+  FileText,
+  FileSpreadsheet,
+  Presentation,
+  PlayCircle,
+  Code2,
+  PenTool,
+  BookOpen,
+  MessageSquare,
+  Video,
+  Palette,
+  Mail,
+  FolderKanban,
+} from 'lucide-react';
+
+/**
+ * Safely parse a URL string and return a URL object or null.
+ */
+export function parseUrlSafe(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  if (/^(javascript|data|vbscript|file|blob|mailto|tel):/i.test(trimmed)) {
+    return null;
+  }
+  try {
+    const candidate = /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : trimmed.startsWith('//')
+        ? `https:${trimmed}`
+        : `https://${trimmed}`;
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Privacy-safe built-in domain icon mapper (zero external network requests).
+ */
+export function getDomainMeta(rawUrl) {
+  const parsed = parseUrlSafe(rawUrl);
+  if (!parsed) {
+    return { Icon: Globe, label: 'Tautan Web', hostname: '' };
+  }
+
+  const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+  const path = parsed.pathname.toLowerCase();
+
+  if (host === 'drive.google.com') {
+    return { Icon: HardDrive, label: 'Google Drive', hostname: host };
+  }
+  if (host === 'docs.google.com') {
+    if (path.startsWith('/spreadsheets')) {
+      return { Icon: FileSpreadsheet, label: 'Google Sheets', hostname: host };
+    }
+    if (path.startsWith('/presentation')) {
+      return { Icon: Presentation, label: 'Google Slides', hostname: host };
+    }
+    return { Icon: FileText, label: 'Google Docs', hostname: host };
+  }
+  if (host === 'sheets.google.com') {
+    return { Icon: FileSpreadsheet, label: 'Google Sheets', hostname: host };
+  }
+  if (host === 'slides.google.com') {
+    return { Icon: Presentation, label: 'Google Slides', hostname: host };
+  }
+  if (host === 'meet.google.com' || host.endsWith('.zoom.us') || host === 'zoom.us') {
+    return { Icon: Video, label: host.includes('zoom') ? 'Zoom' : 'Google Meet', hostname: host };
+  }
+  if (host === 'mail.google.com' || host.includes('outlook.live.com') || host.includes('outlook.office.com')) {
+    return { Icon: Mail, label: 'Email', hostname: host };
+  }
+  if (host === 'youtube.com' || host === 'youtu.be' || host === 'm.youtube.com' || host === 'vimeo.com') {
+    return { Icon: PlayCircle, label: host.includes('vimeo') ? 'Vimeo' : 'YouTube', hostname: host };
+  }
+  if (host === 'github.com' || host === 'gitlab.com' || host === 'bitbucket.org' || host === 'gist.github.com') {
+    return { Icon: Code2, label: host.includes('gitlab') ? 'GitLab' : 'GitHub', hostname: host };
+  }
+  if (host === 'figma.com') {
+    return { Icon: PenTool, label: 'Figma', hostname: host };
+  }
+  if (host === 'canva.com') {
+    return { Icon: Palette, label: 'Canva', hostname: host };
+  }
+  if (host === 'notion.so' || host.endsWith('.notion.site') || host === 'medium.com' || host === 'wikipedia.org' || host.endsWith('.wikipedia.org')) {
+    return { Icon: BookOpen, label: host.includes('notion') ? 'Notion' : 'Artikel', hostname: host };
+  }
+  if (host === 'trello.com' || host === 'linear.app' || host.endsWith('.atlassian.net')) {
+    return { Icon: FolderKanban, label: 'Proyek', hostname: host };
+  }
+  if (
+    host === 'slack.com' ||
+    host.endsWith('.slack.com') ||
+    host === 'discord.com' ||
+    host === 'discord.gg' ||
+    host === 'wa.me' ||
+    host === 'web.whatsapp.com' ||
+    host === 't.me'
+  ) {
+    return { Icon: MessageSquare, label: 'Pesan', hostname: host };
+  }
+
+  return { Icon: Globe, label: host, hostname: host };
+}
+
+/**
+ * Check if pasted clipboard text is a standalone HTTP(S) URL.
+ */
+export function extractStandaloneUrl(text) {
+  if (!text || typeof text !== 'string') return null;
+  const trimmed = text.trim();
+  if (!trimmed || /\s/.test(trimmed)) return null;
+  if (!/^https?:\/\//i.test(trimmed)) return null;
+  const parsed = parseUrlSafe(trimmed);
+  if (!parsed || !parsed.hostname || !parsed.hostname.includes('.')) return null;
+  return parsed.href;
+}
+
+/**
+ * Derive a sensible default title from a pasted URL.
+ */
+export function suggestTitleFromUrl(rawUrl) {
+  const parsed = parseUrlSafe(rawUrl);
+  if (!parsed) return '';
+
+  const meta = getDomainMeta(rawUrl);
+  const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+  const segments = parsed.pathname.split('/').filter(Boolean);
+
+  if (host === 'github.com' && segments.length >= 2) {
+    return `GitHub — ${segments[0]}/${segments[1]}`;
+  }
+  if (meta.label !== host && meta.label !== 'Tautan Web') {
+    return meta.label;
+  }
+
+  // Capitalize primary domain name (e.g. "vercel.com" -> "Vercel")
+  const baseName = host.split('.')[0] || host;
+  return baseName.charAt(0).toUpperCase() + baseName.slice(1);
+}
+
+/**
+ * Escape special regex characters in user search query.
+ */
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Highlight occurrences of searchQuery within text safely.
+ */
+export function HighlightText({ text, query }) {
+  if (!text) return null;
+  const q = String(query || '').trim();
+  if (!q) return text;
+
+  const regex = new RegExp(`(${escapeRegExp(q)})`, 'gi');
+  const parts = String(text).split(regex);
+  if (parts.length === 1) return text;
+
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <mark
+        key={idx}
+        className="bg-[#E2B574]/45 dark:bg-[#E2B574]/30 text-inherit rounded-sm px-0.5"
+      >
+        {part}
+      </mark>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  );
+}

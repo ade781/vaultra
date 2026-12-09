@@ -1,5 +1,6 @@
 @echo off
 title Vaultra Runner
+where npm >nul 2>nul || set "PATH=C:\Program Files\nodejs;%PATH%"
 echo ========================================================
 echo               STARTING VAULTRA SYSTEM
 echo ========================================================

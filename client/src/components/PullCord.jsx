@@ -1,5 +1,14 @@
 import React, { useRef, useEffect, useCallback, useId } from 'react';
-import { triggerHaptic } from '../utils/soundHelper';
+
+function triggerHaptic(pattern = [8]) {
+  if (typeof navigator !== 'undefined' && navigator.vibrate) {
+    try {
+      navigator.vibrate(pattern);
+    } catch {
+      // Ignore vibration errors
+    }
+  }
+}
 
 /**
  * PullCord - Low-INP Elastic Lamp Pull String (< 16ms Pointer Response)

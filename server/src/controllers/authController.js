@@ -18,6 +18,78 @@ function signToken(user) {
   );
 }
 
+const USERNAME_PATTERN = /^[a-z0-9._-]+$/;
+
+async function register(req, res, next) {
+  try {
+    const { username, name, password } = req.body || {};
+
+    if (!username || typeof username !== 'string' || !username.trim()) {
+      return res.status(400).json({ error: 'Username wajib diisi' });
+    }
+
+    const cleanUsername = username.trim().toLowerCase();
+    if (cleanUsername.length < 3 || cleanUsername.length > 30) {
+      return res.status(400).json({ error: 'Username harus terdiri dari 3 hingga 30 karakter' });
+    }
+    if (!USERNAME_PATTERN.test(cleanUsername)) {
+      return res.status(400).json({
+        error: 'Username hanya boleh berisi huruf kecil, angka, titik (.), garis bawah (_), atau tanda hubung (-)',
+      });
+    }
+    if (cleanUsername === 'admin') {
+      return res.status(400).json({ error: 'Username "admin" dicadangkan oleh sistem' });
+    }
+
+    if (!password || typeof password !== 'string' || password.length < 6) {
+      return res.status(400).json({ error: 'Kata sandi minimal 6 karakter' });
+    }
+    if (password.length > 128) {
+      return res.status(400).json({ error: 'Kata sandi maksimal 128 karakter' });
+    }
+
+    const cleanName =
+      typeof name === 'string' && name.trim() ? name.trim().slice(0, 60) : null;
+
+    const existing = await prisma.user.findUnique({
+      where: { username: cleanUsername },
+    });
+
+    if (existing) {
+      return res.status(409).json({
+        error: `Username @${cleanUsername} sudah digunakan. Silakan pilih username lain.`,
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const newUser = await prisma.user.create({
+      data: {
+        username: cleanUsername,
+        name: cleanName,
+        password: hashedPassword,
+        role: 'user',
+        isInitial: false,
+      },
+    });
+
+    const token = signToken(newUser);
+
+    return res.status(201).json({
+      token,
+      user: {
+        id: newUser.id,
+        username: newUser.username,
+        name: newUser.name,
+        role: newUser.role,
+        isInitial: false,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 async function login(req, res, next) {
   try {
     const { username, password } = req.body || {};
@@ -226,6 +298,7 @@ async function replaceInitialAdmin(req, res, next) {
 }
 
 module.exports = {
+  register,
   login,
   getMe,
   getUsers,

@@ -17,6 +17,34 @@ function toBoolean(value) {
   return Boolean(value);
 }
 
+function normalizeAndValidateUrl(rawUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) {
+    return { valid: false, value: null, error: 'URL tautan wajib diisi' };
+  }
+  const trimmed = rawUrl.trim();
+  if (/^(javascript|data|vbscript|file|blob|mailto|tel):/i.test(trimmed)) {
+    return { valid: false, value: null, error: 'Protokol tautan tidak didukung. Gunakan http:// atau https://' };
+  }
+
+  let candidate = trimmed;
+  if (!/^https?:\/\//i.test(candidate)) {
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(candidate)) {
+      return { valid: false, value: null, error: 'Protokol tautan harus http:// atau https://' };
+    }
+    candidate = candidate.startsWith('//') ? `https:${candidate}` : `https://${candidate}`;
+  }
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return { valid: false, value: null, error: 'Protokol tautan harus http:// atau https://' };
+    }
+    return { valid: true, value: candidate, error: null };
+  } catch {
+    return { valid: false, value: null, error: 'Format URL tautan tidak valid' };
+  }
+}
+
 function isItemOwner(item, authUser) {
   if (!authUser || !item || typeof item.creator !== 'string') return false;
   const normalizedCreator = item.creator.trim().toLowerCase();
@@ -64,24 +92,27 @@ async function getItems(req, res, next) {
       // User login: Publik + privat milik user atau dishare ke user
       const cleanUsername = typeof authUser.username === 'string' ? authUser.username.trim() : '';
       const cleanName = typeof authUser.name === 'string' ? authUser.name.trim() : '';
-      const userIdentities = [];
-      if (cleanUsername) userIdentities.push(cleanUsername);
-      if (cleanName && cleanName !== cleanUsername) {
-        userIdentities.push(cleanName);
+      const privateConditions = [];
+      if (cleanUsername) {
+        privateConditions.push({ creator: { equals: cleanUsername, mode: 'insensitive' } });
+        privateConditions.push({ sharedWith: { equals: cleanUsername, mode: 'insensitive' } });
+      }
+      if (cleanName && cleanName.toLowerCase() !== cleanUsername.toLowerCase()) {
+        privateConditions.push({ creator: { equals: cleanName, mode: 'insensitive' } });
       }
 
-      whereClause = {
-        OR: [
-          { isPrivate: false },
-          {
-            isPrivate: true,
-            OR: [
-              { creator: { in: userIdentities } },
-              { sharedWith: cleanUsername },
-            ],
-          },
-        ],
-      };
+      whereClause =
+        privateConditions.length > 0
+          ? {
+              OR: [
+                { isPrivate: false },
+                {
+                  isPrivate: true,
+                  OR: privateConditions,
+                },
+              ],
+            }
+          : { isPrivate: false };
     }
 
     const items = await prisma.item.findMany({
@@ -137,11 +168,12 @@ async function createItem(req, res, next) {
       return res.status(400).json({ error: 'Judul tautan wajib diisi' });
     }
 
-    if (!url || typeof url !== 'string' || !url.trim()) {
-      return res.status(400).json({ error: 'URL tautan wajib diisi' });
+    const urlCheck = normalizeAndValidateUrl(url);
+    if (!urlCheck.valid) {
+      return res.status(400).json({ error: urlCheck.error });
     }
 
-    const finalUrl = url.trim();
+    const finalUrl = urlCheck.value;
     const authUser = getAuthenticatedUser(req);
     const requestedPrivate = toBoolean(isPrivate);
 
@@ -168,7 +200,7 @@ async function createItem(req, res, next) {
     const finalIsPrivate = authUser ? requestedPrivate : false;
     const finalSharedWith =
       finalIsPrivate && sharedWith && typeof sharedWith === 'string' && sharedWith.trim()
-        ? sharedWith.trim()
+        ? sharedWith.trim().toLowerCase()
         : null;
 
     const finalSourceEmail =
@@ -229,10 +261,11 @@ async function updateItem(req, res, next) {
     // URL validation (always required for Link Vault items)
     let finalUrl = existingItem.url;
     if (url !== undefined) {
-      if (!url || typeof url !== 'string' || !url.trim()) {
-        return res.status(400).json({ error: 'URL tautan wajib diisi' });
+      const urlCheck = normalizeAndValidateUrl(url);
+      if (!urlCheck.valid) {
+        return res.status(400).json({ error: urlCheck.error });
       }
-      finalUrl = url.trim();
+      finalUrl = urlCheck.value;
     } else if (!finalUrl || !String(finalUrl).trim()) {
       return res.status(400).json({ error: 'URL tautan wajib diisi' });
     }
@@ -247,7 +280,7 @@ async function updateItem(req, res, next) {
     const finalSharedWith = finalIsPrivate
       ? sharedWith !== undefined
         ? sharedWith && typeof sharedWith === 'string' && sharedWith.trim()
-          ? sharedWith.trim()
+          ? sharedWith.trim().toLowerCase()
           : null
         : existingItem.sharedWith
       : null;
