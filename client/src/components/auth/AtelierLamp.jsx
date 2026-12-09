@@ -3,9 +3,8 @@ import PullCord from './PullCord';
 
 /**
  * AtelierLamp - Sculptural Woodcraft & Brushed-Brass Lamp for Vaultra Login
- * - Pure lightweight SVG + GPU-composited opacity/transform animations (zero heavy blur/SVG filters)
- * - Desktop: Standing atelier floor/desk lamp where the shade head pivots naturally at the brass swivel joint
- * - Mobile: Compact ceiling pendant lamp that sways gently from the canopy
+ * - Physical inverse-square distance-based light falloff (brightest at filament, smoothly decaying into dark)
+ * - Zero sharp polygonal cutouts, zero heavy SVG filters, zero backdrop-blur
  * - Synchronized with PullCord spring physics & keyboard accessible
  */
 export default function AtelierLamp({
@@ -22,18 +21,17 @@ export default function AtelierLamp({
   const brassDarkId = `lampBrassDark_${safeId}`;
   const walnutGradId = `lampWalnut_${safeId}`;
   const bulbGlowId = `lampBulbGlow_${safeId}`;
-  const coneGradId = `lampConeGrad_${safeId}`;
   const stemGradId = `lampStemGrad_${safeId}`;
+  const stemCatchlightId = `lampStemCatchlight_${safeId}`;
 
   const headPivotRef = useRef(null);
   const pullCordRef = useRef(null);
 
-  // Damped harmonic oscillator (dt-invariant) for lamp head swivel (desktop) / pendant sway (mobile)
   const physicsRef = useRef({
     angle: 0,
-    angularVel: 0, // deg/s
+    angularVel: 0,
     offsetY: 0,
-    velY: 0, // px/s
+    velY: 0,
     targetAngle: 0,
     targetOffsetY: 0,
     accumulator: 0,
@@ -121,7 +119,6 @@ export default function AtelierLamp({
     ({ dx, dy, stretchRatio }) => {
       if (prefersReducedMotion()) return;
       const p = physicsRef.current;
-      // Right-mounted pull cord tilts shade gently without shifting the grommet excessively under pointer
       const torque = stretchRatio * 2.2 + dx * 0.055;
       p.targetAngle = Math.max(-4.2, Math.min(4.2, torque));
       p.targetOffsetY = Math.min(2.2, dy * 0.024);
@@ -156,19 +153,19 @@ export default function AtelierLamp({
 
   return (
     <div className="w-full max-w-[280px] sm:max-w-[320px] md:max-w-[260px] lg:max-w-[340px] relative flex flex-col items-center justify-start md:justify-end shrink-0 select-none">
-      {/* Layer 1: Warm Ambient Wall Halo (generous bounds + strict no-clip radial math) */}
+      {/* Layer 1: Wide Inverse-Square Ambient Wall Halo (7-stop natural distance falloff) */}
       <div
         aria-hidden="true"
-        className={`absolute -top-20 sm:-top-24 md:-top-40 left-1/2 -translate-x-1/2 w-[420px] sm:w-[540px] md:w-[680px] h-[440px] sm:h-[500px] md:h-[640px] pointer-events-none transition-opacity duration-500 z-0 ${
+        className={`absolute -top-24 sm:-top-28 md:-top-44 left-1/2 -translate-x-1/2 w-[500px] sm:w-[640px] md:w-[820px] h-[500px] sm:h-[580px] md:h-[740px] pointer-events-none transition-opacity duration-500 z-0 ${
           isLampOn ? 'opacity-100 vaultra-lamp-ignite' : 'opacity-0'
         }`}
         style={{
           background:
-            'radial-gradient(ellipse 45% 42% at 50% 44%, rgba(250, 212, 144, 0.28) 0%, rgba(224, 166, 86, 0.14) 28%, rgba(164, 108, 42, 0.05) 54%, rgba(118, 70, 22, 0.012) 72%, transparent 86%)',
+            'radial-gradient(ellipse 48% 46% at 50% 42%, rgba(255, 228, 174, 0.34) 0%, rgba(242, 192, 114, 0.20) 14%, rgba(214, 150, 72, 0.105) 30%, rgba(168, 106, 40, 0.045) 48%, rgba(120, 70, 22, 0.016) 66%, rgba(84, 46, 14, 0.004) 82%, transparent 96%)',
         }}
       />
 
-      {/* Subtle OFF-state inviting ember behind shade (strict no-clip bounds) */}
+      {/* Subtle OFF-state inviting ember behind shade */}
       <div
         aria-hidden="true"
         className={`absolute -top-4 sm:-top-6 md:-top-10 left-1/2 -translate-x-1/2 w-72 sm:w-80 h-56 sm:h-64 pointer-events-none transition-opacity duration-500 z-0 ${
@@ -176,7 +173,7 @@ export default function AtelierLamp({
         }`}
         style={{
           background:
-            'radial-gradient(ellipse 44% 42% at 50% 48%, rgba(226, 181, 116, 0.11) 0%, rgba(140, 90, 30, 0.035) 50%, transparent 84%)',
+            'radial-gradient(ellipse 44% 42% at 50% 48%, rgba(226, 181, 116, 0.11) 0%, rgba(140, 90, 30, 0.032) 48%, transparent 82%)',
         }}
       />
 
@@ -188,38 +185,26 @@ export default function AtelierLamp({
           <div className="w-[3px] h-7 sm:h-9 bg-gradient-to-b from-[#1A120C] via-[#3A281B] to-[#6E4D28]" />
         </div>
 
-        {/* Pivoting Lamp Head Assembly (Swivels from top brass joint!) */}
+        {/* Pivoting Lamp Head Assembly */}
         <div
           ref={headPivotRef}
           className="relative z-20 flex flex-col items-center origin-[50%_10px] will-change-transform"
         >
-          {/* Layer 2: Soft Organic Volumetric Light Cone (origin-top so ignition expands naturally from bulb) */}
+          {/* Layer 2: Feathered Inverse-Square Volumetric Beam (soft optical edges, bright core -> gradual fade into dark) */}
           <div
             aria-hidden="true"
-            className={`absolute top-[74px] sm:top-[82px] md:top-[92px] left-1/2 -translate-x-1/2 origin-top w-[300px] sm:w-[360px] md:w-[440px] h-[220px] sm:h-[250px] md:h-[304px] pointer-events-none transition-opacity duration-500 z-0 ${
-              isLampOn ? 'opacity-100 vaultra-lamp-ignite' : 'opacity-0'
+            className={`vaultra-lamp-beam absolute top-[72px] sm:top-[80px] md:top-[90px] left-1/2 -translate-x-1/2 origin-top w-[360px] sm:w-[440px] md:w-[540px] h-[260px] sm:h-[300px] md:h-[360px] pointer-events-none z-0 ${
+              isLampOn ? 'opacity-100 [transform:scale3d(1,1,1)]' : 'opacity-0 [transform:scale3d(0.92,0.88,1)]'
             }`}
-          >
-            <svg
-              viewBox="0 0 440 360"
-              preserveAspectRatio="none"
-              className="w-full h-full overflow-visible"
-            >
-              <defs>
-                <radialGradient id={coneGradId} cx="50%" cy="0%" r="86%" fx="50%" fy="2%">
-                  <stop offset="0%" stopColor="#FFF6DF" stopOpacity="0.54" />
-                  <stop offset="20%" stopColor="#F2C884" stopOpacity="0.28" />
-                  <stop offset="48%" stopColor="#CE9244" stopOpacity="0.11" />
-                  <stop offset="74%" stopColor="#9A6424" stopOpacity="0.028" />
-                  <stop offset="94%" stopColor="#8C5A1E" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <path
-                d="M 148 0 Q 220 -8 292 0 C 352 92, 412 222, 440 360 L 0 360 C 28 222, 88 92, 148 0 Z"
-                fill={`url(#${coneGradId})`}
-              />
-            </svg>
-          </div>
+            style={{
+              background:
+                'radial-gradient(ellipse 68% 92% at 50% 2%, rgba(255, 249, 232, 0.68) 0%, rgba(252, 222, 162, 0.42) 12%, rgba(235, 180, 102, 0.21) 27%, rgba(196, 132, 56, 0.085) 46%, rgba(146, 90, 32, 0.028) 66%, rgba(102, 58, 18, 0.007) 82%, transparent 96%)',
+              maskImage:
+                'radial-gradient(ellipse 56% 96% at 50% 0%, black 0%, rgba(0,0,0,0.86) 30%, rgba(0,0,0,0.42) 58%, rgba(0,0,0,0.08) 80%, transparent 96%)',
+              WebkitMaskImage:
+                'radial-gradient(ellipse 56% 96% at 50% 0%, black 0%, rgba(0,0,0,0.86) 30%, rgba(0,0,0,0.42) 58%, rgba(0,0,0,0.08) 80%, transparent 96%)',
+            }}
+          />
 
           {/* Interactive Sculptural Bell-Dome Shade + Edison Bulb SVG */}
           <button
@@ -236,7 +221,6 @@ export default function AtelierLamp({
               aria-hidden="true"
             >
               <defs>
-                {/* Brushed Warm Brass */}
                 <linearGradient id={brassGradId} x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor={isLampOn ? '#8C5A1E' : '#4E351B'} />
                   <stop offset="32%" stopColor={isLampOn ? '#F5DCAC' : '#967144'} />
@@ -244,13 +228,11 @@ export default function AtelierLamp({
                   <stop offset="100%" stopColor={isLampOn ? '#6B4214' : '#362312'} />
                 </linearGradient>
 
-                {/* Antique Brass Accent */}
                 <linearGradient id={brassDarkId} x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stopColor={isLampOn ? '#F3D8A4' : '#7A5B37'} />
                   <stop offset="100%" stopColor={isLampOn ? '#7A4C18' : '#362312'} />
                 </linearGradient>
 
-                {/* Matte Espresso / Smoked-Walnut Bell Shade Outer */}
                 <linearGradient id={shadeOuterId} x1="12%" y1="0%" x2="88%" y2="100%">
                   <stop offset="0%" stopColor={isLampOn ? '#433124' : '#2C211A'} />
                   <stop offset="38%" stopColor={isLampOn ? '#281C14' : '#1D1510'} />
@@ -258,46 +240,28 @@ export default function AtelierLamp({
                   <stop offset="100%" stopColor="#0D0906" />
                 </linearGradient>
 
-                {/* Warm Gold-Lined Inner Reflector */}
                 <radialGradient id={shadeInnerId} cx="50%" cy="42%" r="58%">
-                  <stop offset="0%" stopColor={isLampOn ? '#FFF8E6' : '#35261B'} />
-                  <stop offset="45%" stopColor={isLampOn ? '#F3C87E' : '#241911'} />
-                  <stop offset="82%" stopColor={isLampOn ? '#B8782E' : '#17100B'} />
-                  <stop offset="100%" stopColor={isLampOn ? '#7A4816' : '#110B08'} />
+                  <stop offset="0%" stopColor={isLampOn ? '#FFF9EA' : '#35261B'} />
+                  <stop offset="42%" stopColor={isLampOn ? '#F5CC84' : '#241911'} />
+                  <stop offset="78%" stopColor={isLampOn ? '#B5742B' : '#17100B'} />
+                  <stop offset="100%" stopColor={isLampOn ? '#6E3F12' : '#110B08'} />
                 </radialGradient>
 
-                {/* Incandescent Edison Bulb Glow */}
-                <radialGradient id={bulbGlowId} cx="50%" cy="48%" r="52%">
+                <radialGradient id={bulbGlowId} cx="50%" cy="48%" r="54%">
                   <stop offset="0%" stopColor="#FFFFFF" stopOpacity={isLampOn ? '1' : '0.08'} />
-                  <stop offset="48%" stopColor="#FFE9B5" stopOpacity={isLampOn ? '0.92' : '0.04'} />
-                  <stop offset="100%" stopColor="#E6A445" stopOpacity={isLampOn ? '0.28' : '0'} />
+                  <stop offset="42%" stopColor="#FFEDBF" stopOpacity={isLampOn ? '0.94' : '0.04'} />
+                  <stop offset="78%" stopColor="#E6A445" stopOpacity={isLampOn ? '0.42' : '0'} />
+                  <stop offset="100%" stopColor="#C47C24" stopOpacity={isLampOn ? '0.12' : '0'} />
                 </radialGradient>
               </defs>
 
-              {/* 1. Brass Swivel Crown & Neck Collar */}
-              <rect
-                x="111"
-                y="2"
-                width="18"
-                height="9"
-                rx="4.5"
-                fill={`url(#${brassGradId})`}
-              />
+              <rect x="111" y="2" width="18" height="9" rx="4.5" fill={`url(#${brassGradId})`} />
               <path
                 d="M 103 11 C 103 8.5, 137 8.5, 137 11 L 140 20 C 140 22, 100 22, 100 20 Z"
                 fill={`url(#${brassGradId})`}
               />
-              {/* Subtle Brass Ring */}
-              <rect
-                x="98"
-                y="18"
-                width="44"
-                height="3.5"
-                rx="1.75"
-                fill={`url(#${brassDarkId})`}
-              />
+              <rect x="98" y="18" width="44" height="3.5" rx="1.75" fill={`url(#${brassDarkId})`} />
 
-              {/* 2. Sculptural Bell-Dome Shade Outer Shell */}
               <path
                 d="M 98 21 C 54 25, 24 58, 16 96 C 15 101, 18 104, 24 104 L 216 104 C 222 104, 225 101, 224 96 C 216 58, 186 25, 142 21 Z"
                 fill={`url(#${shadeOuterId})`}
@@ -305,7 +269,6 @@ export default function AtelierLamp({
                 strokeWidth="1.2"
               />
 
-              {/* Soft Specular Highlight Curve on Left Shoulder */}
               <path
                 d="M 94 27 C 62 34, 40 60, 32 88"
                 fill="none"
@@ -314,16 +277,7 @@ export default function AtelierLamp({
                 strokeLinecap="round"
               />
 
-              {/* Rolled Brushed-Brass Lower Rim */}
-              <ellipse
-                cx="120"
-                cy="104"
-                rx="104"
-                ry="16"
-                fill={`url(#${brassGradId})`}
-              />
-
-              {/* 3. Inner Gold-Lined Reflector Opening */}
+              <ellipse cx="120" cy="104" rx="104" ry="16" fill={`url(#${brassGradId})`} />
               <ellipse
                 cx="120"
                 cy="104.5"
@@ -334,20 +288,14 @@ export default function AtelierLamp({
                 strokeWidth="0.9"
               />
 
-              {/* 4. Brass Bulb Socket Base Inside Shade */}
-              <path
-                d="M 112 92 L 128 92 L 126 101 L 114 101 Z"
-                fill={`url(#${brassDarkId})`}
-              />
+              <path d="M 112 92 L 128 92 L 126 101 L 114 101 Z" fill={`url(#${brassDarkId})`} />
 
-              {/* 5. Exposed Edison Glass Bulb & Tungsten Filament */}
               <path
                 d="M 114 100 C 107 104, 106 116, 114 121 C 117.5 123, 122.5 123, 126 121 C 134 116, 133 104, 126 100 Z"
                 fill={`url(#${bulbGlowId})`}
                 stroke={isLampOn ? '#FFF4D4' : 'rgba(226, 181, 116, 0.35)'}
                 strokeWidth="1.1"
               />
-              {/* Hairpin Tungsten Filament */}
               <path
                 d="M 117.5 101 L 118 112 Q 120 116 122 112 L 122.5 101"
                 fill="none"
@@ -357,7 +305,6 @@ export default function AtelierLamp({
                 opacity={isLampOn ? '1' : '0.65'}
               />
 
-              {/* 6. Brass Pull-Chain Grommet (Exact anchor point for PullCord at x=176, y=109) */}
               <circle
                 cx="176"
                 cy="109"
@@ -370,19 +317,18 @@ export default function AtelierLamp({
             </svg>
           </button>
 
-          {/* Layer 3: Immediate Warm Bulb Bloom right under Edison glass */}
+          {/* Layer 3: Intense Near-Field Bulb Core Bloom (tight falloff right around tungsten glass) */}
           <div
             aria-hidden="true"
-            className={`absolute top-[74px] sm:top-[84px] md:top-[94px] left-1/2 -translate-x-1/2 origin-top w-44 sm:w-52 md:w-56 h-16 rounded-full pointer-events-none transition-opacity duration-300 z-10 ${
+            className={`absolute top-[76px] sm:top-[86px] md:top-[96px] left-1/2 -translate-x-1/2 origin-top w-40 sm:w-48 md:w-52 h-20 rounded-full pointer-events-none transition-opacity duration-300 z-10 ${
               isLampOn ? 'opacity-100 vaultra-lamp-ignite' : 'opacity-0'
             }`}
             style={{
               background:
-                'radial-gradient(ellipse at 50% 35%, rgba(255, 245, 218, 0.65) 0%, rgba(235, 188, 114, 0.28) 48%, transparent 78%)',
+                'radial-gradient(ellipse 52% 52% at 50% 28%, rgba(255, 250, 236, 0.82) 0%, rgba(250, 214, 146, 0.44) 24%, rgba(224, 166, 86, 0.16) 50%, rgba(168, 108, 42, 0.04) 72%, transparent 90%)',
             }}
           />
 
-          {/* Signature Elastic Pull Cord — Anchored precisely to Brass Grommet (73.3% X, 82.5% Y of shade SVG) */}
           <PullCord
             ref={pullCordRef}
             isLampOn={isLampOn}
@@ -394,25 +340,24 @@ export default function AtelierLamp({
           />
         </div>
 
-        {/* Desktop Standing Atelier Stem & Stepped Walnut-Brass Base (Stationary, grounded) */}
+        {/* Desktop Standing Atelier Stem & Stepped Walnut-Brass Base */}
         <div className="hidden md:flex flex-col items-center relative z-10 -mt-5 pointer-events-none">
-          {/* Unified 3-Layer Ground Plane tucked flush behind base foot (y ≈ 264px) */}
           <div
             aria-hidden="true"
-            className="absolute -bottom-11 left-1/2 -translate-x-1/2 w-[380px] h-[96px] flex items-center justify-center pointer-events-none z-0"
+            className="absolute -bottom-11 left-1/2 -translate-x-1/2 w-[420px] h-[112px] flex items-center justify-center pointer-events-none z-0"
           >
-            {/* 1. Wide Feathered Warm Floor Light Spill (catches downward light cone seamlessly) */}
+            {/* 1. Wide Inverse-Square Warm Floor Light Pool (brightest directly under shade, decaying outward) */}
             <div
-              className={`absolute inset-0 transition-opacity duration-500 ${
-                isLampOn ? 'opacity-100' : 'opacity-0'
+              className={`vaultra-lamp-pool absolute inset-0 ${
+                isLampOn ? 'opacity-100 [transform:scale3d(1,1,1)]' : 'opacity-0 [transform:scale3d(0.86,0.86,1)]'
               }`}
               style={{
                 background:
-                  'radial-gradient(ellipse 46% 44% at 50% 50%, rgba(242, 198, 126, 0.28) 0%, rgba(206, 146, 68, 0.14) 30%, rgba(140, 88, 30, 0.045) 58%, transparent 86%)',
+                  'radial-gradient(ellipse 48% 46% at 50% 50%, rgba(248, 208, 142, 0.30) 0%, rgba(220, 162, 84, 0.16) 24%, rgba(174, 114, 46, 0.068) 46%, rgba(122, 72, 24, 0.022) 68%, rgba(86, 46, 14, 0.005) 84%, transparent 96%)',
               }}
             />
 
-            {/* 2. Soft Ambient Floor Penumbra (grounds pedestal into surface in ON & OFF states) */}
+            {/* 2. Soft Ambient Floor Penumbra */}
             <div
               className="absolute w-[228px] h-[36px]"
               style={{
@@ -421,7 +366,7 @@ export default function AtelierLamp({
               }}
             />
 
-            {/* 3. Tight Contact Occlusion Shadow (hugs 148px pedestal footprint with zero gap) */}
+            {/* 3. Tight Contact Occlusion Shadow */}
             <div
               className="absolute w-[156px] h-[14px] -translate-y-[2px]"
               style={{
@@ -444,6 +389,15 @@ export default function AtelierLamp({
                 <stop offset="100%" stopColor="#0A0705" />
               </linearGradient>
 
+              {/* Distance-attenuated top-down light falloff along the lamp column */}
+              <linearGradient id={stemCatchlightId} x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#FFF0CE" stopOpacity={isLampOn ? '0.52' : '0'} />
+                <stop offset="22%" stopColor="#F5CD88" stopOpacity={isLampOn ? '0.26' : '0'} />
+                <stop offset="52%" stopColor="#D69A4C" stopOpacity={isLampOn ? '0.09' : '0'} />
+                <stop offset="80%" stopColor="#9C6424" stopOpacity={isLampOn ? '0.02' : '0'} />
+                <stop offset="100%" stopColor="#6E4214" stopOpacity="0" />
+              </linearGradient>
+
               <linearGradient id={walnutGradId} x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#1A100A" />
                 <stop offset="30%" stopColor={isLampOn ? '#543520' : '#352216'} />
@@ -452,35 +406,17 @@ export default function AtelierLamp({
               </linearGradient>
             </defs>
 
-            {/* Tapered Matte-Espresso Column */}
-            <path
-              d="M 86 0 L 94 0 L 95.5 232 L 84.5 232 Z"
-              fill={`url(#${stemGradId})`}
-            />
+            <path d="M 86 0 L 94 0 L 95.5 232 L 84.5 232 Z" fill={`url(#${stemGradId})`} />
 
-            {/* Top-Down Warm Catchlight on Column when ON */}
-            <path
-              d="M 87.5 0 L 92.5 0 L 93 170 L 87 170 Z"
-              fill={isLampOn ? 'rgba(248, 214, 152, 0.32)' : 'transparent'}
-            />
+            {/* Smooth Inverse-Square Vertical Catchlight (zero hard cut-off) */}
+            <path d="M 87.2 0 L 92.8 0 L 93.4 224 L 86.6 224 Z" fill={`url(#${stemCatchlightId})`} />
 
-            {/* Decorative Mid-Stem Brass Ring */}
-            <rect
-              x="83"
-              y="188"
-              width="14"
-              height="6"
-              rx="2"
-              fill={`url(#${brassGradId})`}
-            />
-
-            {/* Base Brass Collar */}
+            <rect x="83" y="188" width="14" height="6" rx="2" fill={`url(#${brassGradId})`} />
             <path
               d="M 74 226 C 74 222, 106 222, 106 226 L 112 238 L 68 238 Z"
               fill={`url(#${brassGradId})`}
             />
 
-            {/* Upper Stepped Walnut Plinth */}
             <rect
               x="36"
               y="237"
@@ -488,32 +424,23 @@ export default function AtelierLamp({
               height="10"
               rx="5"
               fill={`url(#${walnutGradId})`}
-              stroke={isLampOn ? 'rgba(242, 200, 132, 0.45)' : 'rgba(242, 200, 132, 0.14)'}
+              stroke={isLampOn ? 'rgba(242, 200, 132, 0.38)' : 'rgba(242, 200, 132, 0.14)'}
               strokeWidth="1"
             />
 
-            {/* Flush Underside Contact Rim behind pedestal foot */}
-            <ellipse
-              cx="90"
-              cy="264.5"
-              rx="71"
-              ry="3.2"
-              fill="rgba(3, 1, 0, 0.78)"
-            />
+            <ellipse cx="90" cy="264.5" rx="71" ry="3.2" fill="rgba(3, 1, 0, 0.78)" />
 
-            {/* Weighted Base Pedestal with gentle 3D perspective foot curve */}
             <path
               d="M 22 246 C 22 243, 158 243, 158 246 L 164 257 C 164 261, 159 263.5, 152 264 Q 90 267.5 28 264 C 21 263.5, 16 261, 16 257 Z"
               fill={`url(#${walnutGradId})`}
-              stroke={isLampOn ? 'rgba(226, 181, 116, 0.38)' : 'rgba(226, 181, 116, 0.12)'}
+              stroke={isLampOn ? 'rgba(226, 181, 116, 0.30)' : 'rgba(226, 181, 116, 0.12)'}
               strokeWidth="1"
             />
 
-            {/* Subtle Brass Hairline Trim on Base */}
             <path
               d="M 28 255 Q 90 257.2 152 255"
               fill="none"
-              stroke={isLampOn ? 'rgba(243, 222, 192, 0.45)' : 'rgba(243, 222, 192, 0.14)'}
+              stroke={isLampOn ? 'rgba(243, 222, 192, 0.34)' : 'rgba(243, 222, 192, 0.14)'}
               strokeWidth="1"
               strokeLinecap="round"
             />
@@ -521,13 +448,11 @@ export default function AtelierLamp({
         </div>
       </div>
 
-      {/* Quiet Desktop OFF-State Interaction Cue (Fixed height so lamp never shifts) */}
+      {/* Quiet Desktop OFF-State Interaction Cue */}
       <p
         aria-hidden={isLampOn}
         className={`hidden md:block relative z-20 h-5 mt-4 text-center text-xs font-medium text-[#E2B574]/90 transition-opacity duration-300 select-none ${
-          isLampOn
-            ? 'opacity-0 pointer-events-none'
-            : 'opacity-100 vaultra-cord-hint'
+          isLampOn ? 'opacity-0 pointer-events-none' : 'opacity-100 vaultra-cord-hint'
         }`}
       >
         Tarik tali kuningan atau ketuk kap lampu untuk menyalakan

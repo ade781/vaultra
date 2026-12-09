@@ -1,63 +1,45 @@
-const prisma = require('../prisma');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const prisma = require('../prisma');
+const { signToken } = require('../middlewares/auth');
+const {
+  LIMITS,
+  parsePositiveId,
+  validateUsername,
+  validatePassword,
+} = require('../utils/validators');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'vaultra_jwt_secret_wood_key_2026';
-
-function signToken(user) {
-  return jwt.sign(
-    {
-      id: user.id,
-      username: user.username,
-      name: user.name,
-      role: user.role || 'user',
-      isInitial: Boolean(user.isInitial),
-    },
-    JWT_SECRET,
-    { expiresIn: '7d' }
-  );
-}
-
-const USERNAME_PATTERN = /^[a-z0-9._-]+$/;
+const USER_PUBLIC_SELECT = {
+  id: true,
+  username: true,
+  name: true,
+  role: true,
+  isInitial: true,
+  createdAt: true,
+};
 
 async function register(req, res, next) {
   try {
     const { username, name, password } = req.body || {};
 
-    if (!username || typeof username !== 'string' || !username.trim()) {
-      return res.status(400).json({ error: 'Username wajib diisi' });
+    const usernameCheck = validateUsername(username, { allowAdmin: false });
+    if (!usernameCheck.valid) {
+      return res.status(400).json({ error: usernameCheck.error });
     }
-
-    const cleanUsername = username.trim().toLowerCase();
-    if (cleanUsername.length < 3 || cleanUsername.length > 30) {
-      return res.status(400).json({ error: 'Username harus terdiri dari 3 hingga 30 karakter' });
-    }
-    if (!USERNAME_PATTERN.test(cleanUsername)) {
-      return res.status(400).json({
-        error: 'Username hanya boleh berisi huruf kecil, angka, titik (.), garis bawah (_), atau tanda hubung (-)',
-      });
-    }
-    if (cleanUsername === 'admin') {
-      return res.status(400).json({ error: 'Username "admin" dicadangkan oleh sistem' });
-    }
-
-    if (!password || typeof password !== 'string' || password.length < 6) {
-      return res.status(400).json({ error: 'Kata sandi minimal 6 karakter' });
-    }
-    if (password.length > 128) {
-      return res.status(400).json({ error: 'Kata sandi maksimal 128 karakter' });
+    const passwordCheck = validatePassword(password);
+    if (!passwordCheck.valid) {
+      return res.status(400).json({ error: passwordCheck.error });
     }
 
     const cleanName =
-      typeof name === 'string' && name.trim() ? name.trim().slice(0, 60) : null;
+      typeof name === 'string' && name.trim() ? name.trim().slice(0, LIMITS.NAME_MAX) : null;
 
     const existing = await prisma.user.findUnique({
-      where: { username: cleanUsername },
+      where: { username: usernameCheck.value },
     });
 
     if (existing) {
       return res.status(409).json({
-        error: `Username @${cleanUsername} sudah digunakan. Silakan pilih username lain.`,
+        error: `Username @${usernameCheck.value} sudah digunakan. Silakan pilih username lain.`,
       });
     }
 
@@ -65,25 +47,18 @@ async function register(req, res, next) {
 
     const newUser = await prisma.user.create({
       data: {
-        username: cleanUsername,
+        username: usernameCheck.value,
         name: cleanName,
         password: hashedPassword,
         role: 'user',
         isInitial: false,
       },
+      select: USER_PUBLIC_SELECT,
     });
 
-    const token = signToken(newUser);
-
     return res.status(201).json({
-      token,
-      user: {
-        id: newUser.id,
-        username: newUser.username,
-        name: newUser.name,
-        role: newUser.role,
-        isInitial: false,
-      },
+      token: signToken(newUser),
+      user: newUser,
     });
   } catch (error) {
     next(error);
@@ -111,15 +86,12 @@ async function login(req, res, next) {
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
-
     if (!isMatch) {
       return res.status(401).json({ error: 'Username atau password salah' });
     }
 
-    const token = signToken(user);
-
     return res.json({
-      token,
+      token: signToken(user),
       user: {
         id: user.id,
         username: user.username,
@@ -136,24 +108,9 @@ async function login(req, res, next) {
 
 async function getMe(req, res, next) {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({ error: 'Token tidak ditemukan' });
-    }
-
-    const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, JWT_SECRET);
-
     const user = await prisma.user.findUnique({
-      where: { id: decoded.id },
-      select: {
-        id: true,
-        username: true,
-        name: true,
-        role: true,
-        isInitial: true,
-        createdAt: true,
-      },
+      where: { id: req.user.id },
+      select: USER_PUBLIC_SELECT,
     });
 
     if (!user) {
@@ -162,25 +119,18 @@ async function getMe(req, res, next) {
 
     return res.json(user);
   } catch (error) {
-    return res.status(401).json({ error: 'Sesi kedaluwarsa atau token tidak valid' });
+    next(error);
   }
 }
 
 async function getUsers(req, res, next) {
   try {
+    const isAdmin = req.user?.role === 'admin';
     const users = await prisma.user.findMany({
-      select: {
-        id: true,
-        username: true,
-        name: true,
-        role: true,
-        isInitial: true,
-        createdAt: true,
-      },
-      orderBy: [
-        { role: 'asc' },
-        { username: 'asc' },
-      ],
+      select: isAdmin
+        ? USER_PUBLIC_SELECT
+        : { id: true, username: true, name: true, role: true },
+      orderBy: [{ role: 'asc' }, { username: 'asc' }],
     });
     return res.json(users);
   } catch (error) {
@@ -190,86 +140,71 @@ async function getUsers(req, res, next) {
 
 /**
  * Replace temporary initial seed admin with a new permanent admin.
- * When the new admin is created, the temporary seed admin is deleted immediately.
  */
 async function replaceInitialAdmin(req, res, next) {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({ error: 'Autentikasi admin diperlukan' });
-    }
-
-    const token = authHeader.split(' ')[1];
-    let decoded;
-    try {
-      decoded = jwt.verify(token, JWT_SECRET);
-    } catch {
-      return res.status(401).json({ error: 'Sesi kedaluwarsa atau token tidak valid' });
-    }
-
     const currentUser = await prisma.user.findUnique({
-      where: { id: decoded.id },
+      where: { id: req.user.id },
     });
 
     if (!currentUser || currentUser.role !== 'admin') {
       return res.status(403).json({ error: 'Hanya admin yang dapat melakukan aksi ini' });
     }
+    if (!currentUser.isInitial) {
+      return res.status(400).json({ error: 'Akun admin permanen sudah aktif.' });
+    }
 
     const { newUsername, newName, newPassword } = req.body || {};
 
-    if (!newUsername || typeof newUsername !== 'string' || !newUsername.trim()) {
-      return res.status(400).json({ error: 'Username admin baru wajib diisi' });
+    const usernameCheck = validateUsername(newUsername, { allowAdmin: false });
+    if (!usernameCheck.valid) {
+      return res.status(400).json({ error: usernameCheck.error });
     }
-    const cleanNewUsername = newUsername.trim().toLowerCase();
-
-    if (cleanNewUsername.length < 3) {
-      return res.status(400).json({ error: 'Username minimal 3 karakter' });
-    }
-
-    if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 6) {
-      return res.status(400).json({ error: 'Password baru minimal 6 karakter' });
+    const passwordCheck = validatePassword(newPassword);
+    if (!passwordCheck.valid) {
+      return res.status(400).json({ error: passwordCheck.error });
     }
 
-    // Check if new username already taken by another active user
     const existing = await prisma.user.findUnique({
-      where: { username: cleanNewUsername },
+      where: { username: usernameCheck.value },
     });
 
     if (existing && existing.id !== currentUser.id) {
-      return res.status(400).json({ error: `Username @${cleanNewUsername} sudah digunakan` });
+      return res.status(409).json({ error: `Username @${usernameCheck.value} sudah digunakan` });
     }
 
     const hashedNewPassword = await bcrypt.hash(newPassword, 10);
-    const cleanNewName = typeof newName === 'string' && newName.trim() ? newName.trim() : 'Administrator';
+    const cleanNewName =
+      typeof newName === 'string' && newName.trim()
+        ? newName.trim().slice(0, LIMITS.NAME_MAX)
+        : 'Administrator';
 
-    // Transaction: Create new admin and delete the temporary initial seed admin
     const result = await prisma.$transaction(async (tx) => {
-      // 1. Create or update the new admin
       let newAdmin;
       if (existing && existing.id === currentUser.id) {
-        // If current user is just updating themselves to non-initial
         newAdmin = await tx.user.update({
           where: { id: currentUser.id },
           data: {
-            username: cleanNewUsername,
+            username: usernameCheck.value,
             name: cleanNewName,
             password: hashedNewPassword,
             role: 'admin',
             isInitial: false,
           },
+          select: USER_PUBLIC_SELECT,
         });
       } else {
         newAdmin = await tx.user.create({
           data: {
-            username: cleanNewUsername,
+            username: usernameCheck.value,
             name: cleanNewName,
             password: hashedNewPassword,
             role: 'admin',
             isInitial: false,
           },
+          select: USER_PUBLIC_SELECT,
         });
 
-        // 2. Immediately delete the temporary initial seed admin
         await tx.user.delete({
           where: { id: currentUser.id },
         });
@@ -278,20 +213,118 @@ async function replaceInitialAdmin(req, res, next) {
       return newAdmin;
     });
 
-    const newToken = signToken(result);
-
     return res.status(201).json({
       success: true,
       message: 'Admin baru berhasil dibuat! Akun seed admin sementara telah dihapus.',
-      token: newToken,
-      user: {
-        id: result.id,
-        username: result.username,
-        name: result.name,
-        role: result.role,
+      token: signToken(result),
+      user: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// --- Admin User Management Endpoints (Fase 3) ---
+
+async function createUserByAdmin(req, res, next) {
+  try {
+    const { username, name, password, role } = req.body || {};
+
+    const usernameCheck = validateUsername(username, { allowAdmin: false });
+    if (!usernameCheck.valid) {
+      return res.status(400).json({ error: usernameCheck.error });
+    }
+    const passwordCheck = validatePassword(password);
+    if (!passwordCheck.valid) {
+      return res.status(400).json({ error: passwordCheck.error });
+    }
+
+    const safeRole = role === 'admin' ? 'admin' : 'user';
+    const cleanName =
+      typeof name === 'string' && name.trim() ? name.trim().slice(0, LIMITS.NAME_MAX) : null;
+
+    const existing = await prisma.user.findUnique({
+      where: { username: usernameCheck.value },
+    });
+    if (existing) {
+      return res.status(409).json({
+        error: `Username @${usernameCheck.value} sudah digunakan.`,
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const created = await prisma.user.create({
+      data: {
+        username: usernameCheck.value,
+        name: cleanName,
+        password: hashedPassword,
+        role: safeRole,
         isInitial: false,
       },
+      select: USER_PUBLIC_SELECT,
     });
+
+    return res.status(201).json(created);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function resetUserPasswordByAdmin(req, res, next) {
+  try {
+    const targetId = parsePositiveId(req.params.id);
+    if (!targetId) {
+      return res.status(400).json({ error: 'ID pengguna tidak valid' });
+    }
+
+    const { password } = req.body || {};
+    const passwordCheck = validatePassword(password);
+    if (!passwordCheck.valid) {
+      return res.status(400).json({ error: passwordCheck.error });
+    }
+
+    const existing = await prisma.user.findUnique({ where: { id: targetId } });
+    if (!existing) {
+      return res.status(404).json({ error: 'Pengguna tidak ditemukan' });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await prisma.user.update({
+      where: { id: targetId },
+      data: { password: hashedPassword },
+    });
+
+    return res.json({ success: true, message: `Kata sandi @${existing.username} berhasil diperbarui.` });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function deleteUserByAdmin(req, res, next) {
+  try {
+    const targetId = parsePositiveId(req.params.id);
+    if (!targetId) {
+      return res.status(400).json({ error: 'ID pengguna tidak valid' });
+    }
+
+    if (targetId === req.user.id) {
+      return res.status(400).json({ error: 'Anda tidak dapat menghapus akun sendiri yang sedang aktif.' });
+    }
+
+    const existing = await prisma.user.findUnique({ where: { id: targetId } });
+    if (!existing) {
+      return res.status(404).json({ error: 'Pengguna tidak ditemukan' });
+    }
+
+    if (existing.role === 'admin') {
+      const adminCount = await prisma.user.count({ where: { role: 'admin' } });
+      if (adminCount <= 1) {
+        return res.status(400).json({ error: 'Tidak dapat menghapus satu-satunya akun administrator.' });
+      }
+    }
+
+    await prisma.user.delete({ where: { id: targetId } });
+    return res.json({ success: true, id: targetId, message: `Pengguna @${existing.username} berhasil dihapus.` });
   } catch (error) {
     next(error);
   }
@@ -303,4 +336,7 @@ module.exports = {
   getMe,
   getUsers,
   replaceInitialAdmin,
+  createUserByAdmin,
+  resetUserPasswordByAdmin,
+  deleteUserByAdmin,
 };

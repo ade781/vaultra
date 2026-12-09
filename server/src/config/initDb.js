@@ -9,21 +9,36 @@ async function ensureTablesExist() {
 
   initPromise = (async () => {
     try {
-      // Fast-path: check table existence first so cold starts skip DDL locks on ready databases
-      const [tableCheck] = await prisma.$queryRawUnsafe(`
+      // Fast-path: check tables and new ownership columns in a single lightweight query
+      const [schemaCheck] = await prisma.$queryRawUnsafe(`
         SELECT
           to_regclass('public."User"')::text AS "userTable",
           to_regclass('public."Item"')::text AS "itemTable",
-          to_regclass('public."QuickLink"')::text AS "quickLinkTable";
+          to_regclass('public."QuickLink"')::text AS "quickLinkTable",
+          EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = 'Item' AND column_name = 'ownerId'
+          ) AS "hasItemOwnerId",
+          EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = 'QuickLink' AND column_name = 'userId'
+          ) AS "hasQuickLinkUserId";
       `);
 
-      if (tableCheck && tableCheck.userTable && tableCheck.itemTable && tableCheck.quickLinkTable) {
+      if (
+        schemaCheck &&
+        schemaCheck.userTable &&
+        schemaCheck.itemTable &&
+        schemaCheck.quickLinkTable &&
+        schemaCheck.hasItemOwnerId &&
+        schemaCheck.hasQuickLinkUserId
+      ) {
         isInitialized = true;
         return;
       }
 
       // 1. Create User table
-      if (!tableCheck || !tableCheck.userTable) {
+      if (!schemaCheck || !schemaCheck.userTable) {
         await prisma.$executeRawUnsafe(`
           CREATE TABLE IF NOT EXISTS "User" (
             "id" SERIAL PRIMARY KEY,
@@ -37,14 +52,15 @@ async function ensureTablesExist() {
         `);
       }
 
-      // 2. Create Item table (clean Link Vault schema)
-      if (!tableCheck || !tableCheck.itemTable) {
+      // 2. Create Item table (with ownerId)
+      if (!schemaCheck || !schemaCheck.itemTable) {
         await prisma.$executeRawUnsafe(`
           CREATE TABLE IF NOT EXISTS "Item" (
             "id" SERIAL PRIMARY KEY,
             "title" TEXT NOT NULL,
             "url" TEXT NOT NULL,
             "creator" TEXT DEFAULT 'Anonim',
+            "ownerId" INTEGER,
             "sourceEmail" TEXT,
             "isPrivate" BOOLEAN NOT NULL DEFAULT false,
             "sharedWith" TEXT,
@@ -52,26 +68,37 @@ async function ensureTablesExist() {
             "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
           );
         `);
+      } else if (!schemaCheck.hasItemOwnerId) {
+        await prisma.$executeRawUnsafe(`
+          ALTER TABLE "Item" ADD COLUMN IF NOT EXISTS "ownerId" INTEGER;
+        `);
       }
 
-      // 3. Create QuickLink table (Catatan Link / Text Notes)
-      if (!tableCheck || !tableCheck.quickLinkTable) {
+      // 3. Create QuickLink table (with userId)
+      if (!schemaCheck || !schemaCheck.quickLinkTable) {
         await prisma.$executeRawUnsafe(`
           CREATE TABLE IF NOT EXISTS "QuickLink" (
             "id" SERIAL PRIMARY KEY,
             "content" TEXT NOT NULL,
+            "userId" INTEGER,
             "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
             "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
           );
         `);
+      } else if (!schemaCheck.hasQuickLinkUserId) {
+        await prisma.$executeRawUnsafe(`
+          ALTER TABLE "QuickLink" ADD COLUMN IF NOT EXISTS "userId" INTEGER;
+        `);
       }
 
-      // 4. Create indexes for newly initialized schema (best-effort)
+      // 4. Create indexes (best-effort)
       const indexStatements = [
         `CREATE INDEX IF NOT EXISTS idx_item_created_at ON "Item"("createdAt" DESC);`,
         `CREATE INDEX IF NOT EXISTS idx_item_is_private ON "Item"("isPrivate");`,
+        `CREATE INDEX IF NOT EXISTS idx_item_owner_id ON "Item"("ownerId");`,
         `CREATE INDEX IF NOT EXISTS idx_user_role ON "User"("role");`,
         `CREATE INDEX IF NOT EXISTS idx_quick_link_created_at ON "QuickLink"("createdAt" DESC);`,
+        `CREATE INDEX IF NOT EXISTS idx_quick_link_user_id ON "QuickLink"("userId");`,
       ];
 
       for (const sql of indexStatements) {

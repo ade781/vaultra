@@ -15,30 +15,9 @@ import {
   Mail,
   FolderKanban,
 } from 'lucide-react';
+import { parseUrlSafe } from './urlValidation';
 
-/**
- * Safely parse a URL string and return a URL object or null.
- */
-export function parseUrlSafe(rawUrl) {
-  if (!rawUrl || typeof rawUrl !== 'string') return null;
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return null;
-  if (/^(javascript|data|vbscript|file|blob|mailto|tel):/i.test(trimmed)) {
-    return null;
-  }
-  try {
-    const candidate = /^https?:\/\//i.test(trimmed)
-      ? trimmed
-      : trimmed.startsWith('//')
-        ? `https:${trimmed}`
-        : `https://${trimmed}`;
-    const parsed = new URL(candidate);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
+export { parseUrlSafe };
 
 /**
  * Privacy-safe built-in domain icon mapper (zero external network requests).
@@ -123,7 +102,19 @@ export function extractStandaloneUrl(text) {
 }
 
 /**
- * Derive a sensible default title from a pasted URL.
+ * Extract first HTTP(S) URL inside free-form note text (for 1-click QuickLink -> Vault promotion).
+ */
+export function extractFirstUrlInText(text) {
+  if (!text || typeof text !== 'string') return null;
+  const match = text.match(/https?:\/\/[^\s<>()]+/i);
+  if (!match) return null;
+  const cleaned = match[0].replace(/[.,;:!?)]+$/, '');
+  const parsed = parseUrlSafe(cleaned);
+  return parsed ? parsed.href : null;
+}
+
+/**
+ * Derive a sensible default title from a URL.
  */
 export function suggestTitleFromUrl(rawUrl) {
   const parsed = parseUrlSafe(rawUrl);
@@ -134,27 +125,20 @@ export function suggestTitleFromUrl(rawUrl) {
   const segments = parsed.pathname.split('/').filter(Boolean);
 
   if (host === 'github.com' && segments.length >= 2) {
-    return `GitHub — ${segments[0]}/${segments[1]}`;
+    return `GitHub - ${segments[0]}/${segments[1]}`;
   }
   if (meta.label !== host && meta.label !== 'Tautan Web') {
     return meta.label;
   }
 
-  // Capitalize primary domain name (e.g. "vercel.com" -> "Vercel")
   const baseName = host.split('.')[0] || host;
   return baseName.charAt(0).toUpperCase() + baseName.slice(1);
 }
 
-/**
- * Escape special regex characters in user search query.
- */
 function escapeRegExp(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/**
- * Highlight occurrences of searchQuery within text safely.
- */
 export function HighlightText({ text, query }) {
   if (!text) return null;
   const q = String(query || '').trim();

@@ -25,6 +25,7 @@ model Item {
   title       String
   url         String   @db.Text
   creator     String?  @default("Anonim")
+  ownerId     Int?
   sourceEmail String?
   isPrivate   Boolean  @default(false)
   sharedWith  String?
@@ -33,13 +34,16 @@ model Item {
 
   @@index([createdAt(sort: Desc)])
   @@index([isPrivate])
+  @@index([ownerId])
 }
 
 model QuickLink {
   id        Int      @id @default(autoincrement())
   content   String   @db.Text
+  userId    Int?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([createdAt(sort: Desc)])
+  @@index([userId])
 }

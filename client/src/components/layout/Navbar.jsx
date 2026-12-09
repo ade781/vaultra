@@ -6,9 +6,16 @@ import {
   Moon,
   LayoutGrid,
   BookmarkPlus,
+  Users,
 } from 'lucide-react';
-import VaultraLogo from './VaultraLogo';
-import { WOOD_MEDIA } from '../utils/woodTextures';
+import VaultraLogo from '../ui/VaultraLogo';
+import { WOOD_MEDIA } from '../../utils/woodTextures';
+
+const VIEW_META = {
+  dashboard: { title: 'Beranda Brankas', icon: LayoutGrid },
+  quicklinks: { title: 'Catatan Link', icon: BookmarkPlus },
+  admin: { title: 'Kelola Pengguna', icon: Users },
+};
 
 export default function Navbar({
   onOpenAddModal,
@@ -18,16 +25,11 @@ export default function Navbar({
   onToggleTheme,
 }) {
   const isDark = theme === 'dark';
-  const isQuickLinks = currentView === 'quicklinks';
-  const SectionIcon = isQuickLinks ? BookmarkPlus : LayoutGrid;
-  const sectionTitle = isQuickLinks ? 'Catatan Link' : 'Beranda Brankas';
-  const sectionCaption = isQuickLinks
-    ? 'Tautan cepat & catatan harian'
-    : 'Penyimpanan tautan pribadi';
+  const meta = VIEW_META[currentView] || VIEW_META.dashboard;
+  const SectionIcon = meta.icon;
 
   return (
     <header className="sticky top-0 z-30 bg-[#FFFDF9] dark:bg-[#21150E] border-b border-[#DDD0BE] dark:border-[#432D1F] shadow-xs">
-      {/* Subtle Cedar Wood Bottom Accent Strip (position: sticky acts as containing block) */}
       <div
         aria-hidden="true"
         className="absolute bottom-0 left-0 right-0 h-1 opacity-85 dark:opacity-65 pointer-events-none"
@@ -38,8 +40,8 @@ export default function Navbar({
         }}
       />
 
-      <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-        {/* Left: Mobile Sidebar Toggle + Contextual Brand / Section Title */}
+      <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+        {/* Left: Mobile Drawer Toggle + Clean Active Page Context */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
@@ -50,7 +52,6 @@ export default function Navbar({
             <Menu className="w-5 h-5 stroke-[2.2]" />
           </button>
 
-          {/* Mobile Contextual Brand + Active Page Indicator */}
           <div className="flex md:hidden items-center gap-2 min-w-0">
             <VaultraLogo variant="icon" size={32} className="shrink-0" />
             <div className="min-w-0">
@@ -58,28 +59,22 @@ export default function Navbar({
                 Vaultra
               </span>
               <span className="text-[11px] font-medium text-[#6D533E] dark:text-[#BBA289] block leading-tight truncate">
-                {sectionTitle}
+                {meta.title}
               </span>
             </div>
           </div>
 
-          {/* Desktop Active Section Context (Zero Duplicate Nav Links) */}
           <div className="hidden md:flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#EFE6D8] dark:bg-[#2B1C13] border border-[#DDD0BE] dark:border-[#432D1F] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#EFE6D8] dark:bg-[#2B1C13] border border-[#DDD0BE] dark:border-[#432D1F] flex items-center justify-center shrink-0">
               <SectionIcon className="w-4 h-4 text-[#8C5A1E] dark:text-[#E2B574]" />
             </div>
-            <div className="min-w-0">
-              <span className="font-display text-sm lg:text-base font-bold tracking-tight text-[#1F140D] dark:text-[#F5EDE0] block leading-tight truncate">
-                {sectionTitle}
-              </span>
-              <span className="hidden lg:block text-[11px] font-medium text-[#6D533E] dark:text-[#BBA289] leading-tight truncate">
-                {sectionCaption}
-              </span>
-            </div>
+            <span className="font-display text-sm lg:text-base font-bold tracking-tight text-[#1F140D] dark:text-[#F5EDE0] truncate">
+              {meta.title}
+            </span>
           </div>
         </div>
 
-        {/* Right: Theme Toggle & Add Link Button */}
+        {/* Right: Theme Toggle & Contextual Primary CTA (only on Dashboard to avoid duplicate '+' on QuickLinks) */}
         <div className="flex items-center gap-2 shrink-0">
           {onToggleTheme && (
             <button
@@ -98,24 +93,24 @@ export default function Navbar({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={onOpenAddModal}
-            aria-label="Tambah tautan ke brankas"
-            className="hidden md:inline-flex relative min-w-[44px] min-h-[44px] items-center justify-center gap-1.5 px-3.5 lg:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#FAF4EA] bg-[#26180F] dark:bg-[#E2B574] dark:hover:bg-[#ECC58D] dark:text-[#160E09] overflow-hidden border border-[#E2B574]/60 dark:border-[#F3DEC0] shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-[transform,box-shadow,background-color] duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#FFFDF9] dark:focus-visible:ring-offset-[#21150E]"
-          >
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 dark:hidden bg-cover bg-center pointer-events-none"
-              style={{
-                backgroundImage: `linear-gradient(rgba(38, 24, 15, 0.78), rgba(31, 20, 13, 0.90)), url(${WOOD_MEDIA.grainWalnut})`,
-              }}
-            />
-            <Plus className="relative z-10 w-4 h-4 stroke-[2.5] text-[#E2B574] dark:text-[#160E09]" />
-            <span className="relative z-10 hidden sm:inline whitespace-nowrap">
-              Tambah Tautan
-            </span>
-          </button>
+          {currentView === 'dashboard' && (
+            <button
+              type="button"
+              onClick={onOpenAddModal}
+              aria-label="Tambah tautan ke brankas"
+              className="hidden md:inline-flex relative min-w-[44px] min-h-[44px] items-center justify-center gap-1.5 px-3.5 lg:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#FAF4EA] bg-[#26180F] dark:bg-[#E2B574] dark:hover:bg-[#ECC58D] dark:text-[#160E09] overflow-hidden border border-[#E2B574]/60 dark:border-[#F3DEC0] shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-[transform,box-shadow,background-color] duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#FFFDF9] dark:focus-visible:ring-offset-[#21150E]"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 dark:hidden bg-cover bg-center pointer-events-none"
+                style={{
+                  backgroundImage: `linear-gradient(rgba(38, 24, 15, 0.78), rgba(31, 20, 13, 0.90)), url(${WOOD_MEDIA.grainWalnut})`,
+                }}
+              />
+              <Plus className="relative z-10 w-4 h-4 stroke-[2.5] text-[#E2B574] dark:text-[#160E09]" />
+              <span className="relative z-10 whitespace-nowrap">Tambah Tautan</span>
+            </button>
+          )}
         </div>
       </div>
     </header>

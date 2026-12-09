@@ -1,6 +1,6 @@
 import React from 'react';
 import { Archive, Plus, Search, LayoutGrid } from 'lucide-react';
-import { WOOD_MEDIA } from '../utils/woodTextures';
+import { WOOD_MEDIA } from '../../utils/woodTextures';
 
 export default function EmptyState({
   mode = 'empty',

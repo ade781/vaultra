@@ -1,6 +1,6 @@
-# 🪵 Vaultra — Personal Woodcraft Link & Asset Vault (kayu jati)
+# Vaultra - Personal Woodcraft Link & Asset Vault
 
-> **Smart Personal Vault for Google Drive Links, Digital Assets, and Universal Bookmarks with Artisan Woodcraft Aesthetics.**
+> **Brankas tautan pribadi, catatan cepat terisolasi per akun, dan manajemen akses berbagi dengan estetika Woodcraft Atelier.**
 
 [![React](https://img.shields.io/badge/React-19-blue?logo=react)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8-purple?logo=vite)](https://vitejs.dev/)
@@ -12,195 +12,142 @@
 
 ---
 
-## 📖 Tentang Vaultra
+## Tentang Vaultra
 
-**Vaultra** adalah aplikasi repositori link digital dan manajemen bookmark aset (khususnya Google Drive & resource web penting) dengan sentuhan desain unik bernuansa **Artisan Woodcraft** (papan kayu bertekstur, aksen kuningan/brass, dan pencahayaan temaram yang nyaman).
+**Vaultra** adalah aplikasi penyimpanan tautan web, dokumen Google Drive, dan catatan singkat harian dalam ruang kerja bergaya **Woodcraft Atelier** (mode Kertas Hangat & Smoked Walnut, tipografi `Fraunces` / `IBM Plex Sans` / `IBM Plex Mono`).
 
-Vaultra dirancang tidak hanya untuk estetika visual yang hangat, tetapi juga dibangun dengan performa tinggi berorientasi standar **Core Web Vitals (CWV)** yang ketat: responsivitas form input seketika (INP < 16ms), LCP cepat (< 250ms), serta navigasi bebas lag.
-
----
-
-## ✨ Fitur Utama
-
-- 🗂️ **Smart Link & Asset Management**
-  - Simpan dan atur link Google Drive (folder, dokumen, spreadsheet, slide) dan tautan web penting.
-  - Quick Copy URL dengan feedback animasi.
-  - Modal detail link lengkap dengan **QR Code generator** (`qrcode.react`) untuk kemudahan scan lewat smartphone.
-- 🔒 **Sistem Privasi & Akses Berjenjang**
-  - **Public Links**: Dapat diakses dan dilihat oleh siapa saja.
-  - **Private Links**: Terproteksi ketat, hanya dapat dilihat oleh pembuat link, admin, atau akun spesifik yang diberikan akses (`sharedWith`).
-- 💡 **Interactive Physics-based Pull-Cord Lamp Switch**
-  - Lampu ambient hangat yang bisa dinyalakan/dimatikan dengan menarik tali saklar interaktif.
-  - Ditenagai simulasi fisika tali elastis *spring mechanics* berbasis manipulasi langsung SVG DOM tanpa membebani rekonsiliasi React.
-- 🪵 **Artisan Wood Plank Design System**
-  - Pemetaan deterministik tekstur kayu alami berkualitas tinggi pada kartu link dan header.
-  - Aksen warna kayu warm, dark mode temaram, dan visual premium tanpa backdrop-filter berat saat mengetik.
-- 👥 **Role-Based Authentication (JWT + Bcrypt)**
-  - Hak akses **Admin** & **User**.
-  - Deteksi dan proteksi akun admin awal (*seed*).
-  - Sidebar dinamis yang menampilkan daftar user terdaftar (Admin-first sorted).
-- ⚡ **Optimasi Performa Ekstrem (Anti-Lag & Low INP)**
-  - Input form tanpa efek transisi berat layout (`transition-colors duration-100` murni).
-  - Navigasi view non-blocking memanfaatkan React `startTransition`.
-  - Zero network fetch spamming saat user sedang mengetik input form.
+Aplikasi dirancang dengan target performa ketat: responsivitas input instan (`< 16ms` INP), LCP cepat (`< 250ms`), nol `backdrop-filter: blur` pada form aktif, serta validasi keamanan menyeluruh.
 
 ---
 
-## 🛠️ Tech Stack & Arsitektur
+## Fitur Utama
 
-### Frontend (`client/`)
-- **Framework**: [React 19](https://react.dev/) + [Vite 8](https://vitejs.dev/)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Utilities**: `axios`, `qrcode.react`
-
-### Backend (`server/` & `api/`)
-- **Runtime**: [Node.js](https://nodejs.org/)
-- **Framework**: [Express.js 5](https://expressjs.com/)
-- **ORM**: [Prisma ORM 6](https://www.prisma.io/)
-- **Security**: `jsonwebtoken` (JWT), `bcryptjs`, `cors`
-- **Deployment**: Vercel Serverless Function ready via `api/index.js`
-
-### Database
-- **Production**: [Supabase PostgreSQL](https://supabase.com/) (dengan connection pool PgBouncer)
-- **Kompatibilitas**: Kompatibel juga dengan MySQL / TiDB Cloud via konfigurasi Prisma provider.
+- **Beranda Brankas (`/`)**
+  - Simpan tautan web & Google Drive dengan deteksi ikon domain bawaan tanpa request eksternal (Google Drive, Docs, Sheets, Slides, GitHub, Figma, YouTube, Notion, dll.).
+  - Tampilan **Grid / Daftar Ringkas**, pengurutan (**Terbaru**, **Terlama**, **A-Z**), sorotan kata kunci pencarian, dan pagination **"Muat Lebih Banyak"**.
+  - **Tempel untuk menambah**: tekan `Ctrl/Cmd+V` berisi URL di Beranda untuk langsung membuka form terisi otomatis.
+  - Hapus optimistik dengan toast **Urungkan** 5 detik dan modal detail ber-**QR Code** (`qrcode.react`) yang dibungkus `ErrorBoundary`.
+- **Catatan Link (`/catatan`)**
+  - Kolom catat cepat satu baris dengan tombol **Tempel**, pengelompokan kronologis (Hari Ini, Kemarin, Sebelumnya), edit inline, dan undo hapus 5 detik.
+  - **Terisolasi per akun**: wajib login sehingga catatan pribadi tidak bisa dilihat atau diubah pengguna lain.
+  - Aksi 1-klik **"Ke Brankas"** untuk mempromosikan catatan berisi URL langsung ke Brankas Utama.
+- **Halaman Masuk Interaktif (`/masuk`)**
+  - Lampu meja/gantung **`AtelierLamp`** & tali saklar fisika **`PullCord`** dengan pencahayaan *distance-based inverse-square light falloff* (paling hangat/terang di dekat bohlam lalu meluruh semakin redup menuju gelap).
+  - Dukungan tab **Masuk / Daftar** dan alur penggantian akun *seed admin* awal otomatis.
+- **Manajemen Pengguna Admin (`/admin`)**
+  - Khusus role **Admin**: tambah pengguna baru, atur ulang kata sandi, dan hapus akun non-aktif dengan pengaman anti hapus diri sendiri atau admin terakhir.
+- **Keamanan & Performa**
+  - Middleware JWT terpusat (*fail-fast* jika `JWT_SECRET` kosong di produksi), CORS ketat, rate-limiting pada endpoint autentikasi & tulis, serta kepemilikan item berbasis `ownerId`.
+  - Routing SPA berbasis History API (`/`, `/catatan`, `/item/:id`, `/masuk`, `/admin`) dengan kompatibilitas mundur URL hash lama.
 
 ---
 
-## 📁 Struktur Direktori
+## Struktur Direktori
 
 ```text
 vaultra/
 ├── api/
-│   └── index.js               # Entry point Serverless Function Vercel
-├── client/                    # Frontend React + Vite + Tailwind CSS
-│   ├── public/
+│   └── index.js                     # Entry point Serverless Function Vercel
+├── client/                          # Frontend React 19 + Vite 8 + Tailwind CSS v4
 │   ├── src/
-│   │   ├── assets/            # Aset gambar tekstur kayu & icon
-│   │   ├── components/        # ItemCard, PullCord, ItemModal, Sidebar, Navbar, dll.
-│   │   ├── services/          # Client API calls (axios)
-│   │   ├── utils/             # Wood texture selector, helper
-│   │   ├── App.jsx            # Komponen utama & state router
+│   │   ├── components/
+│   │   │   ├── admin/               # AdminUsersPanel
+│   │   │   ├── auth/                # LoginPage, LoginForm, RegisterForm, SetupAdminForm, AtelierLamp, PullCord
+│   │   │   ├── layout/              # Navbar, Sidebar, MobileBottomNav, PageHeader, ErrorBoundary
+│   │   │   ├── quicklinks/          # QuickLinksPage, QuickLinkRow
+│   │   │   ├── ui/                  # Toast, VaultraLogo, ShortcutsModal
+│   │   │   └── vault/               # DashboardView, ItemCard, ItemModal, ItemDetailModal, ViewControls, EmptyState
+│   │   ├── hooks/                   # useAppRoute, useTheme, useVaultItems
+│   │   ├── services/                # api.js (Axios + JWT interceptor)
+│   │   ├── utils/                   # urlValidation, linkHelpers, clipboardHelper, woodTextures
+│   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
-│   ├── package.json
-│   └── vite.config.js
-├── server/                    # Backend Node.js + Express + Prisma
-│   ├── prisma/
-│   │   ├── schema.prisma      # Skema database User & Item
-│   │   └── seed.js            # Seed data user awal & sampel link
-│   ├── src/
-│   │   ├── config/            # Inisialisasi DB & tabel otomatis
-│   │   ├── controllers/       # Logika auth & CRUD item
-│   │   ├── middlewares/       # JWT auth & error handler
-│   │   ├── routes/            # Endpoint /api/items & /api/auth
-│   │   ├── prisma.js          # PrismaClient singleton
-│   │   └── server.js          # Express app & CORS setup
-│   ├── .env                   # Environment variable backend
 │   └── package.json
-├── run_vaultra.bat            # Script 1-klik jalan lokal (Windows)
-├── vercel.json                # Konfigurasi deploy Vercel
-├── package.json               # Root monorepo orchestration
-└── README.md
+├── server/                          # Backend Express 5 + Prisma 6 (PostgreSQL)
+│   ├── prisma/
+│   │   ├── schema.prisma            # Model User, Item (ownerId), QuickLink (userId)
+│   │   └── seed.js                  # Seed akun awal & data contoh
+│   ├── src/
+│   │   ├── config/initDb.js         # Inisialisasi tabel & kolom migrasi aman
+│   │   ├── controllers/             # authController, itemController, quickLinkController
+│   │   ├── middlewares/             # auth.js, rateLimit.js, errorHandler.js
+│   │   ├── routes/                  # authRoutes, itemRoutes, quickLinkRoutes
+│   │   ├── utils/validators.js      # Validasi ID, URL, username, password, pagination
+│   │   ├── prisma.js
+│   │   └── server.js
+│   ├── tests/validators.test.js     # Unit test validator & keamanan JWT (tanpa DB)
+│   ├── test-api.js                  # Integration test terisolasi & self-cleaning
+│   └── package.json
+├── DESIGN.md                        # Spesifikasi sistem desain Woodcraft Atelier
+├── DEPLOY_VERCEL.md                 # Panduan deploy Vercel + Supabase PostgreSQL
+├── run_vaultra.bat                  # Script 1-klik lokal (Windows)
+├── vercel.json                      # Konfigurasi monorepo Vercel
+└── package.json
 ```
 
 ---
 
-## 🚀 Panduan Memulai Cepat (Local Development)
+## Panduan Memulai Lokal
 
 ### Prasyarat
-- [Node.js](https://nodejs.org/) (versi 18 ke atas)
-- [Git](https://git-scm.com/)
-- Database PostgreSQL (atau Supabase URL)
+- Node.js 18+
+- Database PostgreSQL (lokal atau [Supabase](https://supabase.com/))
 
-### 1. Clone Repository
-```bash
-git clone https://github.com/username-anda/vaultra.git
-cd vaultra
-```
-
-### 2. Konfigurasi Environment Variables
-
-Buat atau edit file `server/.env`:
+### 1. Konfigurasi Environment (`server/.env`)
+Salin `server/.env.example` menjadi `server/.env`:
 ```env
 PORT=5000
-DATABASE_URL="postgresql://user:password@host:port/database?pgbouncer=true"
-JWT_SECRET="vaultra_jwt_secret_wood_key_2026"
+NODE_ENV=development
+DATABASE_URL="postgresql://postgres:[PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres"
+JWT_SECRET="ganti_dengan_secret_acak_panjang"
+FRONTEND_URL="http://localhost:5173"
 ```
 
-> *Tip: Jika ingin mengarahkan frontend ke server API lokal, port default backend adalah `5000`.*
-
-### 3. Setup Database & Seed Data
-Masuk ke direktori server dan jalankan migrasi Prisma:
+### 2. Sinkronisasi Database & Seed
 ```bash
 cd server
 npm install
 npx prisma db push
-node prisma/seed.js
-cd ..
+npm run db:seed
 ```
 
-### 4. Menjalankan Aplikasi
+### 3. Jalankan Server & Client
+- **Windows (1-klik)**: jalankan `run_vaultra.bat`
+- **Manual**:
+  ```bash
+  # Terminal 1 (Backend - port 5000)
+  cd server && npm run dev
 
-#### Cara 1: Menggunakan Script Windows (Paling Cepat)
-Cukup klik ganda file:
-```text
-run_vaultra.bat
-```
-Script akan otomatis membuka terminal backend (Port `5000`) dan terminal frontend (Port `5173`).
+  # Terminal 2 (Frontend - port 5173)
+  cd client && npm install && npm run dev
+  ```
 
-#### Cara 2: Menjalankan Manual Lewat Terminal
+Buka **`http://localhost:5173`**.
 
-**Jalankan Backend:**
+### 4. Pengujian & Build via CLI
 ```bash
-cd server
-npm run dev
-```
+# Unit test validator & JWT guard (tanpa koneksi DB)
+cd server && npm run test:unit
 
-**Jalankan Frontend (di tab/terminal lain):**
-```bash
-cd client
-npm install
-npm run dev
-```
+# Integration test API terisolasi (membutuhkan DATABASE_URL aktif)
+cd server && node test-api.js
 
-Buka browser Anda di:
-👉 **`http://localhost:5173`**
+# Production build frontend
+cd client && npm run build
+```
 
 ---
 
-## 🔑 Akun Default (Hasil Seed)
-
-Setelah menjalankan `node prisma/seed.js`, akun berikut tersedia untuk login:
+## Akun Default (Hasil Seed)
 
 | Role | Username | Password | Keterangan |
 | :--- | :--- | :--- | :--- |
-| **Admin** | `admin` | `admin123` | Administrator awal (*initial seed admin*) |
+| **Admin** | `admin` | `admin123` | Akun seed awal (wajib diganti saat login pertama) |
 | **User** | `user` | `user123` | Pengguna standar |
-| **User** | `petugas` | `password123` | Petugas arsip / koleksi |
-| **User** | `budi` | `password123` | Akun sampel |
 
 ---
 
-## ☁️ Panduan Deploy ke Vercel
+## Deploy ke Vercel
 
-Vaultra sudah dilengkapi arsitektur monorepo serverless:
-
-1. **Push ke GitHub**: Pastikan seluruh kode sudah di-commit dan di-push ke remote GitHub.
-2. **Import ke Vercel**:
-   - Buka [Vercel Dashboard](https://vercel.com/dashboard) $\rightarrow$ **Add New Project** $\rightarrow$ Pilih repository `vaultra`.
-   - **Root Directory**: Biarkan `./`. Vercel akan otomatis mengenali konfigurasi `vercel.json` dan skrip `vercel-build`.
-3. **Atur Environment Variables di Vercel**:
-   - `DATABASE_URL`: Masukkan connection string database Supabase/PostgreSQL cloud Anda.
-   - `JWT_SECRET`: Masukkan string rahasia untuk enkripsi token JWT.
-4. **Deploy**: Klik tombol **Deploy**. Aplikasi frontend dan serverless API backend akan aktif dalam satu domain terpadu.
-
-*Dokumentasi detail deploy dapat dibaca di [DEPLOY_VERCEL.md](file:///c:/Users/ad/OneDrive/Dokumen/ad/ISENG/vaultra/DEPLOY_VERCEL.md).*
-
----
-
-## 📜 Lisensi & Catatan
-
-Proyek ini dibuat untuk kebutuhan personal vault dan manajemen aset digital dengan arsitektur modern yang mudah dikembangkan.
-
-Silakan dikembangkan lebih lanjut sesuai kebutuhan! 🪵✨
+Panduan lengkap deploy monorepo (Frontend + Serverless API + Supabase PostgreSQL) tersedia di [DEPLOY_VERCEL.md](./DEPLOY_VERCEL.md).

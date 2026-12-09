@@ -19,10 +19,13 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import { getWoodPlank } from '../utils/woodTextures';
-import { copyToClipboardSafe } from '../utils/clipboardHelper';
+import ErrorBoundary from '../layout/ErrorBoundary';
+import { getWoodPlank } from '../../utils/woodTextures';
+import { copyToClipboardSafe } from '../../utils/clipboardHelper';
+import { getSafeHref } from '../../utils/urlValidation';
 
 const WOOD_SCRIM = 'linear-gradient(rgba(28, 17, 10, 0.64), rgba(34, 20, 11, 0.84))';
+const MAX_QR_URL_LENGTH = 1800;
 
 function formatDate(dateString) {
   if (!dateString) return '-';
@@ -51,37 +54,6 @@ function formatDate(dateString) {
     }).format(date);
   } catch {
     return String(dateString);
-  }
-}
-
-function getSafeHref(rawUrl) {
-  if (!rawUrl || typeof rawUrl !== 'string') return null;
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return null;
-
-  try {
-    if (/^https?:\/\//i.test(trimmed)) {
-      const parsed = new URL(trimmed);
-      return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : null;
-    }
-
-    if (/^(javascript|data|vbscript|file|blob|mailto|tel):/i.test(trimmed)) {
-      return null;
-    }
-
-    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed)) {
-      return null;
-    }
-
-    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:(?!\d)/.test(trimmed)) {
-      return null;
-    }
-
-    const candidate = trimmed.startsWith('//') ? `https:${trimmed}` : `https://${trimmed}`;
-    const parsed = new URL(candidate);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : null;
-  } catch {
-    return null;
   }
 }
 
@@ -117,9 +89,7 @@ export default function ItemDetailModal({
 
   useEffect(() => {
     return () => {
-      if (copyTimerRef.current) {
-        clearTimeout(copyTimerRef.current);
-      }
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
 
@@ -130,31 +100,26 @@ export default function ItemDetailModal({
         closeBtnRef.current?.focus();
       });
       return () => cancelAnimationFrame(frame);
-    } else {
-      setIsVisible(false);
     }
+    setIsVisible(false);
   }, [isOpen]);
 
-  useEffect(() => {
-    if (isOpen) {
-      const originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = originalOverflow;
-      };
-    }
-  }, [isOpen]);
-
-  // Keyboard navigation and focus trap
   useEffect(() => {
     if (!isOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         onClose();
         return;
       }
-
       if (e.key === 'Tab') {
         const focusableElements = dialogRef.current?.querySelectorAll(
           'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -162,21 +127,17 @@ export default function ItemDetailModal({
         if (!focusableElements || focusableElements.length === 0) return;
         const firstElement = focusableElements[0];
         const lastElement = focusableElements[focusableElements.length - 1];
-
         if (e.shiftKey) {
           if (document.activeElement === firstElement) {
             lastElement.focus();
             e.preventDefault();
           }
-        } else {
-          if (document.activeElement === lastElement) {
-            firstElement.focus();
-            e.preventDefault();
-          }
+        } else if (document.activeElement === lastElement) {
+          firstElement.focus();
+          e.preventDefault();
         }
       }
     };
-
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
@@ -186,6 +147,7 @@ export default function ItemDetailModal({
   const isPrivate = Boolean(currentItem.isPrivate);
   const woodTexture = getWoodPlank(currentItem.id || currentItem.title || 0);
   const safeHref = getSafeHref(currentItem.url);
+  const canRenderQr = Boolean(currentItem.url && currentItem.url.length <= MAX_QR_URL_LENGTH);
 
   const normalizedCreator =
     typeof currentItem.creator === 'string' ? currentItem.creator.trim().toLowerCase() : '';
@@ -197,6 +159,7 @@ export default function ItemDetailModal({
   const canModify = Boolean(
     currentUser &&
       (currentUser.role === 'admin' ||
+        (currentItem.ownerId != null && currentItem.ownerId === currentUser.id) ||
         (normalizedCreator && normalizedUsername && normalizedCreator === normalizedUsername) ||
         (normalizedCreator && normalizedName && normalizedCreator === normalizedName))
   );
@@ -206,9 +169,7 @@ export default function ItemDetailModal({
     const ok = await copyToClipboardSafe(text);
     if (ok) {
       setCopiedKey(key);
-      if (copyTimerRef.current) {
-        clearTimeout(copyTimerRef.current);
-      }
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => {
         setCopiedKey((current) => (current === key ? null : current));
       }, 1800);
@@ -236,11 +197,12 @@ export default function ItemDetailModal({
         aria-modal="true"
         aria-labelledby="item-detail-title"
         className={`w-full max-w-2xl bg-[#FFFDF9] dark:bg-[#21150E] border-t sm:border border-[#DDD0BE] dark:border-[#432D1F] shadow-2xl overflow-hidden fixed bottom-0 inset-x-0 rounded-t-3xl max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:rounded-3xl sm:max-h-[90vh] flex flex-col transition-[opacity,transform] duration-200 ${
-          isVisible ? 'scale-100 opacity-100 translate-y-0' : 'scale-[0.98] opacity-0 translate-y-4 sm:translate-y-2'
+          isVisible
+            ? 'scale-100 opacity-100 translate-y-0'
+            : 'scale-[0.98] opacity-0 translate-y-4 sm:translate-y-2'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Hardwood Modal Header Band */}
         <div
           className="relative px-5 sm:px-6 py-4 border-b border-[#26180F] dark:border-[#432D1F] flex items-center justify-between gap-3 overflow-hidden shrink-0"
           style={{
@@ -276,7 +238,6 @@ export default function ItemDetailModal({
           </button>
         </div>
 
-        {/* Scrollable Content Body */}
         <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain space-y-5 flex-1">
           {modalError && (
             <div
@@ -288,7 +249,6 @@ export default function ItemDetailModal({
             </div>
           )}
 
-          {/* Top Section: Title, Metadata & QR Code */}
           <div className="flex flex-col sm:flex-row items-start justify-between gap-5 pb-5 border-b border-[#DDD0BE] dark:border-[#432D1F]">
             <div className="flex-1 min-w-0 pr-0 sm:pr-4 space-y-2.5 w-full">
               <div className="flex flex-wrap items-center gap-2">
@@ -352,9 +312,8 @@ export default function ItemDetailModal({
               </div>
             </div>
 
-            {/* QR Code Presentation with Matching Hardwood Frame */}
-            {currentItem.url && (
-              <>
+            {canRenderQr && (
+              <ErrorBoundary compact message="QR tidak dapat dirender untuk URL ini.">
                 <div
                   className="hidden sm:flex shrink-0 flex-col items-center p-3 rounded-2xl border border-[#8E7458] dark:border-[#9E8264] shadow-sm relative overflow-hidden"
                   style={{
@@ -421,11 +380,10 @@ export default function ItemDetailModal({
                     </div>
                   )}
                 </div>
-              </>
+              </ErrorBoundary>
             )}
           </div>
 
-          {/* Full URL Box with Safe Buka Link + Salin */}
           {currentItem.url && (
             <div>
               <span className="block text-xs font-semibold text-[#6D533E] dark:text-[#BBA289] uppercase tracking-wider mb-1.5">
@@ -491,7 +449,6 @@ export default function ItemDetailModal({
           )}
         </div>
 
-        {/* Modal Footer Actions (Guarded by canModify, safe-area aware on mobile) */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#DDD0BE] dark:border-[#432D1F] bg-[#F7F2EA] dark:bg-[#2B1C13] shrink-0">
           {!canModify ? (
             <div className="flex flex-wrap items-center justify-between gap-3 w-full">

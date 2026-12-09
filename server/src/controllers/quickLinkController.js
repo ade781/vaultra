@@ -1,14 +1,5 @@
 const prisma = require('../prisma');
-
-const MAX_CONTENT_LENGTH = 5000;
-
-function parsePositiveId(raw) {
-  if (typeof raw !== 'string' && typeof raw !== 'number') return null;
-  const str = String(raw).trim();
-  if (!/^\d+$/.test(str)) return null;
-  const id = Number(str);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
-}
+const { LIMITS, parsePositiveId, parsePaginationQuery } = require('../utils/validators');
 
 function validateContent(content) {
   if (typeof content !== 'string') {
@@ -18,18 +9,50 @@ function validateContent(content) {
   if (!trimmed.length) {
     return { error: 'Isi catatan atau tautan wajib diisi' };
   }
-  if (trimmed.length > MAX_CONTENT_LENGTH) {
-    return { error: `Isi catatan maksimal ${MAX_CONTENT_LENGTH} karakter` };
+  if (trimmed.length > LIMITS.QUICKLINK_MAX) {
+    return { error: `Isi catatan maksimal ${LIMITS.QUICKLINK_MAX} karakter` };
   }
   return { value: trimmed };
 }
 
+function canManageQuickLink(entry, user) {
+  if (!entry || !user) return false;
+  if (entry.userId === user.id) return true;
+  // Legacy rows created before userId isolation are manageable by admin only
+  if (entry.userId == null && user.role === 'admin') return true;
+  return false;
+}
+
 async function getQuickLinks(req, res, next) {
   try {
+    const isAdmin = req.user.role === 'admin';
+    const whereClause = isAdmin
+      ? { OR: [{ userId: req.user.id }, { userId: null }] }
+      : { userId: req.user.id };
+
+    const pagination = parsePaginationQuery(req.query);
+    if (pagination) {
+      const [items, total] = await Promise.all([
+        prisma.quickLink.findMany({
+          where: whereClause,
+          orderBy: { createdAt: 'desc' },
+          take: pagination.limit,
+          skip: pagination.offset,
+        }),
+        prisma.quickLink.count({ where: whereClause }),
+      ]);
+      return res.json({
+        items,
+        total,
+        limit: pagination.limit,
+        offset: pagination.offset,
+        hasMore: pagination.offset + items.length < total,
+      });
+    }
+
     const items = await prisma.quickLink.findMany({
-      orderBy: {
-        createdAt: 'desc',
-      },
+      where: whereClause,
+      orderBy: { createdAt: 'desc' },
     });
     return res.json(items);
   } catch (error) {
@@ -48,6 +71,7 @@ async function createQuickLink(req, res, next) {
     const created = await prisma.quickLink.create({
       data: {
         content: validated.value,
+        userId: req.user.id,
       },
     });
 
@@ -75,11 +99,13 @@ async function updateQuickLink(req, res, next) {
       return res.status(404).json({ error: 'Catatan tidak ditemukan' });
     }
 
+    if (!canManageQuickLink(existing, req.user)) {
+      return res.status(403).json({ error: 'Akses ditolak: Anda tidak dapat mengubah catatan ini' });
+    }
+
     const updated = await prisma.quickLink.update({
       where: { id },
-      data: {
-        content: validated.value,
-      },
+      data: { content: validated.value },
     });
 
     return res.json(updated);
@@ -100,8 +126,11 @@ async function deleteQuickLink(req, res, next) {
       return res.status(404).json({ error: 'Catatan tidak ditemukan' });
     }
 
-    await prisma.quickLink.delete({ where: { id } });
+    if (!canManageQuickLink(existing, req.user)) {
+      return res.status(403).json({ error: 'Akses ditolak: Anda tidak dapat menghapus catatan ini' });
+    }
 
+    await prisma.quickLink.delete({ where: { id } });
     return res.json({ success: true, id });
   } catch (error) {
     next(error);

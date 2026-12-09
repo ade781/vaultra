@@ -1,40 +1,24 @@
 # Vaultra Client (Frontend)
 
-Antarmuka web modern untuk **Vaultra** — Smart Personal Vault untuk Google Drive links & digital assets.
+Antarmuka web **Vaultra** berbasis React 19, Vite 8, dan Tailwind CSS v4 dengan sistem desain **Woodcraft Atelier** (Warm Parchment Light Mode & Smoked Walnut Dark Mode).
 
-## Fitur Frontend
-- **Desain Modern & Estetik**: Tampilan bernuansa gelap (slate-950) dengan aksen indigo, tipografi *Plus Jakarta Sans*, micro-interactions, dan responsive design.
-- **Deteksi Tipe Google Drive Otomatis**: Realtime filetype preview (Folder, Google Docs, Sheets, Slides, Forms, Zip/Arsip).
-- **Aksi Cepat 1-Klik**:
-  - Salin URL instan dengan visual feedback toast notification.
-  - Buka berkas langsung di tab baru.
-  - Edit & Hapus dengan modal konfirmasi aman.
-- **Pencarian & Multi-Filter**:
-  - Pencarian reaktif (debounced 300ms) berdasarkan judul, deskripsi, atau URL.
-  - Filter tipe Google Drive (Folder, Docs, Sheets, Slides, Arsip).
-  - Filter kategori dinamis dengan badge item count.
-  - Filter tag cloud.
-  - Grid View & List View switcher.
-- **Manajemen Kategori**: Buat, edit nama & warna swatches, dan hapus kategori langsung dari modal.
-- **Empty States & Loading Skeletons**: Penanganan kondisi loading, kosong, maupun kesalahan jaringan yang elegan.
+## Fitur Utama Frontend
+- **Beranda Brankas (`/`)**: tampilan Grid / Daftar Ringkas, pengurutan Terbaru / Terlama / A-Z, sorotan kata kunci pencarian, ikon domain bawaan tanpa request eksternal, paste-to-add (`Ctrl/Cmd+V`), hapus optimistik dengan Undo 5 detik, dan pagination *"Muat Lebih Banyak"*.
+- **Catatan Link (`/catatan`)**: antarmuka catat cepat terisolasi per akun dengan tombol Tempel, pengelompokan kronologis, edit inline, serta aksi 1-klik **"Ke Brankas"**.
+- **Halaman Masuk (`/masuk`)**: lampu interaktif `AtelierLamp` & fisika tali `PullCord` dengan *distance-based light falloff*, tab Masuk/Daftar, dan setup admin awal.
+- **Manajemen Pengguna (`/admin`)**: panel khusus Admin untuk menambah akun, reset kata sandi, dan menghapus pengguna.
+- **Aksesibilitas & Performa**: pola *stretched link* tanpa elemen interaktif bersarang, target sentuh minimal 44px, pintasan keyboard (`/` `n` `g b` `g c` `?` `Esc`), `ErrorBoundary`, serta nol `backdrop-filter: blur` dan nol `transition-all` pada input form.
 
 ## Menjalankan Secara Lokal
 ```bash
-# Masuk ke direktori client
 cd client
-
-# Install dependensi (jika belum)
 npm install
-
-# Jalankan development server
 npm run dev
 ```
-
-Aplikasi frontend akan berjalan di `http://localhost:5173`.
-Target backend API dikonfigurasi ke `http://localhost:5000/api`.
+Aplikasi berjalan di `http://localhost:5173` dan terhubung ke backend `http://localhost:5000/api` (atau nilai `VITE_API_URL` di `client/.env`).
 
 ## Build Produksi
 ```bash
 npm run build
 ```
-Hasil build akan tersimpan di folder `dist/`.
+Output produksi berada di `client/dist/`.

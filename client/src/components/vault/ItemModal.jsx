@@ -8,36 +8,10 @@ import {
   Link as LinkIcon,
   AlertCircle,
 } from 'lucide-react';
-import VaultraLogo from './VaultraLogo';
-import * as api from '../services/api';
-import { WOOD_MEDIA } from '../utils/woodTextures';
-
-function normalizeAndValidateUrl(rawValue) {
-  const trimmed = String(rawValue || '').trim();
-  if (!trimmed) return { valid: false, value: null, error: 'Link URL wajib diisi' };
-
-  if (/^(javascript|data|vbscript|file|blob|mailto|tel):/i.test(trimmed)) {
-    return { valid: false, value: null, error: 'Protokol tautan tidak didukung. Gunakan http:// atau https://' };
-  }
-
-  let candidate = trimmed;
-  if (!/^https?:\/\//i.test(candidate)) {
-    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(candidate)) {
-      return { valid: false, value: null, error: 'Protokol tautan harus http:// atau https://' };
-    }
-    candidate = candidate.startsWith('//') ? `https:${candidate}` : `https://${candidate}`;
-  }
-
-  try {
-    const parsed = new URL(candidate);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return { valid: false, value: null, error: 'Protokol tautan harus http:// atau https://' };
-    }
-    return { valid: true, value: candidate, error: '' };
-  } catch {
-    return { valid: false, value: null, error: 'Format Link URL tidak valid. Contoh: https://drive.google.com/...' };
-  }
-}
+import VaultraLogo from '../ui/VaultraLogo';
+import * as api from '../../services/api';
+import { WOOD_MEDIA } from '../../utils/woodTextures';
+import { normalizeAndValidateUrl } from '../../utils/urlValidation';
 
 export default function ItemModal({
   isOpen,
@@ -67,36 +41,28 @@ export default function ItemModal({
 
   useEffect(() => {
     if (isOpen) {
-      const frame = requestAnimationFrame(() => {
-        setIsVisible(true);
-      });
+      const frame = requestAnimationFrame(() => setIsVisible(true));
       return () => cancelAnimationFrame(frame);
-    } else {
-      setIsVisible(false);
     }
+    setIsVisible(false);
   }, [isOpen]);
 
-  // Body scroll lock while modal is open
   useEffect(() => {
-    if (isOpen) {
-      const originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = originalOverflow;
-      };
-    }
+    if (!isOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
   }, [isOpen]);
 
-  // Fetch available users once when modal opens for authenticated users (never while typing)
   useEffect(() => {
     let isMounted = true;
     if (isOpen && currentUser) {
       api
         .getUsers()
         .then((users) => {
-          if (isMounted && Array.isArray(users)) {
-            setUsersList(users);
-          }
+          if (isMounted && Array.isArray(users)) setUsersList(users);
         })
         .catch(() => {
           if (isMounted) setUsersList([]);
@@ -109,7 +75,6 @@ export default function ItemModal({
     };
   }, [isOpen, currentUser]);
 
-  // Force public access when user is not logged in
   useEffect(() => {
     if (!currentUser && isPrivate) {
       setIsPrivate(false);
@@ -117,38 +82,35 @@ export default function ItemModal({
     }
   }, [currentUser, isPrivate]);
 
-  // Synchronize state when modal opens or initialData changes
   useEffect(() => {
-    if (isOpen) {
-      if (initialData) {
-        setTitle(initialData.title || '');
-        setUrl(initialData.url || '');
-        setCreator(
-          initialData.creator === 'Anonim' || !initialData.creator
-            ? currentUser?.name || currentUser?.username || ''
-            : initialData.creator
-        );
-        setSourceEmail(initialData.sourceEmail || '');
-        setIsPrivate(Boolean(currentUser && initialData.isPrivate));
-        setSharedWith(currentUser && initialData.isPrivate ? initialData.sharedWith || '' : '');
-      } else {
-        setTitle('');
-        setUrl('');
-        setCreator(currentUser ? currentUser.name || currentUser.username : '');
-        setSourceEmail('');
-        setIsPrivate(false);
-        setSharedWith('');
-      }
-
-      setError('');
-      setInvalidField('');
-      setLoading(false);
-      const timer = setTimeout(() => inputRef.current?.focus(), 60);
-      return () => clearTimeout(timer);
+    if (!isOpen) return;
+    if (initialData) {
+      setTitle(initialData.title || '');
+      setUrl(initialData.url || '');
+      setCreator(
+        initialData.creator === 'Anonim' || !initialData.creator
+          ? currentUser?.name || currentUser?.username || ''
+          : initialData.creator
+      );
+      setSourceEmail(initialData.sourceEmail || '');
+      setIsPrivate(Boolean(currentUser && initialData.isPrivate));
+      setSharedWith(currentUser && initialData.isPrivate ? initialData.sharedWith || '' : '');
+    } else {
+      setTitle('');
+      setUrl('');
+      setCreator(currentUser ? currentUser.name || currentUser.username : '');
+      setSourceEmail('');
+      setIsPrivate(false);
+      setSharedWith('');
     }
+
+    setError('');
+    setInvalidField('');
+    setLoading(false);
+    const timer = setTimeout(() => inputRef.current?.focus(), 60);
+    return () => clearTimeout(timer);
   }, [isOpen, initialData, currentUser]);
 
-  // Handle ESC key and keyboard Tab focus trap while modal is open
   useEffect(() => {
     if (!isOpen) return;
 
@@ -171,11 +133,9 @@ export default function ItemModal({
             lastElement.focus();
             e.preventDefault();
           }
-        } else {
-          if (document.activeElement === lastElement) {
-            firstElement.focus();
-            e.preventDefault();
-          }
+        } else if (document.activeElement === lastElement) {
+          firstElement.focus();
+          e.preventDefault();
         }
       }
     };
@@ -275,11 +235,12 @@ export default function ItemModal({
         aria-modal="true"
         aria-labelledby="modal-link-title"
         className={`w-full max-w-xl bg-[#FFFDF9] dark:bg-[#21150E] border-t sm:border border-[#DDD0BE] dark:border-[#432D1F] shadow-2xl overflow-hidden fixed bottom-0 inset-x-0 rounded-t-3xl max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:rounded-3xl sm:max-h-[90vh] flex flex-col transition-[opacity,transform] duration-200 ${
-          isVisible ? 'scale-100 opacity-100 translate-y-0' : 'scale-[0.98] opacity-0 translate-y-4 sm:translate-y-2'
+          isVisible
+            ? 'scale-100 opacity-100 translate-y-0'
+            : 'scale-[0.98] opacity-0 translate-y-4 sm:translate-y-2'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Walnut Wood Header Plaque */}
         <div
           className="relative px-5 sm:px-6 py-4 border-b border-[#26180F] dark:border-[#432D1F] flex items-center justify-between gap-3 overflow-hidden shrink-0"
           style={{
@@ -317,8 +278,12 @@ export default function ItemModal({
           </button>
         </div>
 
-        {/* Scrollable Form Body */}
-        <form ref={formRef} onSubmit={handleSubmit} noValidate className="p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-4 flex-1">
+        <form
+          ref={formRef}
+          onSubmit={handleSubmit}
+          noValidate
+          className="p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-4 flex-1"
+        >
           {error && (
             <div
               role="alert"
@@ -329,7 +294,6 @@ export default function ItemModal({
             </div>
           )}
 
-          {/* Field 1: Judul Tautan */}
           <div>
             <label
               htmlFor="modal-item-title"
@@ -341,6 +305,7 @@ export default function ItemModal({
               id="modal-item-title"
               ref={inputRef}
               type="text"
+              maxLength={200}
               required
               aria-invalid={invalidField === 'modal-item-title'}
               value={title}
@@ -353,7 +318,6 @@ export default function ItemModal({
             />
           </div>
 
-          {/* Field 2: Link URL */}
           <div>
             <label
               htmlFor="item-url"
@@ -370,6 +334,7 @@ export default function ItemModal({
               type="text"
               inputMode="url"
               autoComplete="url"
+              maxLength={2048}
               required
               aria-invalid={invalidField === 'item-url'}
               value={url}
@@ -383,7 +348,6 @@ export default function ItemModal({
             />
           </div>
 
-          {/* Field 3: Pembuat & Asal Email (2-col grid) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-0.5">
             <div>
               {currentUser ? (
@@ -429,6 +393,7 @@ export default function ItemModal({
                     id="item-creator"
                     ref={creatorInputRef}
                     type="text"
+                    maxLength={80}
                     required
                     aria-invalid={invalidField === 'item-creator'}
                     value={creator}
@@ -453,6 +418,7 @@ export default function ItemModal({
               <input
                 id="item-source-email"
                 type="email"
+                maxLength={160}
                 value={sourceEmail}
                 onChange={(e) => setSourceEmail(e.target.value)}
                 placeholder="nama@email.com"
@@ -461,7 +427,6 @@ export default function ItemModal({
             </div>
           </div>
 
-          {/* Field 4: Status Privasi */}
           <fieldset className="pt-0.5">
             <legend className="block text-xs font-semibold text-[#1F140D] dark:text-[#F5EDE0] mb-2 uppercase tracking-wider">
               Status Privasi
@@ -491,13 +456,7 @@ export default function ItemModal({
                 </div>
                 <div>
                   <span className="text-xs font-semibold block">Publik</span>
-                  <span
-                    className={`text-[11px] block leading-tight ${
-                      !isPrivate
-                        ? 'text-[#1B5E38] dark:text-[#A7F3D0]'
-                        : 'text-[#5A4332] dark:text-[#BBA289]'
-                    }`}
-                  >
+                  <span className="text-[11px] block leading-tight opacity-90">
                     Terbuka untuk semua
                   </span>
                 </div>
@@ -508,9 +467,7 @@ export default function ItemModal({
                 disabled={!currentUser}
                 aria-pressed={Boolean(currentUser && isPrivate)}
                 onClick={() => {
-                  if (currentUser) {
-                    setIsPrivate(true);
-                  }
+                  if (currentUser) setIsPrivate(true);
                 }}
                 className={`min-h-[44px] flex items-center gap-2.5 p-3 rounded-xl border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 ${
                   !currentUser
@@ -531,13 +488,7 @@ export default function ItemModal({
                 </div>
                 <div>
                   <span className="text-xs font-semibold block">Privat</span>
-                  <span
-                    className={`text-[11px] block leading-tight ${
-                      currentUser && isPrivate
-                        ? 'text-[#5A4332] dark:text-[#FDE68A]'
-                        : 'text-[#5A4332] dark:text-[#BBA289]'
-                    }`}
-                  >
+                  <span className="text-[11px] block leading-tight opacity-90">
                     Hanya akun tertentu
                   </span>
                 </div>
@@ -551,7 +502,6 @@ export default function ItemModal({
             )}
           </fieldset>
 
-          {/* Bagikan Akses Privat Dropdown */}
           {currentUser && isPrivate && (
             <div className="p-3.5 rounded-2xl bg-[#F7F2EA] dark:bg-[#2B1C13] border border-[#DDD0BE] dark:border-[#432D1F] space-y-2">
               <label
@@ -583,7 +533,6 @@ export default function ItemModal({
             </div>
           )}
 
-          {/* Sticky Footer Actions */}
           <div className="sticky bottom-0 bg-[#FFFDF9] dark:bg-[#21150E] flex items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 border-t border-[#DDD0BE] dark:border-[#432D1F] shrink-0 mt-4 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 pb-[max(0.875rem,env(safe-area-inset-bottom))] z-10">
             <button
               type="button"

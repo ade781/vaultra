@@ -1,83 +1,51 @@
-# Panduan Deploy Vaultra ke Vercel
+# Panduan Deploy Vaultra ke Vercel + Supabase PostgreSQL
 
-Vaultra sudah disiapkan dan dioptimalkan agar dapat dideploy ke **Vercel** dengan sangat mudah.
-
----
-
-## 1. Persiapan Database MySQL Cloud
-
-Karena Vercel adalah platform *serverless*, database MySQL lokal di laptop Anda (`localhost:3306`) tidak bisa diakses dari internet. Anda memerlukan satu database MySQL gratis di cloud.
-
-### Rekomendasi Database MySQL Gratis:
-* **[TiDB Serverless](https://tidbcloud.com/)** (Paling direkomendasikan: Gratis 5GB, 100% kompatibel MySQL, sangat kencang, tanpa kartu kredit).
-* **[Aiven for MySQL](https://aiven.io/)** (Gratis tier cloud MySQL).
-* **[Railway](https://railway.app/)** (Tersedia template MySQL 1-click).
-
-Setelah membuat database, Anda akan mendapatkan satu URL koneksi, contohnya:
-```env
-DATABASE_URL="mysql://root:password123@gateway.tidbcloud.com:4000/vaultra?sslaccept=strict"
-```
-
-> **Tips Singkat Sinkronisasi Tabel:**
-> Sebelum deploy, ubah sementara `DATABASE_URL` di `server/.env` ke URL cloud tersebut, lalu jalankan:
-> ```bash
-> cd server
-> npx prisma db push
-> node prisma/seed.js
-> ```
-> Database cloud Anda akan langsung siap dengan tabel dan akun admin seed!
+Vaultra dikonfigurasi sebagai monorepo full-stack siap deploy ke **Vercel** (Frontend Vite statis + Express Serverless API di `/api/*`) menggunakan **PostgreSQL (Supabase)**.
 
 ---
 
-## 2. Cara Deploy (Pilihan 1: Full-Stack Monorepo - Paling Praktis)
+## 1. Persiapan Database PostgreSQL (Supabase)
 
-Ini adalah opsi terbaik karena Frontend dan Backend Express berjalan dalam **satu project Vercel yang sama** tanpa pusing mengatur CORS atau domain terpisah.
-
-1. **Push Seluruh Folder `vaultra` ke GitHub**:
+1. Buat proyek baru di [Supabase](https://supabase.com/).
+2. Buka **Project Settings → Database → Connection string → URI**.
+3. Gunakan URL **Transaction Pooler (PgBouncer)** untuk serverless (`port 6543` dengan `?pgbouncer=true&connection_limit=1`) atau direct URI (`port 5432`):
+   ```env
+   DATABASE_URL="postgresql://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1"
+   ```
+4. Sinkronkan skema dari lokal sebelum deploy (opsional; `initDb.js` juga melakukan inisialisasi otomatis):
    ```bash
-   git init
-   git add .
-   git commit -m "feat: prepare vercel deployment"
-   git branch -M main
-   git remote add origin https://github.com/username-anda/vaultra.git
-   git push -u origin main
+   cd server
+   npx prisma db push
+   npm run db:seed
    ```
 
-2. **Buka [Vercel Dashboard](https://vercel.com/dashboard)**:
-   * Klik tombol **Add New...** $\rightarrow$ **Project**.
-   * Pilih repository GitHub **vaultra** Anda.
+---
 
-3. **Pengaturan Project di Vercel**:
-   * **Root Directory**: Biarkan default (`./`).
-   * Vercel akan otomatis mendeteksi file konfigurasi `vercel.json` dan `package.json` yang sudah kami buatkan di root.
+## 2. Deploy Full-Stack Monorepo ke Vercel (Direkomendasikan)
 
-4. **Environment Variables di Vercel**:
-   Buka accordion **Environment Variables**, lalu tambahkan:
-   * **`DATABASE_URL`**: *(Isi dengan URL MySQL cloud Anda dari Langkah 1)*
-   * **`JWT_SECRET`**: `vaultra_jwt_secret_wood_key_2026` *(atau teks rahasia acak Anda)*
-
-5. **Klik "Deploy"**:
-   * Vercel akan mem-build frontend React Vite dan serverless API backend Express.
-   * Begitu selesai, website Vaultra Anda langsung aktif di domain seperti:
-     `https://vaultra.vercel.app`
+1. Push seluruh repositori ke GitHub.
+2. Buka [Vercel Dashboard](https://vercel.com/dashboard) → **Add New Project** → pilih repositori `vaultra`.
+3. Biarkan **Root Directory** pada `./` (Vercel otomatis membaca `vercel.json` dan menjalankan `npm run vercel-build`).
+4. Tambahkan **Environment Variables** wajib di Vercel:
+   - **`DATABASE_URL`**: URI koneksi PostgreSQL Supabase Anda.
+   - **`JWT_SECRET`**: string rahasia acak minimal 32 karakter (**wajib disetel di produksi**, server akan *fail-fast* jika kosong).
+   - **`FRONTEND_URL`** *(opsional jika memakai custom domain)*: mis. `https://vaultra.my.id,https://www.vaultra.my.id`.
+5. Klik **Deploy**.
 
 ---
 
-## 3. Pilihan 2: Deploy Frontend Saja di Vercel
+## 3. Deploy Frontend Saja (Backend Terpisah)
 
-Jika backend Express Anda sudah berjalan di VPS, Render, atau Railway terpisah:
-
-1. Di Vercel, pilih **Root Directory**: `client`.
-2. Di **Environment Variables**, tambahkan:
-   * **`VITE_API_URL`**: `https://backend-anda.com/api`
-3. Klik **Deploy**. File `client/vercel.json` sudah otomatis menangani routing SPA agar tidak terjadi error 404 saat *refresh* halaman.
+Jika backend di-host terpisah (VPS / Railway / Render):
+1. Set **Root Directory** ke `client`.
+2. Tambahkan env **`VITE_API_URL`** mengarah ke URL API backend (mis. `https://api.domain-anda.com/api`).
+3. Pastikan domain frontend ditambahkan ke **`FRONTEND_URL`** di environment backend agar lolos kebijakan CORS ketat.
 
 ---
 
-## 4. Struktur File Deployment yang Sudah Dikonfigurasi
+## 4. Ringkasan Konfigurasi Deployment
 
-* **`vercel.json` (Root)**: Mengarahkan `/api/*` ke Serverless Express, dan halaman lainnya ke frontend Vite.
-* **`api/index.js`**: Entry point Serverless Function Express untuk Vercel.
-* **`client/vercel.json`**: Pengaturan rewrites SPA agar route client-side aman.
-* **`client/src/services/api.js`**: Otomatis menggunakan `/api` relatif saat di Vercel (bebas error CORS).
-* **`server/package.json`**: Script `postinstall: prisma generate` otomatis memastikan binary Prisma Client tersedia di serverless container Vercel.
+- **`vercel.json` (Root)**: mengarahkan `/api/(.*)` ke `api/index.js` dan seluruh path lain (`/(.*)`) ke `/index.html` untuk History API SPA routing.
+- **`api/index.js`**: entry point Express Serverless Function.
+- **`server/src/config/initDb.js`**: memastikan tabel `User`, `Item` (`ownerId`), dan `QuickLink` (`userId`) serta indeks tersedia dengan *fast-path check* ringan.
+- **`client/src/services/api.js`**: otomatis memakai `/api` relatif saat berjalan di domain produksi.

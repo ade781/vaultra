@@ -1,7 +1,5 @@
 import axios from 'axios';
 
-// Determine API base URL:
-// In browser on Vercel or any non-localhost host, ALWAYS use relative '/api'
 const getApiBaseUrl = () => {
   if (typeof window !== 'undefined') {
     const host = window.location.hostname;
@@ -17,13 +15,10 @@ const API_BASE_URL = getApiBaseUrl();
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  headers: { 'Content-Type': 'application/json' },
   timeout: 12000,
 });
 
-// Attach JWT token if available
 apiClient.interceptors.request.use((config) => {
   const token = localStorage.getItem('vaultra_token');
   if (token) {
@@ -37,49 +32,22 @@ const VERCEL_500_FRIENDLY_MESSAGE =
 
 export function extractErrorMessage(error) {
   const data = error?.response?.data;
+  const candidates = [
+    typeof data === 'string' ? data : null,
+    data?.error,
+    data?.error?.message,
+    data?.message,
+    error?.message,
+  ];
 
-  if (typeof data === 'string' && data.trim()) {
-    const trimmed = data.trim();
-    if (trimmed.includes('FUNCTION_INVOCATION_FAILED')) {
-      return VERCEL_500_FRIENDLY_MESSAGE;
-    }
-    return trimmed.slice(0, 200);
-  }
-
-  if (data && typeof data === 'object') {
-    if (typeof data.error === 'string' && data.error.trim()) {
-      const trimmed = data.error.trim();
+  for (const raw of candidates) {
+    if (typeof raw === 'string' && raw.trim()) {
+      const trimmed = raw.trim();
       if (trimmed.includes('FUNCTION_INVOCATION_FAILED')) {
         return VERCEL_500_FRIENDLY_MESSAGE;
       }
-      return trimmed;
+      return trimmed.slice(0, 200);
     }
-
-    if (data.error && typeof data.error === 'object' && typeof data.error.message === 'string') {
-      const trimmed = data.error.message.trim();
-      if (trimmed.includes('FUNCTION_INVOCATION_FAILED')) {
-        return VERCEL_500_FRIENDLY_MESSAGE;
-      }
-      if (trimmed) {
-        return trimmed;
-      }
-    }
-
-    if (typeof data.message === 'string' && data.message.trim()) {
-      const trimmed = data.message.trim();
-      if (trimmed.includes('FUNCTION_INVOCATION_FAILED')) {
-        return VERCEL_500_FRIENDLY_MESSAGE;
-      }
-      return trimmed;
-    }
-  }
-
-  if (typeof error?.message === 'string' && error.message.trim()) {
-    const trimmed = error.message.trim();
-    if (trimmed.includes('FUNCTION_INVOCATION_FAILED')) {
-      return VERCEL_500_FRIENDLY_MESSAGE;
-    }
-    return trimmed;
   }
 
   return 'Terjadi kesalahan pada server';
@@ -107,8 +75,8 @@ apiClient.interceptors.response.use(
 );
 
 // Items API
-export async function getItems() {
-  return apiClient.get('/items');
+export async function getItems(params = null) {
+  return apiClient.get('/items', params ? { params } : undefined);
 }
 
 export async function createItem(data) {
@@ -124,8 +92,8 @@ export async function deleteItem(id) {
 }
 
 // Quick Links / Text Notes API (Catatan Link)
-export async function getQuickLinks() {
-  return apiClient.get('/quick-links');
+export async function getQuickLinks(params = null) {
+  return apiClient.get('/quick-links', params ? { params } : undefined);
 }
 
 export async function createQuickLink(content) {
@@ -178,6 +146,19 @@ export async function getMe() {
 
 export async function getUsers() {
   return apiClient.get('/auth/users');
+}
+
+// Admin User Management API
+export async function createUserByAdmin({ username, name, password, role = 'user' }) {
+  return apiClient.post('/auth/users', { username, name, password, role });
+}
+
+export async function resetUserPasswordByAdmin(id, password) {
+  return apiClient.patch(`/auth/users/${id}/password`, { password });
+}
+
+export async function deleteUserByAdmin(id) {
+  return apiClient.delete(`/auth/users/${id}`);
 }
 
 export function logout() {

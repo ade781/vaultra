@@ -3,16 +3,12 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 
-// Load local environment files only outside Vercel runtime
+// Load local environment files only outside Vercel runtime (consistent order with api/index.js)
 if (!process.env.VERCEL) {
   const nodeEnv = process.env.NODE_ENV || 'development';
-  dotenv.config({ path: path.resolve(__dirname, '../.env') });
   dotenv.config({ path: path.resolve(__dirname, `../.env.${nodeEnv}`) });
+  dotenv.config({ path: path.resolve(__dirname, '../.env') });
   dotenv.config();
-}
-
-if (!process.env.JWT_SECRET) {
-  process.env.JWT_SECRET = 'vaultra_jwt_secret_wood_key_2026';
 }
 
 const prisma = require('./prisma');
@@ -25,8 +21,8 @@ const { ensureTablesExist } = require('./config/initDb');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Enable CORS for frontend Vite client and deployed domains (Vercel, custom domain)
-const allowedOrigins = [
+// Strict CORS allowlist (no wildcard *.vercel.app for arbitrary third-party sites)
+const allowedOrigins = new Set([
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'http://localhost:5174',
@@ -37,25 +33,30 @@ const allowedOrigins = [
   'http://127.0.0.1:3000',
   'https://vaultra.my.id',
   'https://www.vaultra.my.id',
-];
+]);
 
 if (process.env.FRONTEND_URL) {
-  const extraOrigins = process.env.FRONTEND_URL.split(',')
+  process.env.FRONTEND_URL.split(',')
     .map((origin) => origin.trim().replace(/\/+$/, ''))
-    .filter(Boolean);
-  allowedOrigins.push(...extraOrigins);
+    .filter(Boolean)
+    .forEach((origin) => allowedOrigins.add(origin));
+}
+
+if (process.env.VERCEL_URL) {
+  const vercelOrigin = `https://${process.env.VERCEL_URL.replace(/^https?:\/\//, '').replace(/\/+$/, '')}`;
+  allowedOrigins.add(vercelOrigin);
 }
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (curl, mobile, serverless internal)
+      // Allow requests with no origin (same-origin, curl, mobile, serverless internal)
       if (!origin) return callback(null, true);
       const normalizedOrigin = origin.replace(/\/+$/, '');
       if (
-        allowedOrigins.includes(normalizedOrigin) ||
+        allowedOrigins.has(normalizedOrigin) ||
         /^http:\/\/(localhost|127\.0\.0\.1):(517\d|518\d|3000)$/.test(normalizedOrigin) ||
-        /^https:\/\/([a-zA-Z0-9-]+\.)+vercel\.app$/.test(normalizedOrigin)
+        /^https:\/\/vaultra(-[a-z0-9-]+)?\.vercel\.app$/i.test(normalizedOrigin)
       ) {
         return callback(null, true);
       }
@@ -69,7 +70,6 @@ app.use(
 
 app.use(express.json({ limit: '1mb' }));
 
-// Request logger
 if (process.env.NODE_ENV !== 'test') {
   app.use((req, res, next) => {
     console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
@@ -77,7 +77,7 @@ if (process.env.NODE_ENV !== 'test') {
   });
 }
 
-// Diagnostic Health Check Endpoint (always responds HTTP 200 JSON, never crashes 500)
+// Diagnostic Health Check Endpoint (always responds HTTP 200 JSON)
 app.get('/api/health', async (req, res) => {
   const dbConfigured = prisma.isDatabaseConfigured();
   let dbConnected = false;
@@ -130,7 +130,6 @@ app.use((req, res) => {
 // Centralized Error Handling Middleware
 app.use(errorHandler);
 
-// Start server if not imported
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`Vaultra backend server running on http://localhost:${PORT}`);
