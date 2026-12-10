@@ -14,7 +14,6 @@ import {
 import PageHeader from '../layout/PageHeader';
 import QuickLinkRow from './QuickLinkRow';
 import * as api from '../../services/api';
-import { WOOD_MEDIA } from '../../utils/woodTextures';
 import { copyToClipboardSafe } from '../../utils/clipboardHelper';
 
 const PAGE_SIZE = 30;
@@ -394,18 +393,17 @@ export default function QuickLinksPage({
         <PageHeader
           title="Catatan Link"
           description="Tempel tautan web, nomor resi, atau potongan teks singkat dalam satu kolom."
-          texture={WOOD_MEDIA.workbenchStrip}
         />
 
-        <section className="rounded-2xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] shadow-sm p-6 sm:p-10 text-center space-y-4">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EFE6D8] dark:bg-[#2B1C13] border border-[#DDD0BE] dark:border-[#432D1F] flex items-center justify-center text-[#8C5A1E] dark:text-[#E2B574]">
+        <section className="rounded-2xl bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#DFD5C6] dark:border-[#2A2E37] shadow-[0_2px_10px_-3px_rgba(31,20,13,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,244,224,0.06),0_10px_24px_-12px_rgba(0,0,0,0.65)] p-6 sm:p-10 text-center space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-[#F3ECE2] dark:bg-[#121418] border border-[#DFD5C6] dark:border-[#2A2E37] flex items-center justify-center text-[#9B5B22] dark:text-[#E2B574]">
             <Lock className="w-5 h-5" />
           </div>
           <div className="max-w-md mx-auto space-y-1.5">
-            <h2 className="font-display text-lg sm:text-xl font-bold text-[#1F140D] dark:text-[#F5EDE0]">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-[#1E1713] dark:text-[#F4F1EC]">
               Catatan Pribadi Dilindungi Akun
             </h2>
-            <p className="text-xs sm:text-sm text-[#5A4332] dark:text-[#D6C3AE] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#5B4D42] dark:text-[#B8B3AA] leading-relaxed">
               Masuk ke akun Vaultra untuk menyimpan, menyunting, dan mengakses catatan link pribadi Anda secara aman.
             </p>
           </div>
@@ -413,9 +411,9 @@ export default function QuickLinksPage({
             <button
               type="button"
               onClick={onNavigateLogin}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#26180F] hover:bg-[#472D1C] dark:bg-[#E2B574] dark:hover:bg-[#ECC58D] text-[#FAF4EA] dark:text-[#160E09] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors duration-100 cursor-pointer"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#9B5B22] hover:bg-[#844B1A] text-[#FFFFFF] border border-[#844B1A]/60 dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#121316] dark:border-[#F2D5A3]/70 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors duration-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
             >
-              <LogIn className="w-4 h-4 text-[#E2B574] dark:text-[#160E09]" />
+              <LogIn className="w-4 h-4" />
               <span>Masuk ke Akun</span>
             </button>
           )}
@@ -436,17 +434,16 @@ export default function QuickLinksPage({
         count={totalEntries || entries.length}
         countLabel="Catatan Tersimpan"
         isRefreshing={isRefreshing}
-        texture={WOOD_MEDIA.workbenchStrip}
       />
 
       {/* Single-Input Quick Capture Rail */}
       <section
         ref={captureSectionRef}
         aria-label="Tambah catatan cepat"
-        className={`rounded-2xl bg-[#FFFDF9] dark:bg-[#21150E] border shadow-sm p-3 sm:p-4 transition-colors duration-200 ${
+        className={`rounded-2xl bg-[#FFFDF9] dark:bg-[#1B1E24] border shadow-[0_2px_10px_-3px_rgba(31,20,13,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,244,224,0.06),0_10px_24px_-12px_rgba(0,0,0,0.65)] p-3 sm:p-4 transition-colors duration-200 ${
           isCaptureHighlighted
-            ? 'border-[#8C5A1E] dark:border-[#E2B574] vaultra-capture-pulse'
-            : 'border-[#DDD0BE] dark:border-[#432D1F]'
+            ? 'border-[#9B5B22] dark:border-[#E2B574] vaultra-capture-pulse'
+            : 'border-[#DFD5C6] dark:border-[#2A2E37]'
         }`}
       >
         <form onSubmit={handleCaptureSubmit} className="flex items-stretch gap-1.5 sm:gap-2.5">
@@ -462,7 +459,7 @@ export default function QuickLinksPage({
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Tempel tautan atau tulis catatan..."
             autoComplete="off"
-            className="flex-1 min-w-0 min-h-[46px] px-3 sm:px-4 py-2.5 rounded-xl bg-[#F7F2EA]/75 dark:bg-[#2B1C13] border border-[#8E7458] dark:border-[#9E8264] text-sm text-[#1F140D] dark:text-[#F5EDE0] placeholder-[#6D533E] dark:placeholder-[#BBA289] focus:bg-[#FFFDF9] dark:focus:bg-[#21150E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] focus:border-[#8C5A1E] dark:focus:border-[#E2B574] transition-colors duration-100"
+            className="flex-1 min-w-0 min-h-[46px] px-3 sm:px-4 py-2.5 rounded-xl bg-[#F3ECE2]/65 dark:bg-[#121418] border border-[#C5B6A2] dark:border-[#393E4A] text-sm text-[#1E1713] dark:text-[#F4F1EC] placeholder-[#746457] dark:placeholder-[#8C8984] focus:bg-[#FFFDF9] dark:focus:bg-[#15171B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] focus:border-[#9B5B22] dark:focus:border-[#E2B574] transition-colors duration-100"
           />
           <button
             type="button"
@@ -470,21 +467,21 @@ export default function QuickLinksPage({
             disabled={isSubmitting}
             aria-label="Tempel dari papan klip"
             title="Tempel dari papan klip"
-            className="min-w-[46px] min-h-[46px] px-3 sm:px-4 rounded-xl bg-[#EFE6D8] hover:bg-[#E4D6C2] dark:bg-[#2B1C13] dark:hover:bg-[#3A2517] disabled:opacity-45 disabled:cursor-not-allowed text-[#1F140D] dark:text-[#F5EDE0] border border-[#8E7458] dark:border-[#9E8264] font-semibold text-sm inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer shrink-0 touch-manipulation"
+            className="min-w-[46px] min-h-[46px] px-3 sm:px-4 rounded-xl bg-[#EFE9DF] hover:bg-[#E6D8C5] dark:bg-[#232730] dark:hover:bg-[#2C313D] disabled:opacity-45 disabled:cursor-not-allowed text-[#1E1713] dark:text-[#F4F1EC] border border-[#C5B6A2] dark:border-[#393E4A] font-semibold text-sm inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer shrink-0 touch-manipulation"
           >
-            <ClipboardPaste className="w-4 h-4 text-[#7A4E1D] dark:text-[#E2B574] shrink-0" />
+            <ClipboardPaste className="w-4 h-4 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
             <span className="hidden sm:inline">Tempel</span>
           </button>
           <button
             type="submit"
             disabled={isSubmitting || !draft.trim()}
             aria-label="Tambah catatan"
-            className="min-w-[46px] min-h-[46px] px-3.5 sm:px-5 rounded-xl bg-[#26180F] hover:bg-[#472D1C] dark:bg-[#E2B574] dark:hover:bg-[#EBC68E] disabled:opacity-45 disabled:cursor-not-allowed text-[#FAF4EA] dark:text-[#160E09] border border-[#8C5A1E] dark:border-[#E2B574] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors duration-100 cursor-pointer shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574]"
+            className="min-w-[46px] min-h-[46px] px-3.5 sm:px-5 rounded-xl bg-[#9B5B22] hover:bg-[#844B1A] text-[#FFFFFF] border border-[#844B1A]/60 dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#121316] dark:border-[#F2D5A3]/70 disabled:opacity-45 disabled:cursor-not-allowed font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors duration-100 cursor-pointer shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
           >
             {isSubmitting ? (
-              <Loader2 className="w-5 h-5 animate-spin text-[#E2B574] dark:text-[#160E09]" />
+              <Loader2 className="w-5 h-5 animate-spin" />
             ) : (
-              <Plus className="w-5 h-5 stroke-[2.5] text-[#E2B574] dark:text-[#160E09]" />
+              <Plus className="w-5 h-5 stroke-[2.5]" />
             )}
             <span className="hidden sm:inline">Tambah</span>
           </button>
@@ -492,12 +489,12 @@ export default function QuickLinksPage({
       </section>
 
       {/* Mobile Compact Count Strip (symmetric with DashboardView) */}
-      <div className="sm:hidden flex items-center justify-between text-xs text-[#5A4332] dark:text-[#D6C3AE] px-0.5">
+      <div className="sm:hidden flex items-center justify-between text-xs text-[#5B4D42] dark:text-[#B8B3AA] px-0.5">
         <span className="inline-flex items-center gap-1.5 font-medium">
           {isRefreshing && (
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8C5A1E] dark:text-[#E2B574]" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#9B5B22] dark:text-[#E2B574]" />
           )}
-          <span className="font-mono font-semibold text-[#1F140D] dark:text-[#F5EDE0]">
+          <span className="font-mono font-semibold text-[#1E1713] dark:text-[#F4F1EC]">
             {totalEntries || entries.length}
           </span>
           <span>Catatan Tersimpan</span>
@@ -507,7 +504,7 @@ export default function QuickLinksPage({
       {/* Filter Bar (shown when entries > 3) */}
       {entries.length > 3 && (
         <div className="relative">
-          <Search className="w-4 h-4 text-[#6D533E] dark:text-[#BBA289] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#746457] dark:text-[#8C8984] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <label htmlFor="quicklinks-filter-input" className="sr-only">
             Cari catatan link
           </label>
@@ -517,14 +514,14 @@ export default function QuickLinksPage({
             value={filterQuery}
             onChange={(e) => setFilterQuery(e.target.value)}
             placeholder="Saring catatan atau tautan..."
-            className="w-full min-h-[44px] pl-10 pr-11 py-2 rounded-xl border border-[#8E7458] bg-[#FFFDF9] text-sm text-[#1F140D] placeholder-[#6D533E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:border-[#9E8264] dark:bg-[#21150E] dark:text-[#F5EDE0] dark:placeholder-[#BBA289] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
+            className="w-full min-h-[44px] pl-10 pr-11 py-2 rounded-xl border border-[#C5B6A2] bg-[#FFFDF9] text-sm text-[#1E1713] placeholder-[#746457] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] focus:border-[#9B5B22] dark:border-[#343946] dark:bg-[#1B1E24] dark:text-[#F4F1EC] dark:placeholder-[#8C8984] dark:focus-visible:ring-[#E2B574] dark:focus:border-[#E2B574] transition-colors duration-100"
           />
           {filterQuery && (
             <button
               type="button"
               onClick={() => setFilterQuery('')}
               aria-label="Bersihkan saringan"
-              className="min-w-[44px] min-h-[44px] absolute right-0.5 top-1/2 -translate-y-1/2 rounded-lg text-[#5A4332] hover:text-[#1F140D] dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] inline-flex items-center justify-center cursor-pointer"
+              className="min-w-[44px] min-h-[44px] absolute right-0.5 top-1/2 -translate-y-1/2 rounded-lg text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#B8B3AA] dark:hover:text-[#F4F1EC] dark:hover:bg-[#232730] inline-flex items-center justify-center cursor-pointer transition-colors duration-100"
             >
               <X className="w-4 h-4" />
             </button>
@@ -534,7 +531,7 @@ export default function QuickLinksPage({
 
       {/* Error Alert */}
       {error && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FDF2F2] border border-[#9B2226]/35 text-[#9B2226] dark:bg-[#3B1517] dark:border-[#8C3B3F] dark:text-[#F8B4B4] text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#FDF2F2] border border-[#E4A5A8] text-[#9B2226] dark:bg-[#2D1719] dark:border-[#6B2C30] dark:text-[#F5A8AB] text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
             <span>{error}</span>
@@ -542,7 +539,7 @@ export default function QuickLinksPage({
           <button
             type="button"
             onClick={loadEntries}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#9B2226] hover:bg-[#7E1B1E] text-white dark:bg-[#F8B4B4] dark:text-[#3B1517] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#9B2226] hover:bg-[#7E1B1E] text-white dark:bg-[#F5A8AB] dark:hover:bg-[#F9C6C8] dark:text-[#2D1719] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors duration-100"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Coba Lagi</span>
@@ -552,13 +549,13 @@ export default function QuickLinksPage({
 
       {/* Loading Skeleton */}
       {showInitialSkeleton && (
-        <div className="rounded-2xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] divide-y divide-[#DDD0BE] dark:divide-[#432D1F]" aria-hidden="true">
+        <div className="rounded-2xl bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#DFD5C6] dark:border-[#2A2E37] divide-y divide-[#ECE4D8] dark:divide-[#252932]" aria-hidden="true">
           {[1, 2, 3, 4].map((idx) => (
             <div key={idx} className="px-5 py-4 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#EFE6D8] dark:bg-[#2B1C13]" />
+              <div className="w-8 h-8 rounded-lg bg-[#EFE9DF] dark:bg-[#232730]" />
               <div className="flex-1 space-y-2">
-                <div className="h-3.5 rounded bg-[#EFE6D8] dark:bg-[#2B1C13] w-2/3" />
-                <div className="h-2.5 rounded bg-[#EFE6D8] dark:bg-[#2B1C13] w-1/4" />
+                <div className="h-3.5 rounded bg-[#EFE9DF] dark:bg-[#232730] w-2/3" />
+                <div className="h-2.5 rounded bg-[#EFE9DF] dark:bg-[#232730] w-1/4" />
               </div>
             </div>
           ))}
@@ -567,11 +564,11 @@ export default function QuickLinksPage({
 
       {/* Empty State */}
       {!showInitialSkeleton && !error && groupedEntries.length === 0 && (
-        <section className="rounded-2xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] p-8 text-center space-y-2">
-          <p className="font-display text-base font-semibold text-[#1F140D] dark:text-[#F5EDE0]">
+        <section className="rounded-2xl bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#DFD5C6] dark:border-[#2A2E37] p-8 text-center space-y-2">
+          <p className="font-display text-base font-semibold text-[#1E1713] dark:text-[#F4F1EC]">
             {filterQuery.trim() ? 'Tidak ada catatan yang cocok' : 'Belum ada catatan link'}
           </p>
-          <p className="text-xs sm:text-sm text-[#5A4332] dark:text-[#D6C3AE]">
+          <p className="text-xs sm:text-sm text-[#5B4D42] dark:text-[#B8B3AA]">
             {filterQuery.trim()
               ? 'Coba kata kunci lain atau bersihkan saringan pencarian.'
               : 'Tempel tautan atau tulis catatan singkat pada kolom di atas untuk mulai menyimpan.'}
@@ -586,18 +583,18 @@ export default function QuickLinksPage({
             <section
               key={group.key}
               aria-label={group.title}
-              className="rounded-2xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] shadow-sm overflow-hidden"
+              className="rounded-2xl bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#DFD5C6] dark:border-[#2A2E37] shadow-[0_2px_10px_-3px_rgba(31,20,13,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,244,224,0.06),0_10px_24px_-12px_rgba(0,0,0,0.65)] overflow-hidden"
             >
-              <div className="px-4 py-2.5 sm:px-5 bg-[#F7F2EA] dark:bg-[#2B1C13] border-b border-[#DDD0BE] dark:border-[#432D1F] flex items-center justify-between">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5A4332] dark:text-[#D6C3AE]">
+              <div className="px-4 py-2.5 sm:px-5 bg-[#FAF6EF] dark:bg-[#15171B] border-b border-[#DFD5C6] dark:border-[#2A2E37] flex items-center justify-between">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5B4D42] dark:text-[#B8B3AA]">
                   {group.title}
                 </h2>
-                <span className="font-mono text-[11px] text-[#6D533E] dark:text-[#BBA289]">
+                <span className="font-mono text-[11px] text-[#746457] dark:text-[#8C8984]">
                   {group.items.length}
                 </span>
               </div>
 
-              <ul className="divide-y divide-[#DDD0BE]/85 dark:divide-[#432D1F]">
+              <ul className="divide-y divide-[#ECE4D8] dark:divide-[#252932]">
                 {group.items.map((entry) => (
                   <QuickLinkRow
                     key={entry.id}
@@ -627,12 +624,12 @@ export default function QuickLinksPage({
                 type="button"
                 onClick={loadMoreEntries}
                 disabled={loadingMore}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FFFDF9] hover:bg-[#EFE6D8] dark:bg-[#21150E] dark:hover:bg-[#2B1C13] border border-[#8E7458] dark:border-[#9E8264] text-xs sm:text-sm font-semibold text-[#1F140D] dark:text-[#F5EDE0] inline-flex items-center gap-2 transition-colors duration-100 cursor-pointer disabled:opacity-55"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FFFDF9] hover:bg-[#EFE9DF] dark:bg-[#1B1E24] dark:hover:bg-[#232730] border border-[#C5B6A2] dark:border-[#393E4A] text-xs sm:text-sm font-semibold text-[#1E1713] dark:text-[#F4F1EC] inline-flex items-center gap-2 transition-colors duration-100 cursor-pointer disabled:opacity-55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
               >
                 {loadingMore ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-[#8C5A1E] dark:text-[#E2B574]" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#9B5B22] dark:text-[#E2B574]" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 text-[#8C5A1E] dark:text-[#E2B574]" />
+                  <ChevronDown className="w-4 h-4 text-[#9B5B22] dark:text-[#E2B574]" />
                 )}
                 <span>Muat Lebih Banyak ({entries.length} / {totalEntries})</span>
               </button>

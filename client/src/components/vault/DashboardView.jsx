@@ -4,7 +4,6 @@ import PageHeader from '../layout/PageHeader';
 import ItemCard from './ItemCard';
 import ViewControls from './ViewControls';
 import EmptyState from './EmptyState';
-import { WOOD_MEDIA } from '../../utils/woodTextures';
 
 export default function DashboardView({
   items,
@@ -47,14 +46,13 @@ export default function DashboardView({
         count={isFiltered ? filteredItems.length : totalItems || items.length}
         countLabel={countLabel}
         isRefreshing={isRefreshing}
-        texture={WOOD_MEDIA.atelierBanner}
       />
 
       {/* Search Bar, Privacy Filter & View Controls */}
       <div className="space-y-2.5">
         <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#6D533E] dark:text-[#BBA289] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#746457] dark:text-[#8C8984] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <label htmlFor="vault-search-input" className="sr-only">
               Cari tautan di brankas
             </label>
@@ -65,13 +63,13 @@ export default function DashboardView({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Cari judul tautan, URL, atau pembuat..."
-              className="w-full min-h-[46px] pl-10 pr-12 py-2 rounded-xl border border-[#8E7458] bg-[#FFFDF9] text-sm text-[#1F140D] placeholder-[#6D533E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] focus:border-[#8C5A1E] dark:border-[#9E8264] dark:bg-[#21150E] dark:text-[#F5EDE0] dark:placeholder-[#BBA289] dark:focus-visible:ring-[#E2B574] dark:focus:border-[#E2B574] shadow-xs transition-colors duration-100"
+              className="w-full min-h-[46px] pl-10 pr-12 py-2 rounded-xl border border-[#C5B6A2] bg-[#FFFDF9] text-sm text-[#1E1713] placeholder-[#746457] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] focus:border-[#9B5B22] dark:border-[#343946] dark:bg-[#1B1E24] dark:text-[#F4F1EC] dark:placeholder-[#8C8984] dark:focus-visible:ring-[#E2B574] dark:focus:border-[#E2B574] shadow-xs transition-colors duration-100"
             />
             {searchQuery ? (
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                className="min-w-[44px] min-h-[44px] absolute right-0.5 top-1/2 -translate-y-1/2 rounded-lg text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#2B1C13] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] inline-flex items-center justify-center cursor-pointer transition-colors duration-100"
+                className="min-w-[44px] min-h-[44px] absolute right-0.5 top-1/2 -translate-y-1/2 rounded-lg text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#B8B3AA] dark:hover:text-[#F4F1EC] dark:hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] inline-flex items-center justify-center cursor-pointer transition-colors duration-100"
                 aria-label="Bersihkan pencarian"
               >
                 <X className="w-4 h-4" />
@@ -79,7 +77,7 @@ export default function DashboardView({
             ) : (
               <kbd
                 aria-hidden="true"
-                className="hidden md:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-md border border-[#DDD0BE] dark:border-[#432D1F] bg-[#F7F2EA] dark:bg-[#2B1C13] text-[11px] font-mono font-semibold text-[#6D533E] dark:text-[#BBA289] pointer-events-none select-none"
+                className="hidden md:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-md border border-[#DFD5C6] dark:border-[#2A2E37] bg-[#EFE9DF] dark:bg-[#15171B] text-[11px] font-mono font-semibold text-[#746457] dark:text-[#8C8984] pointer-events-none select-none"
               >
                 /
               </kbd>
@@ -91,7 +89,7 @@ export default function DashboardView({
               <div
                 role="group"
                 aria-label="Filter visibilitas tautan"
-                className="inline-flex items-center p-0.5 rounded-xl bg-[#EFE6D8] dark:bg-[#2B1C13] border border-[#8E7458]/75 dark:border-[#9E8264]/75 shrink-0"
+                className="inline-flex items-center p-0.5 rounded-xl bg-[#EFE9DF] dark:bg-[#15171B] border border-[#D8CBB8] dark:border-[#2A2E37] shrink-0"
               >
                 {[
                   { id: 'all', label: 'Semua' },
@@ -103,10 +101,10 @@ export default function DashboardView({
                     type="button"
                     onClick={() => onPrivacyFilterChange(opt.id)}
                     aria-pressed={privacyFilter === opt.id}
-                    className={`min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] ${
+                    className={`min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] ${
                       privacyFilter === opt.id
-                        ? 'bg-[#26180F] text-[#FAF4EA] dark:bg-[#E2B574] dark:text-[#160E09] shadow-xs'
-                        : 'text-[#5A4332] hover:text-[#1F140D] hover:bg-[#FFFDF9]/80 dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#21150E]/80'
+                        ? 'bg-[#E6D8C5] text-[#5C3410] border border-[#C9A882]/80 dark:bg-[#252A34] dark:text-[#F4F1EC] dark:border-[#E2B574]/45 shadow-xs'
+                        : 'border border-transparent text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#FFFDF9]/80 dark:text-[#B8B3AA] dark:hover:text-[#F4F1EC] dark:hover:bg-[#1E222A]'
                     }`}
                   >
                     {opt.label}
@@ -125,12 +123,12 @@ export default function DashboardView({
         </div>
 
         {/* Mobile Compact Count Strip */}
-        <div className="sm:hidden flex items-center justify-between text-xs text-[#5A4332] dark:text-[#D6C3AE] px-0.5">
+        <div className="sm:hidden flex items-center justify-between text-xs text-[#5B4D42] dark:text-[#B8B3AA] px-0.5">
           <span className="inline-flex items-center gap-1.5 font-medium">
             {isRefreshing && (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8C5A1E] dark:text-[#E2B574]" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#9B5B22] dark:text-[#E2B574]" />
             )}
-            <span className="font-mono font-semibold text-[#1F140D] dark:text-[#F5EDE0]">
+            <span className="font-mono font-semibold text-[#1E1713] dark:text-[#F4F1EC]">
               {isFiltered ? filteredItems.length : totalItems || items.length}
             </span>
             <span>{countLabel}</span>
@@ -140,7 +138,7 @@ export default function DashboardView({
 
       {/* Non-destructive Error Banner */}
       {error && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FDF2F2] border border-[#9B2226]/35 text-[#9B2226] dark:bg-[#3B1517] dark:border-[#8C3B3F] dark:text-[#F8B4B4] text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#FDF2F2] border border-[#E4A5A8] text-[#9B2226] dark:bg-[#2D1719] dark:border-[#6B2C30] dark:text-[#F5A8AB] text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
             <span>{error}</span>
@@ -148,7 +146,7 @@ export default function DashboardView({
           <button
             type="button"
             onClick={onRetry}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#9B2226] hover:bg-[#7E1B1E] text-white dark:bg-[#F8B4B4] dark:hover:bg-[#FCD2D2] dark:text-[#3B1517] text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B2226] dark:focus-visible:ring-[#F8B4B4] transition-colors duration-100 cursor-pointer shrink-0 touch-manipulation"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#9B2226] hover:bg-[#7E1B1E] text-white dark:bg-[#F5A8AB] dark:hover:bg-[#F9C6C8] dark:text-[#2D1719] text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B2226] dark:focus-visible:ring-[#F5A8AB] transition-colors duration-100 cursor-pointer shrink-0 touch-manipulation"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Coba Lagi</span>
@@ -159,8 +157,8 @@ export default function DashboardView({
       {/* Geometry-matched Initial Skeleton */}
       {showInitialSkeleton && (
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-sm font-medium text-[#5A4332] dark:text-[#D6C3AE]">
-            <Loader2 className="w-4 h-4 animate-spin text-[#8C5A1E] dark:text-[#E2B574]" />
+          <div className="flex items-center gap-2 text-sm font-medium text-[#5B4D42] dark:text-[#B8B3AA]">
+            <Loader2 className="w-4 h-4 animate-spin text-[#9B5B22] dark:text-[#E2B574]" />
             <span>Memuat tautan brankas...</span>
           </div>
           <div
@@ -176,13 +174,13 @@ export default function DashboardView({
                 key={idx}
                 className={
                   viewMode === 'list'
-                    ? 'h-16 rounded-xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] px-4 flex items-center gap-3'
-                    : 'h-44 rounded-2xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] p-5 flex flex-col justify-between'
+                    ? 'h-16 rounded-xl bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#DFD5C6] dark:border-[#2A2E37] px-4 flex items-center gap-3'
+                    : 'h-44 rounded-2xl bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#DFD5C6] dark:border-[#2A2E37] p-5 flex flex-col justify-between'
                 }
               >
                 <div className="space-y-2.5 flex-1">
-                  <div className="h-4 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-md w-3/4" />
-                  <div className="h-3 bg-[#EFE6D8] dark:bg-[#2B1C13] rounded-md w-1/2" />
+                  <div className="h-4 bg-[#EFE9DF] dark:bg-[#232730] rounded-md w-3/4" />
+                  <div className="h-3 bg-[#EFE9DF] dark:bg-[#232730] rounded-md w-1/2" />
                 </div>
               </div>
             ))}
@@ -228,16 +226,16 @@ export default function DashboardView({
                 type="button"
                 onClick={onLoadMore}
                 disabled={loadingMore}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FFFDF9] hover:bg-[#EFE6D8] dark:bg-[#21150E] dark:hover:bg-[#2B1C13] border border-[#8E7458] dark:border-[#9E8264] text-xs sm:text-sm font-semibold text-[#1F140D] dark:text-[#F5EDE0] inline-flex items-center gap-2 transition-colors duration-100 cursor-pointer disabled:opacity-55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574]"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FFFDF9] hover:bg-[#EFE9DF] dark:bg-[#1B1E24] dark:hover:bg-[#232730] border border-[#C5B6A2] dark:border-[#393E4A] text-xs sm:text-sm font-semibold text-[#1E1713] dark:text-[#F4F1EC] inline-flex items-center gap-2 transition-colors duration-100 cursor-pointer disabled:opacity-55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
               >
                 {loadingMore ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin text-[#8C5A1E] dark:text-[#E2B574]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[#9B5B22] dark:text-[#E2B574]" />
                     <span>Memuat tautan lainnya...</span>
                   </>
                 ) : (
                   <>
-                    <ChevronDown className="w-4 h-4 text-[#8C5A1E] dark:text-[#E2B574]" />
+                    <ChevronDown className="w-4 h-4 text-[#9B5B22] dark:text-[#E2B574]" />
                     <span>Muat Lebih Banyak ({items.length} / {totalItems})</span>
                   </>
                 )}

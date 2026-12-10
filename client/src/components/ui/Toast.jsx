@@ -120,15 +120,15 @@ export default function Toast({
       <div
         className={`relative overflow-hidden flex items-center justify-between gap-2.5 pl-4 pr-2 py-2.5 rounded-xl shadow-lg border text-sm font-medium ${
           isSuccess
-            ? 'bg-[#26180F] text-[#FAF4EA] border-[#B48248]/60 dark:bg-[#2B1C13] dark:text-[#F5EDE0] dark:border-[#E2B574]/50'
-            : 'bg-[#FDF2F2] text-[#9B2226] border-[#E4A5A8] dark:bg-[#3B1517] dark:text-[#F8B4B4] dark:border-[#8C3B3F]'
+            ? 'bg-[#1E1713] text-[#F4F1EC] border-[#9B5B22]/55 dark:bg-[#1B1E24] dark:text-[#F4F1EC] dark:border-[#393E4A] dark:shadow-[inset_0_1px_0_rgba(255,244,224,0.08),0_12px_32px_-8px_rgba(0,0,0,0.8)]'
+            : 'bg-[#FDF2F2] text-[#9B2226] border-[#E4A5A8] dark:bg-[#2D1719] dark:text-[#F5A8AB] dark:border-[#6B2C30]'
         }`}
       >
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           {isSuccess ? (
-            <CheckCircle2 className="w-4 h-4 text-[#E2B574] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#6CC496] shrink-0" />
           ) : (
-            <AlertCircle className="w-4 h-4 text-[#9B2226] dark:text-[#F8B4B4] shrink-0" />
+            <AlertCircle className="w-4 h-4 text-[#9B2226] dark:text-[#F5A8AB] shrink-0" />
           )}
           <span className="leading-snug break-words">{message}</span>
         </div>
@@ -140,8 +140,8 @@ export default function Toast({
               onClick={handleActionClick}
               className={`min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-100 cursor-pointer touch-manipulation ${
                 isSuccess
-                  ? 'text-[#160E09] bg-[#E2B574] hover:bg-[#ECC58D] focus-visible:outline-[#FAF4EA]'
-                  : 'text-white bg-[#9B2226] hover:bg-[#7E1B1E] dark:text-[#3B1517] dark:bg-[#F8B4B4] dark:hover:bg-[#FCD2D2]'
+                  ? 'text-[#121316] bg-[#E2B574] hover:bg-[#ECC68E] focus-visible:outline-[#F4F1EC]'
+                  : 'text-white bg-[#9B2226] hover:bg-[#7E1B1E] dark:text-[#2D1719] dark:bg-[#F5A8AB] dark:hover:bg-[#F9C6C8]'
               }`}
             >
               {actionLabel}
@@ -153,8 +153,8 @@ export default function Toast({
             onClick={handleClose}
             className={`min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center shrink-0 transition-colors duration-100 cursor-pointer touch-manipulation ${
               isSuccess
-                ? 'text-[#F3DEC0] hover:text-[#FAF4EA] hover:bg-white/10 focus-visible:outline-[#E2B574]'
-                : 'text-[#9B2226] hover:bg-[#9B2226]/10 dark:text-[#F8B4B4] dark:hover:bg-white/10'
+                ? 'text-[#B8B3AA] hover:text-[#F4F1EC] hover:bg-white/10 focus-visible:outline-[#E2B574]'
+                : 'text-[#9B2226] hover:bg-[#9B2226]/10 dark:text-[#F5A8AB] dark:hover:bg-white/10'
             }`}
             aria-label="Tutup notifikasi"
           >
@@ -163,10 +163,10 @@ export default function Toast({
         </div>
 
         {/* Progress Bar */}
-        <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-black/15 dark:bg-white/10 overflow-hidden">
+        <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-black/20 dark:bg-white/10 overflow-hidden">
           <div
             ref={progressBarRef}
-            className={`h-full w-full origin-left ${isSuccess ? 'bg-[#E2B574]' : 'bg-[#9B2226] dark:bg-[#F8B4B4]'}`}
+            className={`h-full w-full origin-left ${isSuccess ? 'bg-[#E2B574]' : 'bg-[#9B2226] dark:bg-[#F5A8AB]'}`}
             style={{ transform: 'scaleX(1)', willChange: 'transform' }}
           />
         </div>

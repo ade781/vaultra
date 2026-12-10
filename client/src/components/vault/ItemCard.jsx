@@ -8,12 +8,9 @@ import {
   Check,
   ExternalLink,
 } from 'lucide-react';
-import { getWoodPlank } from '../../utils/woodTextures';
 import { copyToClipboardSafe } from '../../utils/clipboardHelper';
 import { getSafeHref, formatDisplayUrl } from '../../utils/urlValidation';
 import { getDomainMeta, HighlightText } from '../../utils/linkHelpers';
-
-const WOOD_SCRIM = 'linear-gradient(rgba(28, 17, 10, 0.56), rgba(34, 20, 11, 0.78))';
 
 function formatCompactDate(dateString) {
   if (!dateString) return '-';
@@ -47,10 +44,9 @@ const ItemCard = React.memo(function ItemCard({
   }, []);
 
   const isPrivate = Boolean(item.isPrivate);
-  const woodTexture = getWoodPlank(item.id || item.title || 0);
   const safeHref = getSafeHref(item.url);
   const displayUrl = formatDisplayUrl(item.url);
-  const { Icon: DomainIcon, label: domainLabel } = getDomainMeta(item.url);
+  const { Icon: DomainIcon, label: domainLabel, toneClass: domainToneClass } = getDomainMeta(item.url);
 
   const copyToClipboard = async (text, key, notifyMessage = null) => {
     if (!text) return;
@@ -69,20 +65,9 @@ const ItemCard = React.memo(function ItemCard({
 
   if (variant === 'list') {
     return (
-      <article className="group relative flex items-center gap-3 sm:gap-4 rounded-xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] hover:border-[#8C5A1E] dark:hover:border-[#E2B574] focus-within:ring-2 focus-within:ring-[#8C5A1E] dark:focus-within:ring-[#E2B574] focus-within:ring-offset-2 focus-within:ring-offset-[#F7F2EA] dark:focus-within:ring-offset-[#160E09] shadow-xs hover:shadow-md hover:shadow-[#26180F]/10 dark:hover:shadow-black/35 transition-[box-shadow,border-color] duration-150 overflow-hidden pl-0 pr-3 sm:pr-4 py-2.5 sm:py-3">
+      <article className="group relative flex items-center gap-3 sm:gap-4 rounded-xl bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#DFD5C6] dark:border-[#2A2E37] hover:border-[#9B5B22]/60 dark:hover:border-[#E2B574]/55 focus-within:ring-2 focus-within:ring-[#9B5B22] dark:focus-within:ring-[#E2B574] focus-within:ring-offset-2 focus-within:ring-offset-[#F3EEE6] dark:focus-within:ring-offset-[#0F1114] shadow-[0_2px_8px_-3px_rgba(31,20,13,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,244,224,0.05),0_8px_20px_-12px_rgba(0,0,0,0.6)] hover:shadow-[0_6px_18px_-8px_rgba(31,20,13,0.12)] dark:hover:shadow-[inset_0_1px_0_rgba(255,244,224,0.08),0_12px_24px_-12px_rgba(0,0,0,0.75)] transition-[box-shadow,border-color] duration-150 overflow-hidden px-3.5 sm:px-4 py-2.5 sm:py-3">
         <div
-          aria-hidden="true"
-          className="w-1.5 self-stretch shrink-0 opacity-90 group-hover:opacity-100 transition-opacity duration-150"
-          style={{
-            backgroundColor: '#3B2314',
-            backgroundImage: `${WOOD_SCRIM}, url(${woodTexture})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        />
-
-        <div
-          className="w-9 h-9 rounded-lg bg-[#EFE6D8] dark:bg-[#2B1C13] border border-[#DDD0BE] dark:border-[#432D1F] flex items-center justify-center shrink-0 text-[#8C5A1E] dark:text-[#E2B574]"
+          className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${domainToneClass}`}
           title={domainLabel}
           aria-hidden="true"
         >
@@ -91,7 +76,7 @@ const ItemCard = React.memo(function ItemCard({
 
         <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
           <div className="min-w-0 flex-1">
-            <h3 className="font-display text-sm sm:text-[15px] font-semibold text-[#1F140D] dark:text-[#F5EDE0] group-hover:text-[#7A4E1D] dark:group-hover:text-[#E2B574] transition-colors duration-100 truncate leading-snug">
+            <h3 className="font-display text-sm sm:text-[15px] font-semibold text-[#1E1713] dark:text-[#F4F1EC] group-hover:text-[#9B5B22] dark:group-hover:text-[#E2B574] transition-colors duration-100 truncate leading-snug">
               <button
                 type="button"
                 onClick={() => onClick(item)}
@@ -103,7 +88,7 @@ const ItemCard = React.memo(function ItemCard({
             {item.url && (
               <p
                 title={item.url}
-                className="font-mono text-[11px] sm:text-xs text-[#7A4E1D] dark:text-[#E2B574] truncate mt-0.5"
+                className="font-mono text-[11px] sm:text-xs text-[#345C84] dark:text-[#7AA7D4] truncate mt-0.5"
               >
                 <HighlightText text={displayUrl} query={searchQuery} />
               </p>
@@ -113,7 +98,7 @@ const ItemCard = React.memo(function ItemCard({
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
             {isPrivate && (
               <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#FEF6E6] text-[#8A4B08] border border-[#DFB975] dark:bg-[#3A2609] dark:text-[#FDE68A] dark:border-[#9E7022]"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F8EAE6] text-[#9A422B] border border-[#E4BFB4] dark:bg-[#2D1D19] dark:text-[#E59A84] dark:border-[#5C362C]"
                 title={item.sharedWith ? `Tautan privat dibagikan ke @${item.sharedWith}` : 'Tautan privat'}
               >
                 <Lock className="w-3 h-3 stroke-[2.2] shrink-0" />
@@ -121,7 +106,7 @@ const ItemCard = React.memo(function ItemCard({
               </span>
             )}
 
-            <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-[#6D533E] dark:text-[#BBA289] font-mono">
+            <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-[#746457] dark:text-[#8C8984] font-mono">
               {formatCompactDate(item.createdAt)}
             </span>
           </div>
@@ -132,12 +117,12 @@ const ItemCard = React.memo(function ItemCard({
             <button
               type="button"
               onClick={() => copyToClipboard(item.url, 'link_url', 'Tautan tersalin')}
-              className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#FAF6F0] dark:bg-[#2B1C13] border border-[#8E7458]/80 dark:border-[#9E8264]/80 text-[#5A4332] dark:text-[#D6C3AE] hover:text-[#1F140D] dark:hover:text-[#F5EDE0] hover:bg-[#EFE6D8] dark:hover:bg-[#3A2517] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#D5C9B8] dark:border-[#323743] text-[#5B4D42] dark:text-[#B8B3AA] hover:text-[#1E1713] dark:hover:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
               title="Salin tautan"
               aria-label={`Salin tautan ${item.title || ''}`}
             >
               {copiedKey === 'link_url' ? (
-                <Check className="w-4 h-4 text-[#1B5E38] dark:text-[#A7F3D0] stroke-[2.5]" />
+                <Check className="w-4 h-4 text-[#1F5E3F] dark:text-[#6CC496] stroke-[2.5]" />
               ) : (
                 <Copy className="w-4 h-4" />
               )}
@@ -148,7 +133,7 @@ const ItemCard = React.memo(function ItemCard({
                 href={safeHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#8C5A1E] hover:bg-[#7A4E1D] text-[#FFFFFF] border border-[#7A4E1D] dark:bg-[#E2B574] dark:hover:bg-[#EBC48A] dark:text-[#160E09] dark:border-[#F3DEC0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#E7EFF7] hover:bg-[#345C84] text-[#345C84] hover:text-[#FFFFFF] border border-[#C4D6E8] hover:border-[#345C84] dark:bg-[#1A2532] dark:hover:bg-[#7AA7D4] dark:text-[#7AA7D4] dark:hover:text-[#0F1114] dark:border-[#2E435A] dark:hover:border-[#7AA7D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
                 title="Buka tautan di tab baru"
                 aria-label={`Buka tautan ${item.title || ''} di tab baru`}
               >
@@ -162,33 +147,21 @@ const ItemCard = React.memo(function ItemCard({
   }
 
   return (
-    <article className="group relative flex flex-col justify-between rounded-2xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] hover:border-[#8C5A1E] dark:hover:border-[#E2B574] focus-within:ring-2 focus-within:ring-[#8C5A1E] dark:focus-within:ring-[#E2B574] focus-within:ring-offset-2 focus-within:ring-offset-[#F7F2EA] dark:focus-within:ring-offset-[#160E09] focus-within:border-[#8C5A1E] dark:focus-within:border-[#E2B574] shadow-sm hover:shadow-lg hover:shadow-[#26180F]/10 dark:hover:shadow-black/40 hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 overflow-hidden">
-      {/* Top Hardwood Accent Strip */}
-      <div
-        aria-hidden="true"
-        className="h-1.5 w-full opacity-90 group-hover:opacity-100 transition-opacity duration-150"
-        style={{
-          backgroundColor: '#3B2314',
-          backgroundImage: `${WOOD_SCRIM}, url(${woodTexture})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      />
-
+    <article className="group relative flex flex-col justify-between rounded-2xl bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#DFD5C6] dark:border-[#2A2E37] hover:border-[#9B5B22]/60 dark:hover:border-[#E2B574]/55 focus-within:ring-2 focus-within:ring-[#9B5B22] dark:focus-within:ring-[#E2B574] focus-within:ring-offset-2 focus-within:ring-offset-[#F3EEE6] dark:focus-within:ring-offset-[#0F1114] focus-within:border-[#9B5B22] dark:focus-within:border-[#E2B574] shadow-[0_2px_10px_-3px_rgba(31,20,13,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,244,224,0.06),0_10px_24px_-12px_rgba(0,0,0,0.65)] hover:shadow-[0_10px_24px_-10px_rgba(31,20,13,0.14)] dark:hover:shadow-[inset_0_1px_0_rgba(255,244,224,0.08),0_14px_30px_-12px_rgba(0,0,0,0.75)] hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 overflow-hidden">
       {/* Card Body */}
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
         <div>
           <div className="flex items-start justify-between gap-2.5">
             <div className="flex items-start gap-2.5 min-w-0">
               <span
-                className="mt-0.5 w-7 h-7 rounded-lg bg-[#EFE6D8] dark:bg-[#2B1C13] border border-[#DDD0BE] dark:border-[#432D1F] flex items-center justify-center shrink-0 text-[#8C5A1E] dark:text-[#E2B574]"
+                className={`mt-0.5 w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${domainToneClass}`}
                 title={domainLabel}
                 aria-hidden="true"
               >
-                <DomainIcon className="w-3.5 h-3.5" />
+                <DomainIcon className="w-4 h-4" />
               </span>
 
-              <h3 className="font-display text-base font-semibold text-[#1F140D] dark:text-[#F5EDE0] group-hover:text-[#7A4E1D] dark:group-hover:text-[#E2B574] transition-colors duration-100 line-clamp-2 leading-snug min-w-0">
+              <h3 className="font-display text-base font-semibold text-[#1E1713] dark:text-[#F4F1EC] group-hover:text-[#9B5B22] dark:group-hover:text-[#E2B574] transition-colors duration-100 line-clamp-2 leading-snug min-w-0">
                 <button
                   type="button"
                   onClick={() => onClick(item)}
@@ -202,7 +175,7 @@ const ItemCard = React.memo(function ItemCard({
             {/* Only highlight Private status (Public is the clean default) */}
             {isPrivate && (
               <span
-                className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#FEF6E6] text-[#8A4B08] border border-[#DFB975] dark:bg-[#3A2609] dark:text-[#FDE68A] dark:border-[#9E7022]"
+                className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F8EAE6] text-[#9A422B] border border-[#E4BFB4] dark:bg-[#2D1D19] dark:text-[#E59A84] dark:border-[#5C362C]"
                 title={item.sharedWith ? `Tautan privat dibagikan ke @${item.sharedWith}` : 'Tautan privat'}
               >
                 <Lock className="w-3 h-3 stroke-[2.2] shrink-0" />
@@ -212,19 +185,19 @@ const ItemCard = React.memo(function ItemCard({
           </div>
 
           {isPrivate && item.sharedWith && (
-            <div className="inline-flex items-center gap-1.5 mt-2 px-2 py-0.5 rounded-md bg-[#EFE6D8] dark:bg-[#2B1C13] text-[#5A4332] dark:text-[#D6C3AE] text-[11px] font-medium border border-[#DDD0BE] dark:border-[#432D1F]">
-              <Share2 className="w-3 h-3 text-[#8C5A1E] dark:text-[#E2B574] shrink-0" />
-              <span className="font-mono text-[#1F140D] dark:text-[#F5EDE0]">
+            <div className="inline-flex items-center gap-1.5 mt-2.5 px-2 py-0.5 rounded-md bg-[#EFE9DF] dark:bg-[#232730] text-[#5B4D42] dark:text-[#B8B3AA] text-[11px] font-medium border border-[#DFD5C6] dark:border-[#323743]">
+              <Share2 className="w-3 h-3 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
+              <span className="font-mono text-[#1E1713] dark:text-[#F4F1EC]">
                 @{item.sharedWith}
               </span>
             </div>
           )}
 
           {item.url && (
-            <div className="mt-3 flex items-center justify-between gap-2 pt-2.5 border-t border-[#EFE6D8] dark:border-[#2B1C13]">
+            <div className="mt-3 px-2.5 py-2 rounded-xl bg-[#F3ECE2]/90 dark:bg-[#121418] border border-[#E5DBC9] dark:border-[#252932] flex items-center justify-between gap-2">
               <span
                 title={item.url}
-                className="font-mono text-xs text-[#7A4E1D] dark:text-[#E2B574] truncate min-w-0"
+                className="font-mono text-xs text-[#345C84] dark:text-[#7AA7D4] truncate min-w-0"
               >
                 <HighlightText text={displayUrl} query={searchQuery} />
               </span>
@@ -233,12 +206,12 @@ const ItemCard = React.memo(function ItemCard({
                 <button
                   type="button"
                   onClick={() => copyToClipboard(item.url, 'link_url', 'Tautan tersalin')}
-                  className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#FAF6F0] dark:bg-[#2B1C13] border border-[#8E7458]/80 dark:border-[#9E8264]/80 text-[#5A4332] dark:text-[#D6C3AE] hover:text-[#1F140D] dark:hover:text-[#F5EDE0] hover:bg-[#EFE6D8] dark:hover:bg-[#3A2517] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#D5C9B8] dark:border-[#323743] text-[#5B4D42] dark:text-[#B8B3AA] hover:text-[#1E1713] dark:hover:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
                   title="Salin tautan"
                   aria-label={`Salin tautan ${item.title || ''}`}
                 >
                   {copiedKey === 'link_url' ? (
-                    <Check className="w-4 h-4 text-[#1B5E38] dark:text-[#A7F3D0] stroke-[2.5]" />
+                    <Check className="w-4 h-4 text-[#1F5E3F] dark:text-[#6CC496] stroke-[2.5]" />
                   ) : (
                     <Copy className="w-4 h-4" />
                   )}
@@ -249,7 +222,7 @@ const ItemCard = React.memo(function ItemCard({
                     href={safeHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#8C5A1E] hover:bg-[#7A4E1D] text-[#FFFFFF] border border-[#7A4E1D] dark:bg-[#E2B574] dark:hover:bg-[#EBC48A] dark:text-[#160E09] dark:border-[#F3DEC0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
+                    className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#E7EFF7] hover:bg-[#345C84] text-[#345C84] hover:text-[#FFFFFF] border border-[#C4D6E8] hover:border-[#345C84] dark:bg-[#1A2532] dark:hover:bg-[#7AA7D4] dark:text-[#7AA7D4] dark:hover:text-[#0F1114] dark:border-[#2E435A] dark:hover:border-[#7AA7D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
                     title="Buka tautan di tab baru"
                     aria-label={`Buka tautan ${item.title || ''} di tab baru`}
                   >
@@ -262,16 +235,16 @@ const ItemCard = React.memo(function ItemCard({
         </div>
 
         {/* Footer Metadata */}
-        <div className="pt-2.5 border-t border-[#DDD0BE]/80 dark:border-[#432D1F] flex items-center justify-between gap-2 text-xs text-[#6D533E] dark:text-[#BBA289]">
+        <div className="pt-2.5 border-t border-[#ECE4D8] dark:border-[#252932] flex items-center justify-between gap-2 text-xs text-[#746457] dark:text-[#8C8984]">
           <div className="flex items-center gap-1.5 font-medium min-w-0">
-            <User className="w-3.5 h-3.5 text-[#8C5A1E] dark:text-[#E2B574] shrink-0" />
-            <span className="truncate text-[#1F140D] dark:text-[#F5EDE0]">
+            <User className="w-3.5 h-3.5 text-[#9B5B22]/85 dark:text-[#E2B574]/80 shrink-0" />
+            <span className="truncate text-[#5B4D42] dark:text-[#B8B3AA]">
               <HighlightText text={item.creator || 'Anonim'} query={searchQuery} />
             </span>
           </div>
 
-          <div className="flex items-center gap-1 text-[#6D533E] dark:text-[#BBA289] shrink-0">
-            <Clock className="w-3.5 h-3.5 text-[#8C5A1E] dark:text-[#E2B574] shrink-0" />
+          <div className="flex items-center gap-1 text-[#746457] dark:text-[#8C8984] shrink-0">
+            <Clock className="w-3.5 h-3.5 text-[#746457] dark:text-[#8C8984] shrink-0" />
             <time dateTime={item.createdAt} className="font-mono text-[11px] whitespace-nowrap">
               {formatCompactDate(item.createdAt)}
             </time>

@@ -9,7 +9,6 @@ import {
   Users,
 } from 'lucide-react';
 import VaultraLogo from '../ui/VaultraLogo';
-import { WOOD_MEDIA } from '../../utils/woodTextures';
 
 const VIEW_META = {
   dashboard: { title: 'Beranda Brankas', icon: LayoutGrid },
@@ -29,24 +28,14 @@ export default function Navbar({
   const SectionIcon = meta.icon;
 
   return (
-    <header className="sticky top-0 z-30 bg-[#FFFDF9] dark:bg-[#21150E] border-b border-[#DDD0BE] dark:border-[#432D1F] shadow-xs">
-      <div
-        aria-hidden="true"
-        className="absolute bottom-0 left-0 right-0 h-1 opacity-85 dark:opacity-65 pointer-events-none"
-        style={{
-          backgroundImage: `url(${WOOD_MEDIA.cedar})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      />
-
+    <header className="sticky top-0 z-30 bg-[#F7F3EC] dark:bg-[#15171B] border-b border-[#DFD5C6] dark:border-[#2A2E37]">
       <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
         {/* Left: Mobile Drawer Toggle + Clean Active Page Context */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={onToggleSidebar}
-            className="min-w-[44px] min-h-[44px] -ml-1.5 rounded-xl text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#2B1C13] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] md:hidden flex items-center justify-center cursor-pointer transition-colors duration-100 touch-manipulation shrink-0"
+            className="min-w-[44px] min-h-[44px] -ml-1.5 rounded-xl text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EAE2D6] dark:text-[#B8B3AA] dark:hover:text-[#F4F1EC] dark:hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] md:hidden flex items-center justify-center cursor-pointer transition-colors duration-100 touch-manipulation shrink-0"
             aria-label="Buka menu navigasi"
           >
             <Menu className="w-5 h-5 stroke-[2.2]" />
@@ -55,20 +44,20 @@ export default function Navbar({
           <div className="flex md:hidden items-center gap-2 min-w-0">
             <VaultraLogo variant="icon" size={32} className="shrink-0" />
             <div className="min-w-0">
-              <span className="font-display text-sm font-bold tracking-tight text-[#1F140D] dark:text-[#F5EDE0] block leading-tight truncate">
+              <span className="font-display text-sm font-bold tracking-tight text-[#1E1713] dark:text-[#F4F1EC] block leading-tight truncate">
                 Vaultra
               </span>
-              <span className="text-[11px] font-medium text-[#6D533E] dark:text-[#BBA289] block leading-tight truncate">
+              <span className="text-[11px] font-medium text-[#746457] dark:text-[#8C8984] block leading-tight truncate">
                 {meta.title}
               </span>
             </div>
           </div>
 
           <div className="hidden md:flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#EFE6D8] dark:bg-[#2B1C13] border border-[#DDD0BE] dark:border-[#432D1F] flex items-center justify-center shrink-0">
-              <SectionIcon className="w-4 h-4 text-[#8C5A1E] dark:text-[#E2B574]" />
+            <div className="w-8 h-8 rounded-lg bg-[#EFE9DF] dark:bg-[#1E222A] border border-[#DFD5C6] dark:border-[#2A2E37] flex items-center justify-center shrink-0">
+              <SectionIcon className="w-4 h-4 text-[#9B5B22] dark:text-[#E2B574]" />
             </div>
-            <span className="font-display text-sm lg:text-base font-bold tracking-tight text-[#1F140D] dark:text-[#F5EDE0] truncate">
+            <span className="font-display text-sm lg:text-base font-bold tracking-tight text-[#1E1713] dark:text-[#F4F1EC] truncate">
               {meta.title}
             </span>
           </div>
@@ -81,14 +70,14 @@ export default function Navbar({
               type="button"
               onClick={onToggleTheme}
               aria-pressed={isDark}
-              title={isDark ? 'Mode Kertas Hangat' : 'Mode Walnut Gelap'}
-              aria-label={isDark ? 'Beralih ke Mode Kertas Hangat' : 'Beralih ke Mode Walnut Gelap'}
-              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#EFE6D8] hover:bg-[#DDD0BE]/80 text-[#5A4332] hover:text-[#1F140D] border border-[#8E7458]/70 dark:bg-[#2B1C13] dark:hover:bg-[#3A2517] dark:text-[#E2B574] dark:hover:text-[#F5EDE0] dark:border-[#9E8264]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
+              title={isDark ? 'Mode Linen Hangat' : 'Mode Obsidian Gelap'}
+              aria-label={isDark ? 'Beralih ke Mode Linen Hangat' : 'Beralih ke Mode Obsidian Gelap'}
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#EFE9DF] hover:bg-[#E5DCCF] border border-[#D3C6B4] text-[#5B4D42] hover:text-[#1E1713] dark:bg-[#1E222A] dark:hover:bg-[#262B36] dark:border-[#323743] dark:text-[#E2B574] dark:hover:text-[#F4F1EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
             >
               {isDark ? (
                 <Sun className="w-4 h-4 text-[#E2B574]" />
               ) : (
-                <Moon className="w-4 h-4 text-[#8C5A1E]" />
+                <Moon className="w-4 h-4 text-[#5B4D42]" />
               )}
             </button>
           )}
@@ -98,17 +87,10 @@ export default function Navbar({
               type="button"
               onClick={onOpenAddModal}
               aria-label="Tambah tautan ke brankas"
-              className="hidden md:inline-flex relative min-w-[44px] min-h-[44px] items-center justify-center gap-1.5 px-3.5 lg:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#FAF4EA] bg-[#26180F] dark:bg-[#E2B574] dark:hover:bg-[#ECC58D] dark:text-[#160E09] overflow-hidden border border-[#E2B574]/60 dark:border-[#F3DEC0] shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-[transform,box-shadow,background-color] duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#FFFDF9] dark:focus-visible:ring-offset-[#21150E]"
+              className="hidden md:inline-flex min-w-[44px] min-h-[44px] items-center justify-center gap-1.5 px-3.5 lg:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#9B5B22] hover:bg-[#844B1A] text-[#FFFFFF] border border-[#844B1A]/60 dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#121316] dark:border-[#F2D5A3]/70 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-[transform,box-shadow,background-color] duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#F7F3EC] dark:focus-visible:ring-offset-[#15171B]"
             >
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 dark:hidden bg-cover bg-center pointer-events-none"
-                style={{
-                  backgroundImage: `linear-gradient(rgba(38, 24, 15, 0.78), rgba(31, 20, 13, 0.90)), url(${WOOD_MEDIA.grainWalnut})`,
-                }}
-              />
-              <Plus className="relative z-10 w-4 h-4 stroke-[2.5] text-[#E2B574] dark:text-[#160E09]" />
-              <span className="relative z-10 whitespace-nowrap">Tambah Tautan</span>
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span className="whitespace-nowrap">Tambah Tautan</span>
             </button>
           )}
         </div>

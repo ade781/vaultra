@@ -10,7 +10,6 @@ import {
   BookmarkPlus,
 } from 'lucide-react';
 import VaultraLogo from '../ui/VaultraLogo';
-import { WOOD_MEDIA } from '../../utils/woodTextures';
 
 const BASE_NAV_ITEMS = [
   { id: 'dashboard', label: 'Beranda Brankas', icon: LayoutGrid },
@@ -64,7 +63,7 @@ export default function Sidebar({
     <>
       {isOpenMobile && (
         <div
-          className="fixed inset-0 z-40 bg-[#1F140D]/60 dark:bg-black/75 md:hidden"
+          className="fixed inset-0 z-40 bg-[#1E1713]/50 dark:bg-black/75 md:hidden"
           onClick={onCloseMobile}
           aria-hidden="true"
         />
@@ -72,28 +71,21 @@ export default function Sidebar({
 
       <aside
         aria-label="Navigasi utama Vaultra"
-        className={`fixed md:sticky top-0 left-0 z-40 h-[100dvh] w-68 bg-[#F7F2EA] dark:bg-[#1B110B] border-r border-[#DDD0BE] dark:border-[#432D1F] flex flex-col justify-between transition-transform duration-200 ease-in-out ${
+        className={`fixed md:sticky top-0 left-0 z-40 h-[100dvh] w-68 bg-[#EFE9DF] dark:bg-[#15171B] border-r border-[#DFD5C6] dark:border-[#2A2E37] flex flex-col justify-between transition-transform duration-200 ease-in-out ${
           isOpenMobile ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
         <div className="flex flex-col min-h-0 flex-1">
-          {/* Brand Header */}
-          <div
-            className="p-4 sm:p-5 border-b border-[#472D1C]/60 dark:border-[#432D1F] relative overflow-hidden shrink-0"
-            style={{
-              backgroundImage: `linear-gradient(rgba(38, 24, 15, 0.84), rgba(31, 20, 13, 0.92)), url(${WOOD_MEDIA.grainWalnut})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }}
-          >
-            <div className="flex items-center justify-between relative z-10">
+          {/* Brand Header (Light-Native & Obsidian-Native) */}
+          <div className="p-4 sm:p-5 bg-[#EFE9DF] dark:bg-[#15171B] border-b border-[#DFD5C6] dark:border-[#2A2E37] shrink-0">
+            <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <VaultraLogo variant="icon" size={36} />
                 <div>
-                  <span className="font-display text-lg font-bold tracking-tight text-[#FAF4EA] block leading-none">
+                  <span className="font-display text-lg font-bold tracking-tight text-[#1E1713] dark:text-[#F4F1EC] block leading-none">
                     Vaultra
                   </span>
-                  <span className="text-[11px] font-medium text-[#F3DEC0] tracking-wider uppercase block mt-1">
+                  <span className="text-[11px] font-medium text-[#8A5522] dark:text-[#E2B574]/90 tracking-wider uppercase block mt-1">
                     Woodcraft Vault
                   </span>
                 </div>
@@ -102,7 +94,7 @@ export default function Sidebar({
               <button
                 type="button"
                 onClick={onCloseMobile}
-                className="min-w-[44px] min-h-[44px] md:hidden rounded-xl text-[#FAF4EA] hover:bg-white/10 flex items-center justify-center cursor-pointer transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574]"
+                className="min-w-[44px] min-h-[44px] md:hidden rounded-xl text-[#5B4D42] hover:bg-[#E7DFD2] hover:text-[#1E1713] dark:text-[#B8B3AA] dark:hover:bg-[#1E2129] dark:hover:text-[#F4F1EC] flex items-center justify-center cursor-pointer transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
                 aria-label="Tutup navigasi"
               >
                 <X className="w-5 h-5 stroke-[2.2]" />
@@ -110,17 +102,14 @@ export default function Sidebar({
             </div>
 
             <div
-              className="mt-3.5 h-[1.5px] w-full rounded-full"
-              style={{
-                background:
-                  'linear-gradient(90deg, #E2B574 0%, rgba(226, 181, 116, 0.25) 70%, transparent 100%)',
-              }}
+              aria-hidden="true"
+              className="mt-3.5 h-[1.5px] w-full rounded-full bg-gradient-to-r from-[#9B5B22]/60 via-[#9B5B22]/20 to-transparent dark:from-[#E2B574]/65 dark:via-[#7AA7D4]/25 dark:to-transparent"
             />
           </div>
 
           {/* Primary Navigation (Clean, zero duplicate user-list clutter) */}
           <div className="px-3 py-4 flex-1 overflow-y-auto">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6D533E] dark:text-[#BBA289] px-3 block mb-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#746457] dark:text-[#8C8984] px-3 block mb-2">
               Ruang Kerja
             </span>
             <nav className="space-y-1" aria-label="Menu utama">
@@ -134,17 +123,17 @@ export default function Sidebar({
                     type="button"
                     onClick={() => handleNavClick(item.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation ${
+                    className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation ${
                       isActive
-                        ? 'bg-[#26180F] text-[#FAF4EA] border border-[#8C5A1E] dark:bg-[#2B1C13] dark:text-[#F5EDE0] dark:border-[#E2B574]/60 shadow-xs'
-                        : 'text-[#5A4332] hover:bg-[#EFE6D8] hover:text-[#1F140D] dark:text-[#D6C3AE] dark:hover:bg-[#2B1C13] dark:hover:text-[#F5EDE0] border border-transparent'
+                        ? 'bg-[#E6D8C5] text-[#5C3410] border border-[#C9A882]/80 dark:bg-[#21252E] dark:text-[#F4F1EC] dark:border-[#E2B574]/45 shadow-xs'
+                        : 'text-[#5B4D42] hover:bg-[#E7DFD2] hover:text-[#1E1713] dark:text-[#A9A6A0] dark:hover:bg-[#1E2129] dark:hover:text-[#F4F1EC] border border-transparent'
                     }`}
                   >
                     <IconComp
                       className={`w-4 h-4 shrink-0 ${
                         isActive
-                          ? 'text-[#E2B574]'
-                          : 'text-[#8C5A1E] dark:text-[#E2B574]/85'
+                          ? 'text-[#9B5B22] dark:text-[#E2B574]'
+                          : 'text-[#746457] dark:text-[#8C8984]'
                       }`}
                     />
                     <span className="truncate">{item.label}</span>
@@ -155,61 +144,52 @@ export default function Sidebar({
           </div>
         </div>
 
-        {/* Bottom Section: Active User Session / Login Button */}
-        <div className="p-3.5 border-t border-[#DDD0BE] dark:border-[#432D1F] bg-[#EFE6D8] dark:bg-[#21150E] touch-manipulation shrink-0">
+        {/* Bottom Section: Compact Unified User Row / Login Button */}
+        <div className="p-3 border-t border-[#DFD5C6] dark:border-[#2A2E37] bg-[#EFE9DF] dark:bg-[#15171B] touch-manipulation shrink-0">
           {user ? (
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#FFFDF9] dark:bg-[#2B1C13] border border-[#DDD0BE] dark:border-[#432D1F]">
-                <div
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs uppercase shrink-0 ${
-                    user.role === 'admin'
-                      ? 'bg-[#26180F] text-[#FAF4EA] dark:bg-[#E2B574] dark:text-[#160E09]'
-                      : 'bg-[#472D1C] text-[#FAF4EA] dark:bg-[#3A2517] dark:text-[#F5EDE0]'
-                  }`}
-                >
-                  {user.username ? user.username.slice(0, 2) : 'US'}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-[#1F140D] dark:text-[#F5EDE0] truncate block">
-                      {user.name || user.username}
-                    </span>
-                    {user.role === 'admin' ? (
-                      <Crown className="w-3.5 h-3.5 text-[#8C5A1E] dark:text-[#E2B574] shrink-0" />
-                    ) : (
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#8C5A1E] dark:text-[#E2B574] shrink-0" />
-                    )}
-                  </div>
-                  <span className="text-[11px] text-[#5A4332] dark:text-[#D6C3AE] font-mono truncate block">
-                    @{user.username}
-                  </span>
-                </div>
+            <div className="flex items-center gap-2.5 p-2 rounded-xl bg-[#FAF6EF] dark:bg-[#1B1E24] border border-[#DFD5C6] dark:border-[#2A2E37]">
+              <div
+                className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs uppercase shrink-0 ${
+                  user.role === 'admin'
+                    ? 'bg-[#EADBC8] text-[#6E3E14] dark:bg-[#2B241A] dark:text-[#E2B574]'
+                    : 'bg-[#E5EEF6] text-[#335A82] dark:bg-[#1D2836] dark:text-[#7AA7D4]'
+                }`}
+              >
+                {user.username ? user.username.slice(0, 2) : 'US'}
               </div>
-
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-[#1E1713] dark:text-[#F4F1EC] truncate block">
+                    {user.name || user.username}
+                  </span>
+                  {user.role === 'admin' ? (
+                    <Crown className="w-3.5 h-3.5 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
+                  ) : (
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#3B648C] dark:text-[#7AA7D4] shrink-0" />
+                  )}
+                </div>
+                <span className="text-[11px] text-[#746457] dark:text-[#8C8984] font-mono truncate block">
+                  @{user.username}
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={handleLogoutClick}
-                className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#1F140D] bg-[#FFFDF9] hover:bg-[#F7F2EA] border border-[#8E7458] dark:text-[#F5EDE0] dark:bg-[#2B1C13] dark:hover:bg-[#3A2517] dark:border-[#9E8264] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
+                title="Keluar Akun"
+                aria-label="Keluar Akun"
+                className="min-w-[44px] min-h-[44px] md:min-w-[40px] md:min-h-[40px] shrink-0 rounded-lg flex items-center justify-center text-[#746457] hover:bg-[#F8EAE6] hover:text-[#9B2226] dark:text-[#8C8984] dark:hover:bg-[#341A1C] dark:hover:text-[#F29B9B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
               >
-                <LogOut className="w-4 h-4 text-[#8C5A1E] dark:text-[#E2B574]" />
-                <span>Keluar Akun</span>
+                <LogOut className="w-4 h-4" />
               </button>
             </div>
           ) : (
             <button
               type="button"
               onClick={handleLoginClick}
-              className="relative w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#FAF4EA] bg-[#26180F] dark:bg-[#E2B574] dark:hover:bg-[#ECC58D] dark:text-[#160E09] overflow-hidden border border-[#E2B574]/60 dark:border-[#F3DEC0] shadow-sm hover:-translate-y-0.5 active:translate-y-0 transition-[transform,box-shadow,background-color] duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#EFE6D8] dark:focus-visible:ring-offset-[#21150E]"
+              className="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#9B5B22] hover:bg-[#844B1A] text-[#FFFFFF] border border-[#844B1A]/60 dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#121316] dark:border-[#F2D5A3]/70 shadow-sm hover:-translate-y-0.5 active:translate-y-0 transition-[transform,box-shadow,background-color] duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#EFE9DF] dark:focus-visible:ring-offset-[#15171B]"
             >
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 dark:hidden bg-cover bg-center pointer-events-none"
-                style={{
-                  backgroundImage: `linear-gradient(rgba(38, 24, 15, 0.78), rgba(31, 20, 13, 0.90)), url(${WOOD_MEDIA.oak})`,
-                }}
-              />
-              <LogIn className="relative z-10 w-4 h-4 stroke-[2.2] text-[#E2B574] dark:text-[#160E09]" />
-              <span className="relative z-10">Masuk ke Akun</span>
+              <LogIn className="w-4 h-4 stroke-[2.2]" />
+              <span>Masuk ke Akun</span>
             </button>
           )}
         </div>

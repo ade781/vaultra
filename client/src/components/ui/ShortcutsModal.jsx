@@ -34,7 +34,7 @@ export default function ShortcutsModal({ isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1F140D]/65 dark:bg-[#0A0503]/78"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E1713]/55 dark:bg-[#090B0E]/78"
       onClick={onClose}
     >
       <div
@@ -42,16 +42,24 @@ export default function ShortcutsModal({ isOpen, onClose }) {
         aria-modal="true"
         aria-labelledby="shortcuts-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl bg-[#FFFDF9] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] shadow-2xl overflow-hidden"
+        className="w-full max-w-md rounded-2xl bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#DFD5C6] dark:border-[#2A2E37] shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,244,224,0.06),0_24px_48px_-12px_rgba(0,0,0,0.85)] overflow-hidden"
       >
-        <div className="px-5 py-4 border-b border-[#DDD0BE] dark:border-[#432D1F] bg-[#F7F2EA] dark:bg-[#2B1C13] flex items-center justify-between gap-3">
+        <div className="relative px-5 py-4 border-b border-[#DFD5C6] dark:border-[#2A2E37] bg-[#FAF6EF] dark:bg-[#15171B] flex items-center justify-between gap-3">
+          <div
+            aria-hidden="true"
+            className="hidden dark:block absolute top-0 left-0 right-0 h-[2px] pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(226, 181, 116, 0.55) 0%, rgba(122, 167, 212, 0.32) 45%, transparent 100%)',
+            }}
+          />
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#EFE6D8] dark:bg-[#21150E] border border-[#DDD0BE] dark:border-[#432D1F] flex items-center justify-center text-[#8C5A1E] dark:text-[#E2B574]">
+            <div className="w-8 h-8 rounded-lg bg-[#EFE9DF] dark:bg-[#1E222A] border border-[#DFD5C6] dark:border-[#2A2E37] flex items-center justify-center text-[#9B5B22] dark:text-[#E2B574]">
               <Keyboard className="w-4 h-4" />
             </div>
             <h2
               id="shortcuts-modal-title"
-              className="font-display text-base font-bold text-[#1F140D] dark:text-[#F5EDE0]"
+              className="font-display text-base font-bold text-[#1E1713] dark:text-[#F4F1EC]"
             >
               Pintasan Keyboard
             </h2>
@@ -62,26 +70,26 @@ export default function ShortcutsModal({ isOpen, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Tutup panduan pintasan"
-            className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-[#5A4332] hover:text-[#1F140D] hover:bg-[#EFE6D8] dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0] dark:hover:bg-[#3A2517] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5A1E] dark:focus-visible:ring-[#E2B574] cursor-pointer"
+            className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#B8B3AA] dark:hover:text-[#F4F1EC] dark:hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] cursor-pointer transition-colors duration-100"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <ul className="p-4 sm:p-5 divide-y divide-[#EFE6D8] dark:divide-[#2B1C13]">
+        <ul className="p-4 sm:p-5 divide-y divide-[#ECE4D8] dark:divide-[#252932]">
           {SHORTCUTS.map((item, idx) => (
             <li
               key={idx}
               className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs sm:text-sm"
             >
-              <span className="text-[#5A4332] dark:text-[#D6C3AE]">{item.desc}</span>
+              <span className="text-[#5B4D42] dark:text-[#B8B3AA]">{item.desc}</span>
               <span className="inline-flex items-center gap-1 shrink-0">
                 {item.keys.map((k, kIdx) => (
                   <React.Fragment key={kIdx}>
                     {kIdx > 0 && (
-                      <span className="text-[11px] text-[#6D533E] dark:text-[#BBA289]">+</span>
+                      <span className="text-[11px] text-[#746457] dark:text-[#8C8984]">+</span>
                     )}
-                    <kbd className="px-2 py-0.5 rounded-md border border-[#DDD0BE] dark:border-[#432D1F] bg-[#F7F2EA] dark:bg-[#2B1C13] text-[11px] font-mono font-semibold text-[#1F140D] dark:text-[#F5EDE0]">
+                    <kbd className="px-2 py-0.5 rounded-md border border-[#D8CBB8] dark:border-[#323743] bg-[#F3ECE2] dark:bg-[#121418] text-[11px] font-mono font-semibold text-[#1E1713] dark:text-[#F4F1EC]">
                       {k}
                     </kbd>
                   </React.Fragment>

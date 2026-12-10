@@ -1,39 +1,53 @@
 # Vaultra Design System (Woodcraft Atelier)
 
 ## Design Read
-Reading this as: Personal woodcraft Link Vault and Quick-Capture web app ("Vaultra") for individual daily archiving of web links, Google Drive folders, and fast text notes, in a warm artisanal walnut-and-parchment joinery style with full Light Parchment and Dark Walnut modes, dial **ENERGY 2 / RHYTHM 2 / MOTION 1**.
+Reading this as: Personal Link Vault and Quick-Capture web app ("Vaultra") for individual daily archiving of web links, Google Drive folders, and fast text notes, styled in **Modern Obsidian & Brass** (Warm Linen + Burnished Copper + Muted Slate in Light Mode; Obsidian Charcoal + Warm Brass + Muted Steel Blue & Forest Sage in Dark Mode), dial **ENERGY 2 / RHYTHM 2 / MOTION 1**.
 
 ## Three Dials
-- **ENERGY: 2 (Balanced)**: Tactile hardwood planks frame key headers, QR mounts, and link card caps against warm parchment (light) or smoked walnut (dark) workspaces.
+- **ENERGY: 2 (Balanced)**: Refined architectural surfaces with whisper-subtle dark-woodcraft ambient backdrops, single-primary-CTA discipline (Burnished Copper / Warm Brass), and muted artisanal semantic domain tints so every link card scans cleanly without visual clutter.
 - **RHYTHM: 2 (Consistent with intentional breaks)**:
-  - **Beranda Brankas (Link Vault)**: Asymmetric woodcraft hero strip, fast client-side search bar + Grid/List toggle, and deterministic hardwood-capped link cards with 1-click Salin/Buka actions, Publik/Privat sharing badges, and wood-framed QR detail modal.
-  - **Catatan Link**: Dedicated editorial workbench layout with single-line capture rail (1 input + 1-tap Tempel + `+` button) above a chronologically grouped ledger (Hari Ini, Kemarin, Sebelumnya) and 5-second Undo toast.
-  - **Halaman Masuk**: Architectural Offset Brass-Arm Atelier Lamp (desktop) and Suspended Brass Pendant (mobile) with hinged shade physics (`PullCord`), feathered radial/mask volumetric light beam (zero sharp `clip-path: polygon`), 3-layer grounded plinth shadow + warm workbench light pool, persistent Top Utility Bar (`Kembali ke Beranda` + sound mute toggle), centered-to-split stage choreography (zero ghost space when unlit), clear unlit prompt plaque, and smoked-walnut vault cabinet.
+  - **Beranda Brankas (Link Vault)**: Clean editorial `PageHeader` (no torn wood banner seam), fast client-side search bar + tonal visibility/Grid-List controls, and clean elevated link cards with semantic color-coded domain icons, recessed URL bar troughs, tonal Steel-Blue open actions, and Terracotta-Rose `Privat` badges.
+  - **Catatan Link**: Dedicated editorial workbench layout with single-line capture rail (1 input + 1-tap Tempel + `+` CTA) above a chronologically grouped ledger (Hari Ini, Kemarin, Sebelumnya), 1-click "Ke Brankas" promotion, and 5-second Undo toast.
+  - **Halaman Masuk**: Dedicated dark smoked-walnut atelier stage featuring the symmetric standing `AtelierLamp` (desktop) and suspended pendant (mobile) with 120Hz `PullCord` physics, conic-gradient volumetric beam (zero horizontal box seam), and 3-layer grounded contact shadow.
 - **MOTION: 1 (Hover and crisp state transitions only)**: Instant `duration-100` color transitions on inputs and controls, tactile `active:translate-y-[1px]` press feedback, subtle lift on interactive cards, GPU-composited stage and spring physics reserved strictly for physical atelier hardware, and zero endless pulse/ping/bounce loops.
 
-## Verified Palette (WCAG AA Checked via `contrast-check.py`)
+## Verified Palette (Paket 1: Modern Obsidian & Brass)
 
-### Light Mode (Warm Parchment)
-- Canvas `#F7F2EA` (`--canvas`), Surface `#FFFDF9` (`--surface`), Inset `#EFE6D8` (`--surface-warm`), Hairline Divider `#DDD0BE` (`--border-hairline`)
-- Primary Ink `#1F140D` (16.19:1 on canvas, 17.76:1 on surface)
-- Secondary Ink `#5A4332` (8.25:1 on canvas, 9.05:1 on surface)
-- Subtle Caption `#6D533E` (6.37:1 on canvas, 6.99:1 on surface)
-- Interactive Border `#8E7458` (4.32:1 on surface, 3.93:1 on canvas)
-- Brass Accent `#8C5A1E` (`#FFFFFF` text = 5.84:1; `#7A4E1D` on surface = 7.04:1)
-- Semantic Badges: Danger `#9B2226` on `#FDF2F2` (7.23:1), Safe `#1B5E38` on `#EEF7F1` (7.10:1), Warning `#8A4B08` on `#FEF6E6` (6.32:1)
+### Light Mode (Warm Linen & Burnished Copper)
+- **4-Step Surface Ladder**: Canvas `#F3EEE6` (`--canvas`), Chrome Sidebar/Footer `#EFE9DF`, Navbar `#F7F3EC`, Elevated Card/Input `#FFFDF9` (`--surface`), Recessed URL Trough `#F3ECE2` (`--surface-warm`)
+- **Typography Ink**: Primary `#1E1713`, Secondary `#5B4D42`, Subtle Caption `#746457`
+- **Borders**: Hairline `#DFD5C6` (`--border-hairline`), Control `#C5B6A2` (`--border-control`)
+- **Multi-Accent Hierarchy**:
+  - Primary CTA (strictly `+ Tambah Tautan` & form submit): Burnished Copper `#9B5B22` (hover `#844B1A`, `#FFFFFF` text)
+  - Active Nav/Filter Tonal Pill: `#E6D8C5` fill, `#5C3410` text, `#C9A882` border
+  - Secondary Cool Accent (URLs & tonal Open Link button): Muted Slate Blue `#345C84` on `#E7EFF7` (`#C4D6E8` border)
+- **Semantic Badges & Domain Tints**:
+  - Drive / Warm Amber: `#A8651E` on `#F5EAD9` (`#E4CEAE` border)
+  - Docs / Code / Web: `#345C84` on `#E7EFF7` (`#C8D9EA` border)
+  - Sheets / Safe / Publik: Forest Sage `#1F5E3F` on `#E5F2EB` (`#BEDDCB` border)
+  - Privat / Slides / Media: Soft Terracotta-Rose `#9A422B` on `#F8EAE6` (`#E4BFB4` border)
+  - Notes / Project: Muted Indigo-Plum `#584B82` on `#ECEAF5` (`#D3CEE6` border)
+  - Danger: `#9B2226` on `#FDF2F2`
 
-### Dark Mode (Smoked Walnut)
-- Canvas `#160E09` (`--canvas`), Surface `#21150E` (`--surface`), Inset `#2B1C13` (`--surface-warm`), Hairline Divider `#432D1F` (`--border-hairline`)
-- Primary Ink `#F5EDE0` (16.42:1 on canvas, 15.34:1 on surface)
-- Secondary Ink `#D6C3AE` (11.15:1 on canvas, 10.42:1 on surface, 9.60:1 on inset)
-- Subtle Caption `#BBA289` (7.33:1 on surface)
-- Interactive Border `#9E8264` (4.56:1 on inset) / `#8E7256` (3.98:1 on surface)
-- Brass Accent `#E2B574` (9.42:1 on surface, 10.08:1 on canvas; `#160E09` ink on `#E2B574` CTA = 10.08:1)
-- Semantic Badges: Danger `#F8B4B4` on `#3B1517` (9.33:1), Safe `#A7F3D0` on `#123222` (10.88:1), Warning `#FDE68A` on `#3A2609` (11.54:1)
+### Dark Mode (Obsidian Charcoal & Warm Brass)
+- **4-Step Surface Ladder**: Canvas `#0F1114` (`--canvas`), Chrome Sidebar/Navbar/Footer `#15171B`, Elevated Card/Input `#1B1E24` (`--surface`, with `inset 0 1px 0 rgba(255,244,224,0.06)` specular rim), Hover/Tonal `#232730` (`--surface-warm`), Recessed URL Trough `#121418`
+- **Typography Ink**: Primary `#F4F1EC`, Secondary `#B8B3AA`, Subtle Caption `#8C8984`
+- **Whisper Borders**: Hairline `#2A2E37` (`--border-hairline`), Control `#393E4A` (`--border-control`)
+- **Multi-Accent Hierarchy**:
+  - Primary CTA (strictly `+ Tambah Tautan` & form submit): Warm Brass `#E2B574` (hover `#ECC68E`, `#121316` ink)
+  - Active Nav/Filter Tonal Pill: `#21252E` / `#252A34` fill, `#F4F1EC` text, `#E2B574`/45 border
+  - Secondary Cool Accent (URLs & tonal Open Link button): Muted Steel Blue `#7AA7D4` on `#1A2532` (`#2E435A` border)
+- **Semantic Badges & Domain Tints**:
+  - Drive / Warm Amber: `#E2B574` on `#2B2318` (`#4A3A24` border)
+  - Docs / Code / Web: `#7AA7D4` on `#1A2532` (`#2E435A` border)
+  - Sheets / Safe / Publik: Forest Sage `#6CC496` on `#152B21` (`#27523D` border)
+  - Privat / Slides / Media: Soft Terracotta-Rose `#E59A84` on `#2D1D19` (`#5C362C` border)
+  - Notes / Project: Muted Indigo-Plum `#A69AD4` on `#221F30` (`#3C3654` border)
+  - Danger: `#F29B9B` on `#361719` (`#7A2E33` border)
 
-## Hardwood Grain System (`woodTextures.js`)
-- `WOOD_MEDIA`: 7 compressed `.webp` wood textures (`atelierBanner`, `workbenchStrip`, `grainWalnut`, `cedar`, `oak`, `maple`, `smoked`) for structural plaques, navigation accents, and form headers.
-- `WOOD_PLANKS` + `getWoodPlank(seed)`: Deterministic plank selector rotating across Walnut, Cedar, Oak, Maple, and Smoked Timber by item ID or title seed so every link card, list badge, and QR modal frame displays authentic woodcraft variety with high-contrast dark scrim overlays (`linear-gradient(rgba(28, 17, 10, 0.64), rgba(34, 20, 11, 0.84))`).
+## Hardwood Grain & Ambient Backdrop System (`woodTextures.js`)
+- `WOOD_MEDIA`: Compressed `.webp` assets all under `65 kB`, including curated dual-mode workspace ambient backdrops (`dashboardWalnut`, `archiveStudy` for Dark Mode; `lightDashboard`, `lightArchive` for Light Mode) layered softly over `.vaultra-canvas` with calibrated Obsidian/Warm-Linen readability scrims.
+- Clean cards avoid awkward `3-4px` clipped wood top strips; structural woodcraft textures remain reserved for subtle ambient backdrops and the signature `Halaman Masuk` atelier stage.
 
 ## Typography (R-06)
 - **Display / Headings**: `Fraunces` (optical serif) for page titles, modal plaques, and link card titles.

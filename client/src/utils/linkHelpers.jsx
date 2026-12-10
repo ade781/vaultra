@@ -19,59 +19,92 @@ import { parseUrlSafe } from './urlValidation';
 
 export { parseUrlSafe };
 
+const DOMAIN_TONES = {
+  amber:
+    'bg-[#F5EAD9] text-[#A8651E] border-[#E4CEAE] dark:bg-[#2B2318] dark:text-[#E2B574] dark:border-[#4A3A24]',
+  blue:
+    'bg-[#E7EFF7] text-[#345C84] border-[#C8D9EA] dark:bg-[#1A2532] dark:text-[#7AA7D4] dark:border-[#2E435A]',
+  sage:
+    'bg-[#E5F2EB] text-[#256947] border-[#C1DFCF] dark:bg-[#162920] dark:text-[#64BC8F] dark:border-[#274B39]',
+  terracotta:
+    'bg-[#F6E8E2] text-[#A44E32] border-[#E5C6BA] dark:bg-[#2D1E19] dark:text-[#E0917B] dark:border-[#52342B]',
+  plum:
+    'bg-[#ECEAF5] text-[#584B82] border-[#D3CEE6] dark:bg-[#221F30] dark:text-[#A69AD4] dark:border-[#3C3654]',
+};
+
 /**
  * Privacy-safe built-in domain icon mapper (zero external network requests).
  */
 export function getDomainMeta(rawUrl) {
   const parsed = parseUrlSafe(rawUrl);
   if (!parsed) {
-    return { Icon: Globe, label: 'Tautan Web', hostname: '' };
+    return { Icon: Globe, label: 'Tautan Web', hostname: '', toneClass: DOMAIN_TONES.blue };
   }
 
   const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
   const path = parsed.pathname.toLowerCase();
 
   if (host === 'drive.google.com') {
-    return { Icon: HardDrive, label: 'Google Drive', hostname: host };
+    return { Icon: HardDrive, label: 'Google Drive', hostname: host, toneClass: DOMAIN_TONES.amber };
   }
   if (host === 'docs.google.com') {
     if (path.startsWith('/spreadsheets')) {
-      return { Icon: FileSpreadsheet, label: 'Google Sheets', hostname: host };
+      return { Icon: FileSpreadsheet, label: 'Google Sheets', hostname: host, toneClass: DOMAIN_TONES.sage };
     }
     if (path.startsWith('/presentation')) {
-      return { Icon: Presentation, label: 'Google Slides', hostname: host };
+      return { Icon: Presentation, label: 'Google Slides', hostname: host, toneClass: DOMAIN_TONES.terracotta };
     }
-    return { Icon: FileText, label: 'Google Docs', hostname: host };
+    return { Icon: FileText, label: 'Google Docs', hostname: host, toneClass: DOMAIN_TONES.blue };
   }
   if (host === 'sheets.google.com') {
-    return { Icon: FileSpreadsheet, label: 'Google Sheets', hostname: host };
+    return { Icon: FileSpreadsheet, label: 'Google Sheets', hostname: host, toneClass: DOMAIN_TONES.sage };
   }
   if (host === 'slides.google.com') {
-    return { Icon: Presentation, label: 'Google Slides', hostname: host };
+    return { Icon: Presentation, label: 'Google Slides', hostname: host, toneClass: DOMAIN_TONES.terracotta };
   }
   if (host === 'meet.google.com' || host.endsWith('.zoom.us') || host === 'zoom.us') {
-    return { Icon: Video, label: host.includes('zoom') ? 'Zoom' : 'Google Meet', hostname: host };
+    return {
+      Icon: Video,
+      label: host.includes('zoom') ? 'Zoom' : 'Google Meet',
+      hostname: host,
+      toneClass: DOMAIN_TONES.terracotta,
+    };
   }
   if (host === 'mail.google.com' || host.includes('outlook.live.com') || host.includes('outlook.office.com')) {
-    return { Icon: Mail, label: 'Email', hostname: host };
+    return { Icon: Mail, label: 'Email', hostname: host, toneClass: DOMAIN_TONES.plum };
   }
   if (host === 'youtube.com' || host === 'youtu.be' || host === 'm.youtube.com' || host === 'vimeo.com') {
-    return { Icon: PlayCircle, label: host.includes('vimeo') ? 'Vimeo' : 'YouTube', hostname: host };
+    return {
+      Icon: PlayCircle,
+      label: host.includes('vimeo') ? 'Vimeo' : 'YouTube',
+      hostname: host,
+      toneClass: DOMAIN_TONES.terracotta,
+    };
   }
   if (host === 'github.com' || host === 'gitlab.com' || host === 'bitbucket.org' || host === 'gist.github.com') {
-    return { Icon: Code2, label: host.includes('gitlab') ? 'GitLab' : 'GitHub', hostname: host };
+    return {
+      Icon: Code2,
+      label: host.includes('gitlab') ? 'GitLab' : 'GitHub',
+      hostname: host,
+      toneClass: DOMAIN_TONES.blue,
+    };
   }
   if (host === 'figma.com') {
-    return { Icon: PenTool, label: 'Figma', hostname: host };
+    return { Icon: PenTool, label: 'Figma', hostname: host, toneClass: DOMAIN_TONES.terracotta };
   }
   if (host === 'canva.com') {
-    return { Icon: Palette, label: 'Canva', hostname: host };
+    return { Icon: Palette, label: 'Canva', hostname: host, toneClass: DOMAIN_TONES.terracotta };
   }
   if (host === 'notion.so' || host.endsWith('.notion.site') || host === 'medium.com' || host === 'wikipedia.org' || host.endsWith('.wikipedia.org')) {
-    return { Icon: BookOpen, label: host.includes('notion') ? 'Notion' : 'Artikel', hostname: host };
+    return {
+      Icon: BookOpen,
+      label: host.includes('notion') ? 'Notion' : 'Artikel',
+      hostname: host,
+      toneClass: DOMAIN_TONES.plum,
+    };
   }
   if (host === 'trello.com' || host === 'linear.app' || host.endsWith('.atlassian.net')) {
-    return { Icon: FolderKanban, label: 'Proyek', hostname: host };
+    return { Icon: FolderKanban, label: 'Proyek', hostname: host, toneClass: DOMAIN_TONES.plum };
   }
   if (
     host === 'slack.com' ||
@@ -82,10 +115,10 @@ export function getDomainMeta(rawUrl) {
     host === 'web.whatsapp.com' ||
     host === 't.me'
   ) {
-    return { Icon: MessageSquare, label: 'Pesan', hostname: host };
+    return { Icon: MessageSquare, label: 'Pesan', hostname: host, toneClass: DOMAIN_TONES.sage };
   }
 
-  return { Icon: Globe, label: host, hostname: host };
+  return { Icon: Globe, label: host, hostname: host, toneClass: DOMAIN_TONES.blue };
 }
 
 /**
