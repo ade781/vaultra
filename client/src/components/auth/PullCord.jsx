@@ -34,8 +34,10 @@ const PullCord = forwardRef(function PullCord(
   const safeId = rawId.replace(/[^a-zA-Z0-9_-]/g, '_');
   const beadWoodId = `cordWood_${safeId}`;
   const beadBrassId = `cordBrass_${safeId}`;
+  const beadSheenId = `cordSheen_${safeId}`;
 
   const pathStringRef = useRef(null);
+  const pathBeadsRef = useRef(null);
   const pathHighlightRef = useRef(null);
   const beadGroupRef = useRef(null);
   const restLengthRef = useRef(restLength);
@@ -82,6 +84,7 @@ const PullCord = forwardRef(function PullCord(
     const tilt = Math.max(-34, Math.min(34, x * 0.78 + vx * 0.038));
 
     if (pathStringRef.current) pathStringRef.current.setAttribute('d', d);
+    if (pathBeadsRef.current) pathBeadsRef.current.setAttribute('d', d);
     if (pathHighlightRef.current) pathHighlightRef.current.setAttribute('d', d);
     if (beadGroupRef.current) {
       beadGroupRef.current.setAttribute(
@@ -383,96 +386,182 @@ const PullCord = forwardRef(function PullCord(
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id={beadWoodId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={isLampOn ? '#E3B482' : '#B98756'} />
-            <stop offset="40%" stopColor={isLampOn ? '#A86E3C' : '#85552B'} />
-            <stop offset="100%" stopColor="#4A2B11" />
-          </linearGradient>
+          <radialGradient id={beadWoodId} cx="34%" cy="22%" r="78%">
+            <stop offset="0%" stopColor={isLampOn ? '#C98C52' : '#8F6038'} />
+            <stop offset="40%" stopColor={isLampOn ? '#7D4920' : '#56341A'} />
+            <stop offset="78%" stopColor={isLampOn ? '#371D0B' : '#241308'} />
+            <stop offset="100%" stopColor="#190C04" />
+          </radialGradient>
 
           <linearGradient id={beadBrassId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#FFF2CE" />
-            <stop offset="48%" stopColor="#E6B45A" />
-            <stop offset="100%" stopColor="#8C5A1E" />
+            <stop offset="0%" stopColor="#3B220B" />
+            <stop offset="26%" stopColor="#C58B3B" />
+            <stop offset="46%" stopColor="#FFF2CE" />
+            <stop offset="72%" stopColor="#B2772A" />
+            <stop offset="100%" stopColor="#2D1908" />
+          </linearGradient>
+
+          <linearGradient id={beadSheenId} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#FFF4DA" stopOpacity={isLampOn ? '0.36' : '0.16'} />
+            <stop offset="55%" stopColor="#FFF4DA" stopOpacity={isLampOn ? '0.12' : '0.05'} />
+            <stop offset="100%" stopColor="#FFF4DA" stopOpacity="0" />
           </linearGradient>
         </defs>
 
-        {/* 1. Braided Pull Chain / Cord (d managed imperatively so re-renders never snap) */}
+        {/* 1. Beaded Brass Ball-Chain (d managed imperatively across all 3 layers in RAF) */}
+        {/* Layer 1: Dark Bronze Core Connecting Wire */}
         <path
           ref={pathStringRef}
           fill="none"
-          stroke={isLampOn ? '#A67C52' : '#634932'}
-          strokeWidth="1.9"
+          stroke={isLampOn ? '#5A3A19' : '#322113'}
+          strokeWidth="1.05"
           strokeLinecap="round"
         />
 
-        {/* Metallic Bead Chain Shimmer */}
+        {/* Layer 2: Tightly Spaced 3D Brass Beads */}
+        <path
+          ref={pathBeadsRef}
+          fill="none"
+          stroke={isLampOn ? '#CA9447' : '#735332'}
+          strokeWidth="2.9"
+          strokeDasharray="0.01 4.2"
+          strokeLinecap="round"
+        />
+
+        {/* Layer 3: Upper-Left Warm Specular Glints Facing Bulb */}
         <path
           ref={pathHighlightRef}
           fill="none"
-          stroke={isLampOn ? '#FFE6AA' : '#B89162'}
-          strokeWidth="1.9"
-          strokeDasharray="1.5 4.2"
-          strokeOpacity={isLampOn ? '0.88' : '0.58'}
+          stroke={isLampOn ? '#FFF4D6' : '#B99262'}
+          strokeWidth="1.15"
+          strokeDasharray="0.01 4.2"
+          strokeOpacity={isLampOn ? '0.92' : '0.45'}
           strokeLinecap="round"
+          transform="translate(-0.45, -0.45)"
         />
 
-        {/* 2. Carved Walnut & Brass Acorn Finial (transform managed imperatively; zero drop-shadow filter) */}
+        {/* 2. Top-Lit Turned Walnut & Brass Acorn Finial (transform managed imperatively; zero drop-shadow filter) */}
         <g ref={beadGroupRef}>
-          {/* Subtle vector contact rim shadow (replaces expensive CSS drop-shadow filter) */}
+          {/* Soft vector silhouette shadow behind finial */}
           <path
-            d="M 0.8 1.5 C 7.2 4, 8.2 14.5, 4.9 21.5 C 2.7 25.5, -1.3 25.5, -3.5 21.5 C -6.8 14.5, -5.8 4, 0.8 1.5 Z"
-            fill="#0A0604"
-            fillOpacity="0.42"
+            d="M 0.9 1.4 C 7.3 3.9, 8.3 14.4, 5.0 21.4 C 2.8 25.4, -1.2 25.4, -3.4 21.4 C -6.7 14.4, -5.7 3.9, 0.9 1.4 Z"
+            fill="#060301"
+            fillOpacity="0.46"
           />
 
-          {/* Brass Top Ferrule */}
-          <rect
-            x="-2.5"
-            y="-2.5"
-            width="5"
-            height="3.5"
-            rx="1.2"
-            fill={`url(#${beadBrassId})`}
-            stroke="#4A2B11"
-            strokeWidth="0.5"
-          />
-
-          {/* Turned Acorn Body */}
+          {/* Turned Walnut Acorn Body */}
           <path
             d="M 0 0 C 6.5 2.5, 7.5 13, 4.2 20 C 2 24, -2 24, -4.2 20 C -7.5 13, -6.5 2.5, 0 0 Z"
             fill={`url(#${beadWoodId})`}
-            stroke={isLampOn ? '#FFE3A8' : '#A67C52'}
-            strokeWidth="0.9"
+            stroke="#1F1006"
+            strokeWidth="0.45"
           />
 
-          {/* Center Brass Band */}
+          {/* Top Shoulder Rim Highlight Catching Overhead Bulb Light */}
+          <path
+            d="M -4.78 5.68 C -3.90 3.22, -2.32 1.24, 0 0.35 C 2.32 1.24, 3.90 3.22, 4.78 5.68"
+            fill="none"
+            stroke={isLampOn ? 'rgba(255, 236, 196, 0.48)' : 'rgba(180, 138, 92, 0.22)'}
+            strokeWidth="0.65"
+            strokeLinecap="round"
+          />
+
+          {/* Soft Curved Turned-Wood Specular Sheen */}
+          <path
+            d="M -1.35 1.8 C -3.4 4.2, -3.9 10.8, -2.55 17.6 C -1.75 14.5, -1.6 7.5, -0.55 2.6 Z"
+            fill={`url(#${beadSheenId})`}
+          />
+
+          {/* Stepped Brass Top Ferrule */}
           <rect
-            x="-5.2"
-            y="7.5"
-            width="10.4"
+            x="-1.5"
+            y="-3.7"
+            width="3.0"
+            height="1.7"
+            rx="0.7"
+            fill={`url(#${beadBrassId})`}
+          />
+          <rect
+            x="-2.35"
+            y="-2.1"
+            width="4.7"
+            height="2.7"
+            rx="0.8"
+            fill={`url(#${beadBrassId})`}
+          />
+          <line
+            x1="-1.65"
+            y1="-1.8"
+            x2="1.25"
+            y2="-1.8"
+            stroke={isLampOn ? '#FFF4D6' : '#B99262'}
+            strokeOpacity={isLampOn ? '0.72' : '0.32'}
+            strokeWidth="0.45"
+            strokeLinecap="round"
+          />
+          <line
+            x1="-2.05"
+            y1="0.65"
+            x2="2.05"
+            y2="0.65"
+            stroke="#1B0E05"
+            strokeWidth="0.45"
+            strokeLinecap="round"
+          />
+
+          {/* Chamfered Brass Waist Band with Engraved Grooves */}
+          <line
+            x1="-5.55"
+            y1="7.45"
+            x2="5.55"
+            y2="7.45"
+            stroke="#1B0E05"
+            strokeWidth="0.45"
+            strokeLinecap="round"
+          />
+          <rect
+            x="-5.7"
+            y="7.55"
+            width="11.4"
             height="2.2"
             rx="0.8"
             fill={`url(#${beadBrassId})`}
           />
-
-          {/* Specular Glint */}
-          <ellipse
-            cx="-1.8"
-            cy="10"
-            rx="1.2"
-            ry="4.8"
-            fill="#FFFFFF"
-            fillOpacity={isLampOn ? '0.45' : '0.26'}
+          <line
+            x1="-4.6"
+            y1="7.9"
+            x2="2.6"
+            y2="7.9"
+            stroke={isLampOn ? '#FFF4D6' : '#B99262'}
+            strokeOpacity={isLampOn ? '0.62' : '0.26'}
+            strokeWidth="0.4"
+            strokeLinecap="round"
+          />
+          <line
+            x1="-5.6"
+            y1="9.85"
+            x2="5.6"
+            y2="9.85"
+            stroke="#1B0E05"
+            strokeWidth="0.45"
+            strokeLinecap="round"
           />
 
-          {/* Bottom Brass Tip */}
+          {/* Bottom Brass Finial Tip & Micro Specular Dot */}
           <circle
             cx="0"
-            cy="22"
-            r="2.2"
+            cy="22.1"
+            r="2.15"
             fill={`url(#${beadBrassId})`}
-            stroke="#4A2B11"
+            stroke="#1B0E05"
             strokeWidth="0.45"
+          />
+          <circle
+            cx="-0.68"
+            cy="21.42"
+            r="0.55"
+            fill={isLampOn ? '#FFF6DC' : '#C4A072'}
+            fillOpacity={isLampOn ? '0.88' : '0.42'}
           />
         </g>
       </svg>

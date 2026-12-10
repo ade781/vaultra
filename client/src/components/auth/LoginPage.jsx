@@ -260,7 +260,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
   const labelClass = 'block text-[13px] font-medium text-[#F3DEC0] mb-1.5';
 
   // Lamp origin shifts between top-center (mobile pendant) and left-center (desktop standing lamp)
-  const roomFalloffOrigin = isMobileViewport ? '50% 18%' : '30% 42%';
+  const roomFalloffOrigin = isMobileViewport ? '50% 20%' : '31% 46%';
   const cardLightOrigin = isMobileViewport ? '50% 0%' : '0% 34%';
 
   return (
@@ -282,7 +282,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
       <div
         aria-hidden="true"
         className={`fixed inset-0 pointer-events-none z-0 transition-opacity duration-500 ${
-          isLampOn ? 'opacity-65' : 'opacity-10'
+          isLampOn ? 'opacity-70' : 'opacity-10'
         }`}
         style={{
           backgroundImage: `url(${WOOD_MEDIA.smoked})`,
@@ -297,8 +297,8 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
         className="fixed inset-0 pointer-events-none z-0 transition-opacity duration-500"
         style={{
           background: isLampOn
-            ? `radial-gradient(ellipse 68% 72% at ${roomFalloffOrigin}, rgba(34, 20, 10, 0.16) 0%, rgba(24, 14, 7, 0.42) 26%, rgba(16, 9, 5, 0.72) 52%, rgba(11, 6, 3, 0.89) 76%, rgba(8, 4, 2, 0.96) 100%)`
-            : 'linear-gradient(180deg, rgba(10, 5, 3, 0.88) 0%, rgba(12, 7, 4, 0.92) 100%)',
+            ? `radial-gradient(ellipse 64% 70% at ${roomFalloffOrigin}, rgba(36, 21, 10, 0.12) 0%, rgba(25, 14, 7, 0.36) 24%, rgba(16, 9, 5, 0.68) 50%, rgba(10, 5, 3, 0.88) 74%, rgba(6, 3, 1, 0.96) 100%)`
+            : 'linear-gradient(180deg, rgba(9, 5, 2, 0.86) 0%, rgba(11, 6, 3, 0.92) 100%)',
         }}
       />
 
