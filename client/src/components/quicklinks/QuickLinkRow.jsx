@@ -53,7 +53,7 @@ export default function QuickLinkRow({
   const RowIcon = domainMeta ? domainMeta.Icon : FileText;
   const iconToneClass = domainMeta
     ? domainMeta.toneClass
-    : 'bg-[#EFE9DF] text-[#5B4D42] border-[#DFD5C6] dark:bg-[#232730] dark:text-[#B8B3AA] dark:border-[#323743]';
+    : 'bg-[#EFE9DF] text-[#5B4D42] border-[#DFD5C6] dark:bg-[#29231F] dark:text-[#C4B9AE] dark:border-[#463B33]';
 
   const handlePromote = () => {
     if (!embeddedUrl || !onPromoteToVault) return;
@@ -64,7 +64,7 @@ export default function QuickLinkRow({
   };
 
   return (
-    <li className="px-4 py-3 sm:px-5 sm:py-3.5 hover:bg-[#FAF6EF] dark:hover:bg-[#232730]/55 transition-colors duration-100">
+    <li className="px-4 py-3 sm:px-5 sm:py-3.5 hover:bg-[#FAF6EF] dark:hover:bg-[#29231F]/65 transition-colors duration-100">
       {isEditing ? (
         <form
           onSubmit={(e) => {
@@ -89,14 +89,14 @@ export default function QuickLinkRow({
                 onCancelEdit();
               }
             }}
-            className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F3ECE2]/65 dark:bg-[#121418] border border-[#9B5B22] dark:border-[#E2B574] text-sm text-[#1E1713] dark:text-[#F4F1EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
+            className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F3ECE2]/65 dark:bg-[#14110F] border border-[#9B5B22] dark:border-[#E2B574] text-sm text-[#1E1713] dark:text-[#F4F1EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
           />
           <div className="flex items-center gap-1.5 shrink-0 justify-end">
             <button
               type="button"
               onClick={onCancelEdit}
               disabled={isSavingEdit}
-              className="min-h-[44px] px-3 rounded-xl border border-[#C5B6A2] dark:border-[#393E4A] text-xs font-semibold text-[#5B4D42] dark:text-[#B8B3AA] hover:bg-[#EFE9DF] dark:hover:bg-[#232730] inline-flex items-center gap-1 cursor-pointer transition-colors duration-100"
+              className="min-h-[44px] px-3 rounded-xl border border-[#C5B6A2] dark:border-[#463B33] text-xs font-semibold text-[#5B4D42] dark:text-[#C4B9AE] hover:bg-[#EFE9DF] dark:hover:bg-[#29231F] inline-flex items-center gap-1 cursor-pointer transition-colors duration-100"
             >
               <X className="w-3.5 h-3.5" />
               <span>Batal</span>
@@ -104,7 +104,7 @@ export default function QuickLinkRow({
             <button
               type="submit"
               disabled={isSavingEdit || !editText.trim()}
-              className="min-h-[44px] px-3.5 rounded-xl bg-[#9B5B22] hover:bg-[#844B1A] text-[#FFFFFF] border border-[#844B1A]/60 dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#121316] dark:border-[#F2D5A3]/70 text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-colors duration-100"
+              className="min-h-[44px] px-3.5 rounded-xl bg-[#9B5B22] hover:bg-[#844B1A] text-[#FFFFFF] border border-[#844B1A]/60 dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#14110F] dark:border-[#F2D5A3]/70 text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-colors duration-100"
             >
               {isSavingEdit ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -142,7 +142,7 @@ export default function QuickLinkRow({
                 </p>
               )}
 
-              <div className="flex items-center gap-2 mt-1 text-[11px] text-[#746457] dark:text-[#8C8984] font-mono">
+              <div className="flex items-center gap-2 mt-1 text-[11px] text-[#746457] dark:text-[#968B81] font-mono">
                 <time dateTime={entry.createdAt}>{formatLedgerTimestamp(entry.createdAt)}</time>
                 {domainMeta && domainMeta.label !== 'Tautan Web' && (
                   <>
@@ -172,7 +172,7 @@ export default function QuickLinkRow({
             <button
               type="button"
               onClick={() => onCopy(entry)}
-              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#B8B3AA] dark:hover:text-[#F4F1EC] dark:hover:bg-[#232730] transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] dark:hover:bg-[#29231F] transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
               title="Salin"
               aria-label="Salin catatan"
             >
@@ -188,7 +188,7 @@ export default function QuickLinkRow({
                 href={classification.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center bg-[#E7EFF7] hover:bg-[#345C84] text-[#345C84] hover:text-[#FFFFFF] border border-[#C4D6E8] hover:border-[#345C84] dark:bg-[#1A2532] dark:hover:bg-[#7AA7D4] dark:text-[#7AA7D4] dark:hover:text-[#0F1114] dark:border-[#2E435A] dark:hover:border-[#7AA7D4] transition-colors duration-100 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center bg-[#E7EFF7] hover:bg-[#345C84] text-[#345C84] hover:text-[#FFFFFF] border border-[#C4D6E8] hover:border-[#345C84] dark:bg-[#1A2532] dark:hover:bg-[#7AA7D4] dark:text-[#7AA7D4] dark:hover:text-[#14110F] dark:border-[#2E435A] dark:hover:border-[#7AA7D4] transition-colors duration-100 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
                 title="Buka tautan"
                 aria-label="Buka tautan di tab baru"
               >
@@ -199,7 +199,7 @@ export default function QuickLinkRow({
             <button
               type="button"
               onClick={() => onStartEdit(entry)}
-              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#B8B3AA] dark:hover:text-[#F4F1EC] dark:hover:bg-[#232730] transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] dark:hover:bg-[#29231F] transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
               title="Edit"
               aria-label="Edit catatan"
             >

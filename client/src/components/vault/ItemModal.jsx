@@ -11,6 +11,7 @@ import {
 import VaultraLogo from '../ui/VaultraLogo';
 import * as api from '../../services/api';
 import { normalizeAndValidateUrl } from '../../utils/urlValidation';
+import { WOOD_MEDIA } from '../../utils/woodTextures';
 
 export default function ItemModal({
   isOpen,
@@ -219,11 +220,11 @@ export default function ItemModal({
   };
 
   const inputBaseClass =
-    'w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] dark:bg-[#121418] border border-[#C5B6A2] dark:border-[#393E4A] text-[#1E1713] dark:text-[#F4F1EC] text-sm placeholder-[#746457] dark:placeholder-[#8C8984] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] focus:border-[#9B5B22] dark:focus:border-[#E2B574] aria-[invalid=true]:border-[#9B2226] dark:aria-[invalid=true]:border-[#F5A8AB] aria-[invalid=true]:focus-visible:ring-[#9B2226] dark:aria-[invalid=true]:focus-visible:ring-[#F5A8AB] transition-colors duration-100';
+    'w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] dark:bg-[#14110F] border border-[#C5B6A2] dark:border-[#463B33] text-[#1E1713] dark:text-[#F4F1EC] text-sm placeholder-[#746457] dark:placeholder-[#968B81] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] focus:border-[#9B5B22] dark:focus:border-[#E2B574] aria-[invalid=true]:border-[#9B2226] dark:aria-[invalid=true]:border-[#F5A8AB] aria-[invalid=true]:focus-visible:ring-[#9B2226] dark:aria-[invalid=true]:focus-visible:ring-[#F5A8AB] transition-colors duration-100';
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#1E1713]/55 dark:bg-[#090B0E]/78 overflow-y-auto transition-opacity duration-200 ${
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#1E1713]/55 dark:bg-[#0A0806]/78 overflow-y-auto transition-opacity duration-200 ${
         isVisible ? 'opacity-100' : 'opacity-0'
       }`}
       onClick={onClose}
@@ -233,23 +234,35 @@ export default function ItemModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-link-title"
-        className={`w-full max-w-xl bg-[#FFFDF9] dark:bg-[#1B1E24] border-t sm:border border-[#DFD5C6] dark:border-[#2A2E37] shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,244,224,0.06),0_24px_48px_-12px_rgba(0,0,0,0.85)] overflow-hidden fixed bottom-0 inset-x-0 rounded-t-3xl max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:rounded-3xl sm:max-h-[90vh] flex flex-col transition-[opacity,transform] duration-200 ${
+        className={`w-full max-w-xl bg-[#FFFDF9] dark:bg-[#201B18] border-t sm:border border-[#DFD5C6] dark:border-[#332B25] shadow-2xl dark:shadow-[inset_0_1px_0_rgba(242,212,166,0.12),0_24px_48px_-12px_rgba(0,0,0,0.85)] overflow-hidden fixed bottom-0 inset-x-0 rounded-t-3xl max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:rounded-3xl sm:max-h-[90vh] flex flex-col transition-[opacity,transform] duration-200 ${
           isVisible
             ? 'scale-100 opacity-100 translate-y-0'
             : 'scale-[0.98] opacity-0 translate-y-4 sm:translate-y-2'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative px-5 sm:px-6 py-4 bg-[#FAF6EF] dark:bg-[#15171B] border-b border-[#DFD5C6] dark:border-[#2A2E37] flex items-center justify-between gap-3 overflow-hidden shrink-0">
+        <div className="relative px-5 sm:px-6 py-4 bg-[#FAF3E8] dark:bg-[#171311] border-b border-[#D8C5AD] dark:border-[#332B25] flex items-center justify-between gap-3 overflow-hidden shrink-0">
           <div
             aria-hidden="true"
-            className="hidden dark:block absolute top-0 left-0 right-0 h-[2px] pointer-events-none"
+            className="block dark:hidden absolute inset-0 pointer-events-none"
             style={{
-              background:
-                'linear-gradient(90deg, rgba(226, 181, 116, 0.55) 0%, rgba(122, 167, 212, 0.32) 45%, transparent 100%)',
+              backgroundColor: '#E5CFAF',
+              backgroundImage: `linear-gradient(135deg, rgba(250, 243, 232, 0.58), rgba(250, 243, 232, 0.58)), url(${WOOD_MEDIA.honeyOakBanner})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
             }}
           />
-          <div className="sm:hidden absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-[#C5B6A2]/60 dark:bg-[#393E4A] pointer-events-none" />
+          <div
+            aria-hidden="true"
+            className="hidden dark:block absolute inset-0 pointer-events-none"
+            style={{
+              backgroundColor: '#2B1D14',
+              backgroundImage: `linear-gradient(135deg, rgba(24, 18, 14, 0.58), rgba(24, 18, 14, 0.58)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          />
+          <div className="sm:hidden absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-[#1E1713]/25 dark:bg-[#FAF3E8]/25 pointer-events-none z-10" />
 
           <div className="flex items-center gap-3 relative z-10 min-w-0">
             <VaultraLogo variant="icon" size={36} className="shrink-0" />
@@ -260,7 +273,7 @@ export default function ItemModal({
               >
                 {isEditing ? 'Perbarui Tautan' : 'Tambah Tautan Baru'}
               </h2>
-              <span className="text-xs text-[#5B4D42] dark:text-[#B8B3AA] block mt-0.5 truncate">
+              <span className="text-xs text-[#3D2F26] dark:text-[#DFD5CA] block mt-0.5 truncate">
                 Simpan alamat web atau Google Drive ke brankas Vaultra Anda.
               </span>
             </div>
@@ -269,7 +282,7 @@ export default function ItemModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#B8B3AA] dark:hover:text-[#F4F1EC] dark:hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer relative z-10 shrink-0"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#1E1713]/80 hover:text-[#1E1713] hover:bg-[#1E1713]/10 dark:text-[#F4F1EC]/85 dark:hover:text-[#F4F1EC] dark:hover:bg-[#FAF3E8]/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer relative z-10 shrink-0"
             aria-label="Tutup form"
           >
             <X className="w-5 h-5" />
@@ -367,9 +380,9 @@ export default function ItemModal({
                       type="text"
                       readOnly
                       value={currentUser.name || currentUser.username}
-                      className="w-full px-3.5 py-2.5 pr-24 rounded-xl bg-[#EFE9DF] dark:bg-[#15171B] border border-[#DFD5C6] dark:border-[#2A2E37] text-[#1E1713] dark:text-[#F4F1EC] text-xs sm:text-sm font-semibold cursor-not-allowed transition-colors duration-100"
+                      className="w-full px-3.5 py-2.5 pr-24 rounded-xl bg-[#EFE9DF] dark:bg-[#171311] border border-[#DFD5C6] dark:border-[#332B25] text-[#1E1713] dark:text-[#F4F1EC] text-xs sm:text-sm font-semibold cursor-not-allowed transition-colors duration-100"
                     />
-                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#746457] dark:text-[#8C8984] text-xs font-mono">
+                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#746457] dark:text-[#968B81] text-xs font-mono">
                       @{currentUser.username}
                     </div>
                   </div>
@@ -440,14 +453,14 @@ export default function ItemModal({
                 className={`min-h-[44px] flex items-center gap-2.5 p-3 rounded-xl border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer ${
                   !isPrivate
                     ? 'bg-[#E5F2EB] border-[#1F5E3F] text-[#1F5E3F] dark:bg-[#152B21] dark:border-[#27523D] dark:text-[#6CC496]'
-                    : 'bg-[#FFFDF9] border-[#DFD5C6] text-[#5B4D42] hover:border-[#C5B6A2] dark:bg-[#15171B] dark:border-[#2A2E37] dark:text-[#B8B3AA] dark:hover:border-[#393E4A]'
+                    : 'bg-[#FFFDF9] border-[#DFD5C6] text-[#5B4D42] hover:border-[#C5B6A2] dark:bg-[#171311] dark:border-[#332B25] dark:text-[#C4B9AE] dark:hover:border-[#463B33]'
                 }`}
               >
                 <div
                   className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                     !isPrivate
                       ? 'bg-[#1F5E3F] text-[#FFFFFF] dark:bg-[#27523D] dark:text-[#6CC496]'
-                      : 'bg-[#EFE9DF] text-[#5B4D42] dark:bg-[#232730] dark:text-[#B8B3AA]'
+                      : 'bg-[#EFE9DF] text-[#5B4D42] dark:bg-[#29231F] dark:text-[#C4B9AE]'
                   }`}
                 >
                   <Globe className="w-3.5 h-3.5" />
@@ -469,17 +482,17 @@ export default function ItemModal({
                 }}
                 className={`min-h-[44px] flex items-center gap-2.5 p-3 rounded-xl border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 ${
                   !currentUser
-                    ? 'bg-[#EFE9DF]/80 border-[#DFD5C6] text-[#746457] dark:bg-[#15171B]/60 dark:border-[#2A2E37] dark:text-[#8C8984] opacity-70 cursor-not-allowed'
+                    ? 'bg-[#EFE9DF]/80 border-[#DFD5C6] text-[#746457] dark:bg-[#171311]/60 dark:border-[#332B25] dark:text-[#968B81] opacity-70 cursor-not-allowed'
                     : isPrivate
                     ? 'bg-[#F8EAE6] border-[#9A422B] text-[#9A422B] dark:bg-[#2D1D19] dark:border-[#5C362C] dark:text-[#E59A84] cursor-pointer'
-                    : 'bg-[#FFFDF9] border-[#DFD5C6] text-[#5B4D42] hover:border-[#C5B6A2] dark:bg-[#15171B] dark:border-[#2A2E37] dark:text-[#B8B3AA] dark:hover:border-[#393E4A] cursor-pointer'
+                    : 'bg-[#FFFDF9] border-[#DFD5C6] text-[#5B4D42] hover:border-[#C5B6A2] dark:bg-[#171311] dark:border-[#332B25] dark:text-[#C4B9AE] dark:hover:border-[#463B33] cursor-pointer'
                 }`}
               >
                 <div
                   className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                     currentUser && isPrivate
                       ? 'bg-[#9A422B] text-[#FFFFFF] dark:bg-[#5C362C] dark:text-[#E59A84]'
-                      : 'bg-[#EFE9DF] text-[#5B4D42] dark:bg-[#232730] dark:text-[#B8B3AA]'
+                      : 'bg-[#EFE9DF] text-[#5B4D42] dark:bg-[#29231F] dark:text-[#C4B9AE]'
                   }`}
                 >
                   <Lock className="w-3.5 h-3.5" />
@@ -494,17 +507,17 @@ export default function ItemModal({
             </div>
 
             {!currentUser && (
-              <p className="mt-2 text-xs text-[#746457] dark:text-[#8C8984]">
+              <p className="mt-2 text-xs text-[#746457] dark:text-[#968B81]">
                 Masuk ke akun terlebih dahulu untuk menyimpan tautan privat.
               </p>
             )}
           </fieldset>
 
           {currentUser && isPrivate && (
-            <div className="p-3.5 rounded-2xl bg-[#F3ECE2]/90 dark:bg-[#15171B] border border-[#DFD5C6] dark:border-[#2A2E37] space-y-2">
+            <div className="p-3.5 rounded-2xl bg-[#F3ECE2]/90 dark:bg-[#171311] border border-[#DFD5C6] dark:border-[#332B25] space-y-2">
               <label
                 htmlFor="item-shared-with"
-                className="flex items-center gap-1.5 text-xs font-semibold text-[#5B4D42] dark:text-[#B8B3AA]"
+                className="flex items-center gap-1.5 text-xs font-semibold text-[#5B4D42] dark:text-[#C4B9AE]"
               >
                 <Share2 className="w-3.5 h-3.5 text-[#9B5B22] dark:text-[#E2B574]" />
                 <span>Bagikan Akses Privat ke Pengguna Tertentu:</span>
@@ -531,23 +544,23 @@ export default function ItemModal({
             </div>
           )}
 
-          <div className="sticky bottom-0 bg-[#FFFDF9] dark:bg-[#1B1E24] flex items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 border-t border-[#DFD5C6] dark:border-[#2A2E37] shrink-0 mt-4 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 pb-[max(0.875rem,env(safe-area-inset-bottom))] z-10">
+          <div className="sticky bottom-0 bg-[#FFFDF9] dark:bg-[#201B18] flex items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 border-t border-[#DFD5C6] dark:border-[#332B25] shrink-0 mt-4 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 pb-[max(0.875rem,env(safe-area-inset-bottom))] z-10">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#5B4D42] dark:text-[#B8B3AA] hover:text-[#1E1713] dark:hover:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#232730] border border-[#C5B6A2] dark:border-[#393E4A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#5B4D42] dark:text-[#C4B9AE] hover:text-[#1E1713] dark:hover:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#29231F] border border-[#C5B6A2] dark:border-[#463B33] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#9B5B22] hover:bg-[#844B1A] text-[#FFFFFF] border border-[#844B1A]/60 dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#121316] dark:border-[#F2D5A3]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#FFFDF9] dark:focus-visible:ring-offset-[#1B1E24] transition-colors duration-100 cursor-pointer disabled:opacity-55"
+              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#9B5B22] hover:bg-[#844B1A] text-[#FFFFFF] border border-[#844B1A]/60 dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#14110F] dark:border-[#F2D5A3]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#FFFDF9] dark:focus-visible:ring-offset-[#201B18] transition-colors duration-100 cursor-pointer disabled:opacity-55"
             >
               {loading ? (
                 <>
-                  <span className="w-3.5 h-3.5 border-2 border-[#FFFFFF] dark:border-[#121316] border-t-transparent rounded-full animate-spin" />
+                  <span className="w-3.5 h-3.5 border-2 border-[#FFFFFF] dark:border-[#14110F] border-t-transparent rounded-full animate-spin" />
                   <span>Menyimpan...</span>
                 </>
               ) : (

@@ -9,6 +9,8 @@ import bgDashboardWalnut from '../assets/wood/bg-dashboard-walnut.webp';
 import bgArchiveStudy from '../assets/wood/bg-archive-study.webp';
 import bgLightDashboard from '../assets/wood/bg-light-dashboard.webp';
 import bgLightArchive from '../assets/wood/bg-light-archive.webp';
+import woodBannerHoneyOak from '../assets/wood/wood-banner-honey-oak.webp';
+import woodBannerWalnutSeamless from '../assets/wood/wood-banner-walnut-seamless.webp';
 
 export const WOOD_MEDIA = {
   atelierBanner: woodAtelierBanner,
@@ -22,6 +24,8 @@ export const WOOD_MEDIA = {
   archiveStudy: bgArchiveStudy,
   lightDashboard: bgLightDashboard,
   lightArchive: bgLightArchive,
+  honeyOakBanner: woodBannerHoneyOak,
+  walnutSeamlessBanner: woodBannerWalnutSeamless,
 };
 
 export const WOOD_PLANKS = [

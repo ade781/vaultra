@@ -11,6 +11,7 @@ import {
 import { copyToClipboardSafe } from '../../utils/clipboardHelper';
 import { getSafeHref, formatDisplayUrl } from '../../utils/urlValidation';
 import { getDomainMeta, HighlightText } from '../../utils/linkHelpers';
+import { getWoodPlank } from '../../utils/woodTextures';
 
 function formatCompactDate(dateString) {
   if (!dateString) return '-';
@@ -47,6 +48,7 @@ const ItemCard = React.memo(function ItemCard({
   const safeHref = getSafeHref(item.url);
   const displayUrl = formatDisplayUrl(item.url);
   const { Icon: DomainIcon, label: domainLabel, toneClass: domainToneClass } = getDomainMeta(item.url);
+  const woodTexture = getWoodPlank(item.id || item.title || 0);
 
   const copyToClipboard = async (text, key, notifyMessage = null) => {
     if (!text) return;
@@ -65,94 +67,116 @@ const ItemCard = React.memo(function ItemCard({
 
   if (variant === 'list') {
     return (
-      <article className="group relative flex items-center gap-3 sm:gap-4 rounded-xl bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#DFD5C6] dark:border-[#2A2E37] hover:border-[#9B5B22]/60 dark:hover:border-[#E2B574]/55 focus-within:ring-2 focus-within:ring-[#9B5B22] dark:focus-within:ring-[#E2B574] focus-within:ring-offset-2 focus-within:ring-offset-[#F3EEE6] dark:focus-within:ring-offset-[#0F1114] shadow-[0_2px_8px_-3px_rgba(31,20,13,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,244,224,0.05),0_8px_20px_-12px_rgba(0,0,0,0.6)] hover:shadow-[0_6px_18px_-8px_rgba(31,20,13,0.12)] dark:hover:shadow-[inset_0_1px_0_rgba(255,244,224,0.08),0_12px_24px_-12px_rgba(0,0,0,0.75)] transition-[box-shadow,border-color] duration-150 overflow-hidden px-3.5 sm:px-4 py-2.5 sm:py-3">
-        <div
-          className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${domainToneClass}`}
-          title={domainLabel}
+      <article className="group relative flex items-stretch rounded-xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD5C6] dark:border-[#332B25] hover:border-[#9B5B22]/60 dark:hover:border-[#E2B574]/55 focus-within:ring-2 focus-within:ring-[#9B5B22] dark:focus-within:ring-[#E2B574] focus-within:ring-offset-2 focus-within:ring-offset-[#F3EEE6] dark:focus-within:ring-offset-[#14110F] shadow-[0_2px_8px_-3px_rgba(31,20,13,0.06)] dark:shadow-[inset_0_1px_0_rgba(242,212,166,0.12),0_14px_30px_-10px_rgba(0,0,0,0.75)] hover:shadow-[0_6px_18px_-8px_rgba(31,20,13,0.12)] dark:hover:shadow-[inset_0_1px_0_rgba(242,212,166,0.16),0_16px_34px_-10px_rgba(0,0,0,0.82)] transition-[box-shadow,border-color] duration-150 overflow-hidden">
+        <span
           aria-hidden="true"
-        >
-          <DomainIcon className="w-4 h-4" />
-        </div>
+          className="w-1.5 self-stretch shrink-0 border-r border-black/10 dark:border-[#E2B574]/20"
+          style={{
+            backgroundColor: '#5C3A21',
+            backgroundImage: `linear-gradient(180deg, rgba(38,24,15,0.16), rgba(24,14,8,0.4)), url(${woodTexture})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+        <div className="flex-1 min-w-0 flex items-center gap-3 sm:gap-4 pl-3 pr-3 sm:pr-4 py-2.5 sm:py-3">
+          <div
+            className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${domainToneClass}`}
+            title={domainLabel}
+            aria-hidden="true"
+          >
+            <DomainIcon className="w-4 h-4" />
+          </div>
 
-        <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
-          <div className="min-w-0 flex-1">
-            <h3 className="font-display text-sm sm:text-[15px] font-semibold text-[#1E1713] dark:text-[#F4F1EC] group-hover:text-[#9B5B22] dark:group-hover:text-[#E2B574] transition-colors duration-100 truncate leading-snug">
+          <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+            <div className="min-w-0 flex-1">
+              <h3 className="font-display text-sm sm:text-[15px] font-semibold text-[#1E1713] dark:text-[#F4F1EC] group-hover:text-[#9B5B22] dark:group-hover:text-[#E2B574] transition-colors duration-100 truncate leading-snug">
+                <button
+                  type="button"
+                  onClick={() => onClick(item)}
+                  className="text-left focus-visible:outline-none after:absolute after:inset-0 after:content-[''] cursor-pointer max-w-full truncate align-bottom"
+                >
+                  <HighlightText text={item.title} query={searchQuery} />
+                </button>
+              </h3>
+              {item.url && (
+                <p
+                  title={item.url}
+                  className="font-mono text-[11px] sm:text-xs text-[#345C84] dark:text-[#7AA7D4] truncate mt-0.5"
+                >
+                  <HighlightText text={displayUrl} query={searchQuery} />
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              {isPrivate && (
+                <span
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F8EAE6] text-[#9A422B] border border-[#E4BFB4] dark:bg-[#2D1D19] dark:text-[#E59A84] dark:border-[#5C362C]"
+                  title={item.sharedWith ? `Tautan privat dibagikan ke @${item.sharedWith}` : 'Tautan privat'}
+                >
+                  <Lock className="w-3 h-3 stroke-[2.2] shrink-0" />
+                  <span>{item.sharedWith ? `@${item.sharedWith}` : 'Privat'}</span>
+                </span>
+              )}
+
+              <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-[#746457] dark:text-[#968B81] font-mono">
+                {formatCompactDate(item.createdAt)}
+              </span>
+            </div>
+          </div>
+
+          {item.url && (
+            <div className="relative z-10 flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={() => onClick(item)}
-                className="text-left focus-visible:outline-none after:absolute after:inset-0 after:content-[''] cursor-pointer max-w-full truncate align-bottom"
+                onClick={() => copyToClipboard(item.url, 'link_url', 'Tautan tersalin')}
+                className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#FFFDF9] dark:bg-[#201B18] border border-[#D5C9B8] dark:border-[#463B33] text-[#5B4D42] dark:text-[#C4B9AE] hover:text-[#1E1713] dark:hover:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#29231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
+                title="Salin tautan"
+                aria-label={`Salin tautan ${item.title || ''}`}
               >
-                <HighlightText text={item.title} query={searchQuery} />
+                {copiedKey === 'link_url' ? (
+                  <Check className="w-4 h-4 text-[#1F5E3F] dark:text-[#6CC496] stroke-[2.5]" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
               </button>
-            </h3>
-            {item.url && (
-              <p
-                title={item.url}
-                className="font-mono text-[11px] sm:text-xs text-[#345C84] dark:text-[#7AA7D4] truncate mt-0.5"
-              >
-                <HighlightText text={displayUrl} query={searchQuery} />
-              </p>
-            )}
-          </div>
 
-          <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            {isPrivate && (
-              <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F8EAE6] text-[#9A422B] border border-[#E4BFB4] dark:bg-[#2D1D19] dark:text-[#E59A84] dark:border-[#5C362C]"
-                title={item.sharedWith ? `Tautan privat dibagikan ke @${item.sharedWith}` : 'Tautan privat'}
-              >
-                <Lock className="w-3 h-3 stroke-[2.2] shrink-0" />
-                <span>{item.sharedWith ? `@${item.sharedWith}` : 'Privat'}</span>
-              </span>
-            )}
-
-            <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-[#746457] dark:text-[#8C8984] font-mono">
-              {formatCompactDate(item.createdAt)}
-            </span>
-          </div>
-        </div>
-
-        {item.url && (
-          <div className="relative z-10 flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => copyToClipboard(item.url, 'link_url', 'Tautan tersalin')}
-              className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#D5C9B8] dark:border-[#323743] text-[#5B4D42] dark:text-[#B8B3AA] hover:text-[#1E1713] dark:hover:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
-              title="Salin tautan"
-              aria-label={`Salin tautan ${item.title || ''}`}
-            >
-              {copiedKey === 'link_url' ? (
-                <Check className="w-4 h-4 text-[#1F5E3F] dark:text-[#6CC496] stroke-[2.5]" />
-              ) : (
-                <Copy className="w-4 h-4" />
+              {safeHref && (
+                <a
+                  href={safeHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#E7EFF7] hover:bg-[#345C84] text-[#345C84] hover:text-[#FFFFFF] border border-[#C4D6E8] hover:border-[#345C84] dark:bg-[#1A2532] dark:hover:bg-[#7AA7D4] dark:text-[#7AA7D4] dark:hover:text-[#14110F] dark:border-[#2E435A] dark:hover:border-[#7AA7D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
+                  title="Buka tautan di tab baru"
+                  aria-label={`Buka tautan ${item.title || ''} di tab baru`}
+                >
+                  <ExternalLink className="w-4 h-4" />
+                </a>
               )}
-            </button>
-
-            {safeHref && (
-              <a
-                href={safeHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#E7EFF7] hover:bg-[#345C84] text-[#345C84] hover:text-[#FFFFFF] border border-[#C4D6E8] hover:border-[#345C84] dark:bg-[#1A2532] dark:hover:bg-[#7AA7D4] dark:text-[#7AA7D4] dark:hover:text-[#0F1114] dark:border-[#2E435A] dark:hover:border-[#7AA7D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
-                title="Buka tautan di tab baru"
-                aria-label={`Buka tautan ${item.title || ''} di tab baru`}
-              >
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            )}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </article>
     );
   }
 
   return (
-    <article className="group relative flex flex-col justify-between rounded-2xl bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#DFD5C6] dark:border-[#2A2E37] hover:border-[#9B5B22]/60 dark:hover:border-[#E2B574]/55 focus-within:ring-2 focus-within:ring-[#9B5B22] dark:focus-within:ring-[#E2B574] focus-within:ring-offset-2 focus-within:ring-offset-[#F3EEE6] dark:focus-within:ring-offset-[#0F1114] focus-within:border-[#9B5B22] dark:focus-within:border-[#E2B574] shadow-[0_2px_10px_-3px_rgba(31,20,13,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,244,224,0.06),0_10px_24px_-12px_rgba(0,0,0,0.65)] hover:shadow-[0_10px_24px_-10px_rgba(31,20,13,0.14)] dark:hover:shadow-[inset_0_1px_0_rgba(255,244,224,0.08),0_14px_30px_-12px_rgba(0,0,0,0.75)] hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 overflow-hidden">
+    <article className="group relative flex flex-col justify-between rounded-2xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD5C6] dark:border-[#332B25] hover:border-[#9B5B22]/60 dark:hover:border-[#E2B574]/55 focus-within:ring-2 focus-within:ring-[#9B5B22] dark:focus-within:ring-[#E2B574] focus-within:ring-offset-2 focus-within:ring-offset-[#F3EEE6] dark:focus-within:ring-offset-[#14110F] focus-within:border-[#9B5B22] dark:focus-within:border-[#E2B574] shadow-[0_2px_10px_-3px_rgba(31,20,13,0.06)] dark:shadow-[inset_0_1px_0_rgba(242,212,166,0.12),0_14px_30px_-10px_rgba(0,0,0,0.75)] hover:shadow-[0_10px_24px_-10px_rgba(31,20,13,0.14)] dark:hover:shadow-[inset_0_1px_0_rgba(242,212,166,0.16),0_16px_34px_-10px_rgba(0,0,0,0.82)] hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 overflow-hidden">
       {/* Card Body */}
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
         <div>
           <div className="flex items-start justify-between gap-2.5">
-            <div className="flex items-start gap-2.5 min-w-0">
+            <div className="flex items-stretch gap-2.5 min-w-0">
+              <span
+                aria-hidden="true"
+                className="w-1 self-stretch rounded-full shrink-0 border border-black/15 dark:border-[#E2B574]/25"
+                style={{
+                  backgroundColor: '#5C3A21',
+                  backgroundImage: `linear-gradient(180deg, rgba(38,24,15,0.18), rgba(24,14,8,0.42)), url(${woodTexture})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }}
+              />
               <span
                 className={`mt-0.5 w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${domainToneClass}`}
                 title={domainLabel}
@@ -161,7 +185,7 @@ const ItemCard = React.memo(function ItemCard({
                 <DomainIcon className="w-4 h-4" />
               </span>
 
-              <h3 className="font-display text-base font-semibold text-[#1E1713] dark:text-[#F4F1EC] group-hover:text-[#9B5B22] dark:group-hover:text-[#E2B574] transition-colors duration-100 line-clamp-2 leading-snug min-w-0">
+              <h3 className="font-display text-base font-semibold text-[#1E1713] dark:text-[#F4F1EC] group-hover:text-[#9B5B22] dark:group-hover:text-[#E2B574] transition-colors duration-100 line-clamp-2 leading-snug min-w-0 self-center">
                 <button
                   type="button"
                   onClick={() => onClick(item)}
@@ -185,7 +209,7 @@ const ItemCard = React.memo(function ItemCard({
           </div>
 
           {isPrivate && item.sharedWith && (
-            <div className="inline-flex items-center gap-1.5 mt-2.5 px-2 py-0.5 rounded-md bg-[#EFE9DF] dark:bg-[#232730] text-[#5B4D42] dark:text-[#B8B3AA] text-[11px] font-medium border border-[#DFD5C6] dark:border-[#323743]">
+            <div className="inline-flex items-center gap-1.5 mt-2.5 px-2 py-0.5 rounded-md bg-[#EFE9DF] dark:bg-[#29231F] text-[#5B4D42] dark:text-[#C4B9AE] text-[11px] font-medium border border-[#DFD5C6] dark:border-[#463B33]">
               <Share2 className="w-3 h-3 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
               <span className="font-mono text-[#1E1713] dark:text-[#F4F1EC]">
                 @{item.sharedWith}
@@ -194,7 +218,7 @@ const ItemCard = React.memo(function ItemCard({
           )}
 
           {item.url && (
-            <div className="mt-3 px-2.5 py-2 rounded-xl bg-[#F3ECE2]/90 dark:bg-[#121418] border border-[#E5DBC9] dark:border-[#252932] flex items-center justify-between gap-2">
+            <div className="mt-3 px-2.5 py-2 rounded-xl bg-[#F3ECE2]/90 dark:bg-[#14110F] border border-[#E5DBC9] dark:border-[#2C2520] flex items-center justify-between gap-2">
               <span
                 title={item.url}
                 className="font-mono text-xs text-[#345C84] dark:text-[#7AA7D4] truncate min-w-0"
@@ -206,7 +230,7 @@ const ItemCard = React.memo(function ItemCard({
                 <button
                   type="button"
                   onClick={() => copyToClipboard(item.url, 'link_url', 'Tautan tersalin')}
-                  className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#D5C9B8] dark:border-[#323743] text-[#5B4D42] dark:text-[#B8B3AA] hover:text-[#1E1713] dark:hover:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#FFFDF9] dark:bg-[#201B18] border border-[#D5C9B8] dark:border-[#463B33] text-[#5B4D42] dark:text-[#C4B9AE] hover:text-[#1E1713] dark:hover:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#29231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
                   title="Salin tautan"
                   aria-label={`Salin tautan ${item.title || ''}`}
                 >
@@ -222,7 +246,7 @@ const ItemCard = React.memo(function ItemCard({
                     href={safeHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#E7EFF7] hover:bg-[#345C84] text-[#345C84] hover:text-[#FFFFFF] border border-[#C4D6E8] hover:border-[#345C84] dark:bg-[#1A2532] dark:hover:bg-[#7AA7D4] dark:text-[#7AA7D4] dark:hover:text-[#0F1114] dark:border-[#2E435A] dark:hover:border-[#7AA7D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
+                    className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#E7EFF7] hover:bg-[#345C84] text-[#345C84] hover:text-[#FFFFFF] border border-[#C4D6E8] hover:border-[#345C84] dark:bg-[#1A2532] dark:hover:bg-[#7AA7D4] dark:text-[#7AA7D4] dark:hover:text-[#14110F] dark:border-[#2E435A] dark:hover:border-[#7AA7D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
                     title="Buka tautan di tab baru"
                     aria-label={`Buka tautan ${item.title || ''} di tab baru`}
                   >
@@ -235,16 +259,16 @@ const ItemCard = React.memo(function ItemCard({
         </div>
 
         {/* Footer Metadata */}
-        <div className="pt-2.5 border-t border-[#ECE4D8] dark:border-[#252932] flex items-center justify-between gap-2 text-xs text-[#746457] dark:text-[#8C8984]">
+        <div className="pt-2.5 border-t border-[#ECE4D8] dark:border-[#332B25] flex items-center justify-between gap-2 text-xs text-[#746457] dark:text-[#968B81]">
           <div className="flex items-center gap-1.5 font-medium min-w-0">
             <User className="w-3.5 h-3.5 text-[#9B5B22]/85 dark:text-[#E2B574]/80 shrink-0" />
-            <span className="truncate text-[#5B4D42] dark:text-[#B8B3AA]">
+            <span className="truncate text-[#5B4D42] dark:text-[#C4B9AE]">
               <HighlightText text={item.creator || 'Anonim'} query={searchQuery} />
             </span>
           </div>
 
-          <div className="flex items-center gap-1 text-[#746457] dark:text-[#8C8984] shrink-0">
-            <Clock className="w-3.5 h-3.5 text-[#746457] dark:text-[#8C8984] shrink-0" />
+          <div className="flex items-center gap-1 text-[#746457] dark:text-[#968B81] shrink-0">
+            <Clock className="w-3.5 h-3.5 text-[#746457] dark:text-[#968B81] shrink-0" />
             <time dateTime={item.createdAt} className="font-mono text-[11px] whitespace-nowrap">
               {formatCompactDate(item.createdAt)}
             </time>

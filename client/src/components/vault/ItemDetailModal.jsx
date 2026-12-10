@@ -23,6 +23,7 @@ import ErrorBoundary from '../layout/ErrorBoundary';
 import { copyToClipboardSafe } from '../../utils/clipboardHelper';
 import { getSafeHref } from '../../utils/urlValidation';
 import { getDomainMeta } from '../../utils/linkHelpers';
+import { WOOD_MEDIA, getWoodPlank } from '../../utils/woodTextures';
 
 const MAX_QR_URL_LENGTH = 1800;
 
@@ -149,6 +150,7 @@ export default function ItemDetailModal({
   const { Icon: DomainIcon, label: domainLabel, toneClass: domainToneClass } = getDomainMeta(
     currentItem.url
   );
+  const qrWoodTexture = getWoodPlank(currentItem.id || currentItem.title || 0);
 
   const normalizedCreator =
     typeof currentItem.creator === 'string' ? currentItem.creator.trim().toLowerCase() : '';
@@ -187,7 +189,7 @@ export default function ItemDetailModal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#1E1713]/55 dark:bg-[#090B0E]/78 overflow-y-auto transition-opacity duration-200 ${
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#1E1713]/55 dark:bg-[#0A0806]/78 overflow-y-auto transition-opacity duration-200 ${
         isVisible ? 'opacity-100' : 'opacity-0'
       }`}
       onClick={onClose}
@@ -197,23 +199,35 @@ export default function ItemDetailModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="item-detail-title"
-        className={`w-full max-w-2xl bg-[#FFFDF9] dark:bg-[#1B1E24] border-t sm:border border-[#DFD5C6] dark:border-[#2A2E37] shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,244,224,0.06),0_24px_48px_-12px_rgba(0,0,0,0.85)] overflow-hidden fixed bottom-0 inset-x-0 rounded-t-3xl max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:rounded-3xl sm:max-h-[90vh] flex flex-col transition-[opacity,transform] duration-200 ${
+        className={`w-full max-w-2xl bg-[#FFFDF9] dark:bg-[#201B18] border-t sm:border border-[#DFD5C6] dark:border-[#332B25] shadow-2xl dark:shadow-[inset_0_1px_0_rgba(242,212,166,0.12),0_24px_48px_-12px_rgba(0,0,0,0.85)] overflow-hidden fixed bottom-0 inset-x-0 rounded-t-3xl max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:rounded-3xl sm:max-h-[90vh] flex flex-col transition-[opacity,transform] duration-200 ${
           isVisible
             ? 'scale-100 opacity-100 translate-y-0'
             : 'scale-[0.98] opacity-0 translate-y-4 sm:translate-y-2'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative px-5 sm:px-6 py-4 bg-[#FAF6EF] dark:bg-[#15171B] border-b border-[#DFD5C6] dark:border-[#2A2E37] flex items-center justify-between gap-3 overflow-hidden shrink-0">
+        <div className="relative px-5 sm:px-6 pt-5 pb-4 bg-[#FAF6EF] dark:bg-[#171311] border-b border-[#DFD5C6] dark:border-[#332B25] flex items-center justify-between gap-3 overflow-hidden shrink-0">
           <div
             aria-hidden="true"
-            className="hidden dark:block absolute top-0 left-0 right-0 h-[2px] pointer-events-none"
+            className="block dark:hidden absolute top-0 left-0 right-0 h-1.5 pointer-events-none"
             style={{
-              background:
-                'linear-gradient(90deg, rgba(226, 181, 116, 0.55) 0%, rgba(122, 167, 212, 0.32) 45%, transparent 100%)',
+              backgroundColor: '#C9A477',
+              backgroundImage: `linear-gradient(90deg, rgba(250, 243, 232, 0.14), rgba(155, 91, 34, 0.14)), url(${WOOD_MEDIA.honeyOakBanner})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
             }}
           />
-          <div className="sm:hidden absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-[#C5B6A2]/60 dark:bg-[#393E4A] pointer-events-none" />
+          <div
+            aria-hidden="true"
+            className="hidden dark:block absolute top-0 left-0 right-0 h-1.5 pointer-events-none"
+            style={{
+              backgroundColor: '#3B281B',
+              backgroundImage: `linear-gradient(90deg, rgba(24, 18, 14, 0.2), rgba(226, 181, 116, 0.14)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          />
+          <div className="sm:hidden absolute top-2.5 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-[#C5B6A2]/60 dark:bg-[#463B33] pointer-events-none" />
           <div className="flex items-center gap-3 relative z-10 min-w-0">
             <div
               className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${domainToneClass}`}
@@ -225,7 +239,7 @@ export default function ItemDetailModal({
               <span className="text-xs font-semibold text-[#1E1713] dark:text-[#F4F1EC] uppercase tracking-wider block truncate">
                 Detail Tautan Brankas
               </span>
-              <span className="text-xs text-[#5B4D42] dark:text-[#B8B3AA] block truncate">
+              <span className="text-xs text-[#5B4D42] dark:text-[#C4B9AE] block truncate">
                 Tautan #{currentItem.id} · {isPrivate ? 'Akses Privat' : 'Akses Publik'}
               </span>
             </div>
@@ -235,7 +249,7 @@ export default function ItemDetailModal({
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#B8B3AA] dark:hover:text-[#F4F1EC] dark:hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer relative z-10 shrink-0"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] dark:hover:bg-[#29231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer relative z-10 shrink-0"
             aria-label="Tutup jendela detail"
           >
             <X className="w-5 h-5" />
@@ -253,7 +267,7 @@ export default function ItemDetailModal({
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row items-start justify-between gap-5 pb-5 border-b border-[#ECE4D8] dark:border-[#252932]">
+          <div className="flex flex-col sm:flex-row items-start justify-between gap-5 pb-5 border-b border-[#ECE4D8] dark:border-[#332B25]">
             <div className="flex-1 min-w-0 pr-0 sm:pr-4 space-y-2.5 w-full">
               <div className="flex flex-wrap items-center gap-2">
                 {isPrivate ? (
@@ -268,7 +282,7 @@ export default function ItemDetailModal({
                   </span>
                 )}
                 {isPrivate && currentItem.sharedWith && (
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFE9DF] dark:bg-[#232730] text-[#5B4D42] dark:text-[#B8B3AA] text-xs font-medium border border-[#DFD5C6] dark:border-[#323743]">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFE9DF] dark:bg-[#29231F] text-[#5B4D42] dark:text-[#C4B9AE] text-xs font-medium border border-[#DFD5C6] dark:border-[#463B33]">
                     <Share2 className="w-3 h-3 text-[#9B5B22] dark:text-[#E2B574]" />
                     <span className="font-mono text-[#1E1713] dark:text-[#F4F1EC]">
                       @{currentItem.sharedWith}
@@ -284,10 +298,10 @@ export default function ItemDetailModal({
                 {currentItem.title}
               </h2>
 
-              <div className="space-y-1.5 pt-1 text-xs text-[#5B4D42] dark:text-[#B8B3AA]">
+              <div className="space-y-1.5 pt-1 text-xs text-[#5B4D42] dark:text-[#C4B9AE]">
                 <div className="flex items-center gap-2">
                   <Clock className="w-3.5 h-3.5 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
-                  <span className="text-[#746457] dark:text-[#8C8984]">Dibuat:</span>
+                  <span className="text-[#746457] dark:text-[#968B81]">Dibuat:</span>
                   <time
                     dateTime={currentItem.createdAt}
                     className="font-mono font-medium text-[#1E1713] dark:text-[#F4F1EC]"
@@ -298,7 +312,7 @@ export default function ItemDetailModal({
 
                 <div className="flex items-center gap-2">
                   <User className="w-3.5 h-3.5 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
-                  <span className="text-[#746457] dark:text-[#8C8984]">Pembuat:</span>
+                  <span className="text-[#746457] dark:text-[#968B81]">Pembuat:</span>
                   <span className="font-semibold text-[#1E1713] dark:text-[#F4F1EC]">
                     {currentItem.creator || 'Anonim'}
                   </span>
@@ -307,7 +321,7 @@ export default function ItemDetailModal({
                 {currentItem.sourceEmail && (
                   <div className="flex items-center gap-2">
                     <Mail className="w-3.5 h-3.5 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
-                    <span className="text-[#746457] dark:text-[#8C8984]">Email:</span>
+                    <span className="text-[#746457] dark:text-[#968B81]">Email:</span>
                     <span className="font-mono font-medium text-[#1E1713] dark:text-[#F4F1EC] break-all">
                       {currentItem.sourceEmail}
                     </span>
@@ -319,10 +333,16 @@ export default function ItemDetailModal({
             {canRenderQr && (
               <ErrorBoundary compact message="QR tidak dapat dirender untuk URL ini.">
                 <div
-                  className="hidden sm:flex shrink-0 flex-col items-center p-3 rounded-2xl bg-[#F3ECE2] dark:bg-[#121418] border border-[#DFD5C6] dark:border-[#2A2E37] shadow-xs"
+                  className="hidden sm:flex shrink-0 flex-col items-center p-3 rounded-2xl border border-[#C5B095] dark:border-[#463B33] shadow-sm"
+                  style={{
+                    backgroundColor: '#5C3A21',
+                    backgroundImage: `linear-gradient(145deg, rgba(46, 30, 18, 0.28), rgba(24, 14, 8, 0.48)), url(${qrWoodTexture})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                  }}
                   title="Arahkan kamera ponsel Anda untuk memindai tautan"
                 >
-                  <div className="p-2 rounded-xl bg-[#FFFFFF]">
+                  <div className="p-2 rounded-xl bg-[#FFFFFF] shadow-xs">
                     <QRCodeSVG
                       value={currentItem.url}
                       size={104}
@@ -331,7 +351,7 @@ export default function ItemDetailModal({
                       level="M"
                     />
                   </div>
-                  <span className="text-[11px] text-[#5B4D42] dark:text-[#B8B3AA] mt-1.5 font-semibold uppercase tracking-wider">
+                  <span className="text-[11px] text-[#FAF3E8] drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)] mt-1.5 font-semibold uppercase tracking-wider">
                     Pindai QR
                   </span>
                 </div>
@@ -340,7 +360,7 @@ export default function ItemDetailModal({
                   <button
                     type="button"
                     onClick={() => setShowMobileQr((prev) => !prev)}
-                    className="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F3ECE2] dark:bg-[#121418] border border-[#DFD5C6] dark:border-[#2A2E37] text-xs font-semibold text-[#1E1713] dark:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
+                    className="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F3ECE2] dark:bg-[#14110F] border border-[#DFD5C6] dark:border-[#332B25] text-xs font-semibold text-[#1E1713] dark:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#29231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
                     aria-expanded={showMobileQr}
                   >
                     <span className="flex items-center gap-2">
@@ -348,14 +368,22 @@ export default function ItemDetailModal({
                       <span>{showMobileQr ? 'Tutup QR Code Tautan' : 'Tampilkan QR Code Tautan'}</span>
                     </span>
                     {showMobileQr ? (
-                      <ChevronUp className="w-4 h-4 text-[#5B4D42] dark:text-[#B8B3AA]" />
+                      <ChevronUp className="w-4 h-4 text-[#5B4D42] dark:text-[#C4B9AE]" />
                     ) : (
-                      <ChevronDown className="w-4 h-4 text-[#5B4D42] dark:text-[#B8B3AA]" />
+                      <ChevronDown className="w-4 h-4 text-[#5B4D42] dark:text-[#C4B9AE]" />
                     )}
                   </button>
                   {showMobileQr && (
-                    <div className="mt-2.5 flex flex-col items-center p-3 rounded-2xl bg-[#F3ECE2] dark:bg-[#121418] border border-[#DFD5C6] dark:border-[#2A2E37]">
-                      <div className="p-2 rounded-xl bg-[#FFFFFF]">
+                    <div
+                      className="mt-2.5 flex flex-col items-center p-3 rounded-2xl border border-[#C5B095] dark:border-[#463B33] shadow-sm"
+                      style={{
+                        backgroundColor: '#5C3A21',
+                        backgroundImage: `linear-gradient(145deg, rgba(46, 30, 18, 0.28), rgba(24, 14, 8, 0.48)), url(${qrWoodTexture})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                      }}
+                    >
+                      <div className="p-2 rounded-xl bg-[#FFFFFF] shadow-xs">
                         <QRCodeSVG
                           value={currentItem.url}
                           size={120}
@@ -364,7 +392,7 @@ export default function ItemDetailModal({
                           level="M"
                         />
                       </div>
-                      <span className="text-[11px] text-[#5B4D42] dark:text-[#B8B3AA] mt-1.5 font-semibold uppercase tracking-wider">
+                      <span className="text-[11px] text-[#FAF3E8] drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)] mt-1.5 font-semibold uppercase tracking-wider">
                         Pindai QR
                       </span>
                     </div>
@@ -376,10 +404,10 @@ export default function ItemDetailModal({
 
           {currentItem.url && (
             <div>
-              <span className="block text-xs font-semibold text-[#746457] dark:text-[#8C8984] uppercase tracking-wider mb-1.5">
+              <span className="block text-xs font-semibold text-[#746457] dark:text-[#968B81] uppercase tracking-wider mb-1.5">
                 Alamat Tautan
               </span>
-              <div className="p-3.5 rounded-2xl bg-[#F3ECE2]/90 dark:bg-[#121418] border border-[#E5DBC9] dark:border-[#252932] space-y-3">
+              <div className="p-3.5 rounded-2xl bg-[#F3ECE2]/90 dark:bg-[#14110F] border border-[#E5DBC9] dark:border-[#332B25] space-y-3">
                 <div className="flex items-start gap-2.5 font-mono text-xs sm:text-sm text-[#1E1713] dark:text-[#F4F1EC] break-all">
                   <LinkIcon className="w-4 h-4 text-[#345C84] dark:text-[#7AA7D4] shrink-0 mt-0.5" />
                   {safeHref ? (
@@ -399,11 +427,11 @@ export default function ItemDetailModal({
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E5DBC9] dark:border-[#252932]">
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E5DBC9] dark:border-[#332B25]">
                   <button
                     type="button"
                     onClick={() => copyToClipboard(currentItem.url, 'url_link')}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#C5B6A2] dark:border-[#393E4A] text-xs font-semibold text-[#1E1713] dark:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#C5B6A2] dark:border-[#463B33] text-xs font-semibold text-[#1E1713] dark:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#29231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
                     title="Salin tautan"
                     aria-label="Salin tautan ke clipboard"
                   >
@@ -414,7 +442,7 @@ export default function ItemDetailModal({
                       </>
                     ) : (
                       <>
-                        <Copy className="w-4 h-4 text-[#5B4D42] dark:text-[#B8B3AA]" />
+                        <Copy className="w-4 h-4 text-[#5B4D42] dark:text-[#C4B9AE]" />
                         <span>Salin</span>
                       </>
                     )}
@@ -425,7 +453,7 @@ export default function ItemDetailModal({
                       href={safeHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#E7EFF7] hover:bg-[#345C84] text-[#345C84] hover:text-[#FFFFFF] border border-[#C4D6E8] hover:border-[#345C84] dark:bg-[#1A2532] dark:hover:bg-[#7AA7D4] dark:text-[#7AA7D4] dark:hover:text-[#0F1114] dark:border-[#2E435A] dark:hover:border-[#7AA7D4] text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#E7EFF7] hover:bg-[#345C84] text-[#345C84] hover:text-[#FFFFFF] border border-[#C4D6E8] hover:border-[#345C84] dark:bg-[#1A2532] dark:hover:bg-[#7AA7D4] dark:text-[#7AA7D4] dark:hover:text-[#14110F] dark:border-[#2E435A] dark:hover:border-[#7AA7D4] text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
                       title="Buka tautan di tab baru"
                       aria-label="Buka tautan di tab baru"
                     >
@@ -439,17 +467,17 @@ export default function ItemDetailModal({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#DFD5C6] dark:border-[#2A2E37] bg-[#FAF6EF] dark:bg-[#15171B] shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#DFD5C6] dark:border-[#332B25] bg-[#FAF6EF] dark:bg-[#171311] shrink-0">
           {!canModify ? (
             <div className="flex flex-wrap items-center justify-between gap-3 w-full">
-              <div className="flex items-center gap-2 text-xs text-[#5B4D42] dark:text-[#B8B3AA]">
+              <div className="flex items-center gap-2 text-xs text-[#5B4D42] dark:text-[#C4B9AE]">
                 <Lock className="w-4 h-4 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
                 <span>Mode baca. Masuk sebagai pemilik atau admin untuk mengubah tautan ini.</span>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold text-[#1E1713] dark:text-[#F4F1EC] bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#C5B6A2] dark:border-[#393E4A] hover:bg-[#EFE9DF] dark:hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer shrink-0"
+                className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold text-[#1E1713] dark:text-[#F4F1EC] bg-[#FFFDF9] dark:bg-[#201B18] border border-[#C5B6A2] dark:border-[#463B33] hover:bg-[#EFE9DF] dark:hover:bg-[#29231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer shrink-0"
               >
                 Tutup
               </button>
@@ -471,7 +499,7 @@ export default function ItemDetailModal({
                 <button
                   type="button"
                   onClick={() => onEdit(currentItem)}
-                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#9B5B22] hover:bg-[#844B1A] text-[#FFFFFF] border border-[#844B1A]/60 dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#121316] dark:border-[#F2D5A3]/70 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#FAF6EF] dark:focus-visible:ring-offset-[#15171B] transition-[transform,box-shadow,background-color] duration-150 cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#9B5B22] hover:bg-[#844B1A] text-[#FFFFFF] border border-[#844B1A]/60 dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#14110F] dark:border-[#F2D5A3]/70 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#FAF6EF] dark:focus-visible:ring-offset-[#171311] transition-[transform,box-shadow,background-color] duration-150 cursor-pointer"
                 >
                   <Edit3 className="w-4 h-4" />
                   <span>Edit Tautan</span>

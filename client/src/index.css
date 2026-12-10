@@ -4,16 +4,16 @@
 @layer base {
   :root {
     --canvas: #F3EEE6;
-    --chrome: #EFE9DF;
+    --chrome: #EFE8DC;
     --surface: #FFFDF9;
     --surface-warm: #EAE2D6;
     --walnut: #1E1713;
     --oak: #4A372B;
     --ink: #1E1713;
-    --ink-muted: #5B4D42;
+    --ink-muted: #5B4B3E;
     --ink-subtle: #746457;
-    --border-control: #C5B6A2;
-    --border-hairline: #DFD5C6;
+    --border-control: #C5B49F;
+    --border-hairline: #DFD3C3;
     --brass: #9B5B22;
     --brass-light: #E2B574;
     --accent-cool: #3B648C;
@@ -21,17 +21,17 @@
   }
 
   :root.dark {
-    --canvas: #0F1114;
-    --chrome: #15171B;
-    --surface: #1B1E24;
-    --surface-warm: #232730;
-    --walnut: #121418;
-    --oak: #232730;
+    --canvas: #110E0C;
+    --chrome: #171311;
+    --surface: #201B18;
+    --surface-warm: #29231F;
+    --walnut: #171311;
+    --oak: #29231F;
     --ink: #F4F1EC;
-    --ink-muted: #B8B3AA;
-    --ink-subtle: #8C8984;
-    --border-control: #393E4A;
-    --border-hairline: #2A2E37;
+    --ink-muted: #C4B9AE;
+    --ink-subtle: #968B81;
+    --border-control: #463B33;
+    --border-hairline: #332B25;
     --brass: #E2B574;
     --brass-light: #ECC68E;
     --accent-cool: #7AA7D4;
@@ -73,10 +73,10 @@
 }
 
 .dark .vaultra-canvas {
-  background: radial-gradient(ellipse at 50% 0%, #171A20 0%, #101216 58%, #0B0D10 100%);
+  background: radial-gradient(ellipse at 50% 0%, #1D1713 0%, #110E0C 58%, #0B0907 100%);
 }
 
-/* Warm Linen & Obsidian Brass Scrollbar */
+/* Warm Linen & Smoked Charcoal-Timber Scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -96,7 +96,7 @@
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #343946;
+  background: #3E352E;
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {

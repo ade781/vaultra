@@ -9,6 +9,7 @@ import {
   Users,
 } from 'lucide-react';
 import VaultraLogo from '../ui/VaultraLogo';
+import { WOOD_MEDIA } from '../../utils/woodTextures';
 
 const VIEW_META = {
   dashboard: { title: 'Beranda Brankas', icon: LayoutGrid },
@@ -28,14 +29,14 @@ export default function Navbar({
   const SectionIcon = meta.icon;
 
   return (
-    <header className="sticky top-0 z-30 bg-[#F7F3EC] dark:bg-[#15171B] border-b border-[#DFD5C6] dark:border-[#2A2E37]">
+    <header className="sticky top-0 z-30 bg-[#F7F2EA]/95 dark:bg-[#171311]/95 border-b border-[#DFD3C3] dark:border-[#332B25]">
       <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
         {/* Left: Mobile Drawer Toggle + Clean Active Page Context */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={onToggleSidebar}
-            className="min-w-[44px] min-h-[44px] -ml-1.5 rounded-xl text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EAE2D6] dark:text-[#B8B3AA] dark:hover:text-[#F4F1EC] dark:hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] md:hidden flex items-center justify-center cursor-pointer transition-colors duration-100 touch-manipulation shrink-0"
+            className="min-w-[44px] min-h-[44px] -ml-1.5 rounded-xl text-[#5B4B3E] hover:text-[#1E1713] hover:bg-[#EAE1D3] dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] dark:hover:bg-[#221D19] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] md:hidden flex items-center justify-center cursor-pointer transition-colors duration-100 touch-manipulation shrink-0"
             aria-label="Buka menu navigasi"
           >
             <Menu className="w-5 h-5 stroke-[2.2]" />
@@ -47,14 +48,14 @@ export default function Navbar({
               <span className="font-display text-sm font-bold tracking-tight text-[#1E1713] dark:text-[#F4F1EC] block leading-tight truncate">
                 Vaultra
               </span>
-              <span className="text-[11px] font-medium text-[#746457] dark:text-[#8C8984] block leading-tight truncate">
+              <span className="text-[11px] font-medium text-[#746457] dark:text-[#968B81] block leading-tight truncate">
                 {meta.title}
               </span>
             </div>
           </div>
 
           <div className="hidden md:flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#EFE9DF] dark:bg-[#1E222A] border border-[#DFD5C6] dark:border-[#2A2E37] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#EFE8DC] dark:bg-[#221D19] border border-[#DFD3C3] dark:border-[#332B25] flex items-center justify-center shrink-0">
               <SectionIcon className="w-4 h-4 text-[#9B5B22] dark:text-[#E2B574]" />
             </div>
             <span className="font-display text-sm lg:text-base font-bold tracking-tight text-[#1E1713] dark:text-[#F4F1EC] truncate">
@@ -70,14 +71,14 @@ export default function Navbar({
               type="button"
               onClick={onToggleTheme}
               aria-pressed={isDark}
-              title={isDark ? 'Mode Linen Hangat' : 'Mode Obsidian Gelap'}
-              aria-label={isDark ? 'Beralih ke Mode Linen Hangat' : 'Beralih ke Mode Obsidian Gelap'}
-              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#EFE9DF] hover:bg-[#E5DCCF] border border-[#D3C6B4] text-[#5B4D42] hover:text-[#1E1713] dark:bg-[#1E222A] dark:hover:bg-[#262B36] dark:border-[#323743] dark:text-[#E2B574] dark:hover:text-[#F4F1EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
+              title={isDark ? 'Mode Linen Hangat' : 'Mode Kayu Gelap'}
+              aria-label={isDark ? 'Beralih ke Mode Linen Hangat' : 'Beralih ke Mode Kayu Gelap'}
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#EFE8DC] hover:bg-[#E4D9C8] border border-[#C5B49F] text-[#5B4B3E] hover:text-[#1E1713] dark:bg-[#221D19] dark:hover:bg-[#29231F] dark:border-[#332B25] dark:text-[#E2B574] dark:hover:text-[#F4F1EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
             >
               {isDark ? (
                 <Sun className="w-4 h-4 text-[#E2B574]" />
               ) : (
-                <Moon className="w-4 h-4 text-[#5B4D42]" />
+                <Moon className="w-4 h-4 text-[#5B4B3E]" />
               )}
             </button>
           )}
@@ -87,7 +88,7 @@ export default function Navbar({
               type="button"
               onClick={onOpenAddModal}
               aria-label="Tambah tautan ke brankas"
-              className="hidden md:inline-flex min-w-[44px] min-h-[44px] items-center justify-center gap-1.5 px-3.5 lg:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#9B5B22] hover:bg-[#844B1A] text-[#FFFFFF] border border-[#844B1A]/60 dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#121316] dark:border-[#F2D5A3]/70 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-[transform,box-shadow,background-color] duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#F7F3EC] dark:focus-visible:ring-offset-[#15171B]"
+              className="hidden md:inline-flex min-w-[44px] min-h-[44px] items-center justify-center gap-1.5 px-3.5 lg:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#9B5B22] hover:bg-[#844B1A] text-[#FFFFFF] border border-[#844B1A]/60 dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#171311] dark:border-[#F2D5A3]/70 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-[transform,box-shadow,background-color] duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] focus-visible:ring-offset-1 focus-visible:ring-offset-[#F7F2EA] dark:focus-visible:ring-offset-[#171311]"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span className="whitespace-nowrap">Tambah Tautan</span>
@@ -95,6 +96,17 @@ export default function Navbar({
           )}
         </div>
       </div>
+
+      {/* Refined 2px Wood-Joinery Bottom Trim */}
+      <div
+        aria-hidden="true"
+        className="absolute bottom-0 left-0 right-0 h-[2px] opacity-85 dark:opacity-75 pointer-events-none"
+        style={{
+          backgroundImage: `url(${WOOD_MEDIA.cedar})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      />
     </header>
   );
 }

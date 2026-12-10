@@ -382,15 +382,15 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F3EEE6] text-[#1E1713] dark:bg-[#0F1114] dark:text-[#F4F1EC] flex flex-col md:flex-row relative">
+    <div className="min-h-screen bg-[#F3EEE6] text-[#1E1713] dark:bg-[#110E0C] dark:text-[#F4F1EC] flex flex-col md:flex-row relative">
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 vaultra-canvas" />
 
-      {/* Curated Woodcraft Backdrops (Light: Warm Linen Scrim | Dark: Obsidian Scrim) */}
+      {/* Curated Woodcraft Backdrops (Light: Warm Honey Oak | Dark: Smoked Walnut) */}
       {theme === 'dark' ? (
         <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
           <div
             className={`absolute inset-0 transition-opacity duration-300 ${
-              currentView === 'dashboard' ? 'opacity-32' : 'opacity-0'
+              currentView === 'dashboard' ? 'opacity-75' : 'opacity-0'
             }`}
             style={{
               backgroundImage: `url(${WOOD_MEDIA.dashboardWalnut})`,
@@ -400,7 +400,7 @@ export default function App() {
           />
           <div
             className={`absolute inset-0 transition-opacity duration-300 ${
-              currentView !== 'dashboard' ? 'opacity-38' : 'opacity-0'
+              currentView !== 'dashboard' ? 'opacity-78' : 'opacity-0'
             }`}
             style={{
               backgroundImage: `url(${WOOD_MEDIA.archiveStudy})`,
@@ -412,7 +412,7 @@ export default function App() {
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(15, 17, 20, 0.72) 0%, rgba(15, 17, 20, 0.80) 56%, rgba(11, 13, 16, 0.88) 100%)',
+                'linear-gradient(180deg, rgba(16, 11, 8, 0.28) 0%, rgba(14, 10, 7, 0.42) 55%, rgba(10, 7, 5, 0.66) 100%)',
             }}
           />
         </div>
@@ -420,7 +420,7 @@ export default function App() {
         <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
           <div
             className={`absolute inset-0 transition-opacity duration-300 ${
-              currentView === 'dashboard' ? 'opacity-38' : 'opacity-0'
+              currentView === 'dashboard' ? 'opacity-76' : 'opacity-0'
             }`}
             style={{
               backgroundImage: `url(${WOOD_MEDIA.lightDashboard})`,
@@ -430,7 +430,7 @@ export default function App() {
           />
           <div
             className={`absolute inset-0 transition-opacity duration-300 ${
-              currentView !== 'dashboard' ? 'opacity-42' : 'opacity-0'
+              currentView !== 'dashboard' ? 'opacity-80' : 'opacity-0'
             }`}
             style={{
               backgroundImage: `url(${WOOD_MEDIA.lightArchive})`,
@@ -442,7 +442,7 @@ export default function App() {
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(243, 238, 230, 0.62) 0%, rgba(241, 235, 226, 0.68) 56%, rgba(235, 228, 217, 0.76) 100%)',
+                'linear-gradient(180deg, rgba(242, 234, 222, 0.18) 0%, rgba(238, 229, 215, 0.26) 55%, rgba(230, 219, 203, 0.36) 100%)',
             }}
           />
         </div>
@@ -511,18 +511,18 @@ export default function App() {
           )}
         </main>
 
-        <footer className="border-t border-[#DFD5C6] dark:border-[#2A2E37] bg-[#EFE9DF]/90 dark:bg-[#15171B]/95 py-5 mb-[calc(4.5rem+env(safe-area-inset-bottom))] md:mb-0 text-center text-xs text-[#5B4D42] dark:text-[#9E9B94] mt-auto relative">
+        <footer className="border-t border-[#DFD3C3] dark:border-[#332B25] bg-[#EFE8DC]/92 dark:bg-[#171311]/94 py-5 mb-[calc(4.5rem+env(safe-area-inset-bottom))] md:mb-0 text-center text-xs text-[#5B4B3E] dark:text-[#C4B9AE] mt-auto relative">
           <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-2">
-            <p className="font-medium text-[#5B4D42] dark:text-[#9E9B94]">
+            <p className="font-medium text-[#5B4B3E] dark:text-[#C4B9AE]">
               Vaultra. Brankas Tautan dan Catatan Kayu.
             </p>
             <button
               type="button"
               onClick={() => setIsShortcutsOpen(true)}
-              className="hidden md:inline-flex items-center gap-1.5 text-[#746457] hover:text-[#1E1713] dark:text-[#8C8984] dark:hover:text-[#F4F1EC] transition-colors duration-100 cursor-pointer rounded-lg px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
+              className="hidden md:inline-flex items-center gap-1.5 text-[#5B4B3E] hover:text-[#1E1713] dark:text-[#968B81] dark:hover:text-[#F4F1EC] transition-colors duration-100 cursor-pointer rounded-lg px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
             >
               <span>Pintasan keyboard</span>
-              <kbd className="px-1.5 py-0.5 rounded border border-[#DFD5C6] dark:border-[#2A2E37] bg-[#FFFDF9] dark:bg-[#1B1E24] font-mono text-[11px] font-semibold text-[#5B4D42] dark:text-[#B8B3AA]">
+              <kbd className="px-1.5 py-0.5 rounded border border-[#DFD3C3] dark:border-[#332B25] bg-[#FFFDF9] dark:bg-[#201B18] font-mono text-[11px] font-semibold text-[#5B4B3E] dark:text-[#C4B9AE]">
                 ?
               </kbd>
             </button>

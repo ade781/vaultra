@@ -52,7 +52,7 @@ export default function DashboardView({
       <div className="space-y-2.5">
         <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#746457] dark:text-[#8C8984] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#746457] dark:text-[#968B81] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <label htmlFor="vault-search-input" className="sr-only">
               Cari tautan di brankas
             </label>
@@ -63,13 +63,13 @@ export default function DashboardView({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Cari judul tautan, URL, atau pembuat..."
-              className="w-full min-h-[46px] pl-10 pr-12 py-2 rounded-xl border border-[#C5B6A2] bg-[#FFFDF9] text-sm text-[#1E1713] placeholder-[#746457] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] focus:border-[#9B5B22] dark:border-[#343946] dark:bg-[#1B1E24] dark:text-[#F4F1EC] dark:placeholder-[#8C8984] dark:focus-visible:ring-[#E2B574] dark:focus:border-[#E2B574] shadow-xs transition-colors duration-100"
+              className="w-full min-h-[46px] pl-10 pr-12 py-2 rounded-xl border border-[#C5B6A2] bg-[#FFFDF9] text-sm text-[#1E1713] placeholder-[#746457] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] focus:border-[#9B5B22] dark:border-[#463B33] dark:bg-[#201B18] dark:text-[#F4F1EC] dark:placeholder-[#968B81] dark:focus-visible:ring-[#E2B574] dark:focus:border-[#E2B574] shadow-xs transition-colors duration-100"
             />
             {searchQuery ? (
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                className="min-w-[44px] min-h-[44px] absolute right-0.5 top-1/2 -translate-y-1/2 rounded-lg text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#B8B3AA] dark:hover:text-[#F4F1EC] dark:hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] inline-flex items-center justify-center cursor-pointer transition-colors duration-100"
+                className="min-w-[44px] min-h-[44px] absolute right-0.5 top-1/2 -translate-y-1/2 rounded-lg text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] dark:hover:bg-[#29231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] inline-flex items-center justify-center cursor-pointer transition-colors duration-100"
                 aria-label="Bersihkan pencarian"
               >
                 <X className="w-4 h-4" />
@@ -77,7 +77,7 @@ export default function DashboardView({
             ) : (
               <kbd
                 aria-hidden="true"
-                className="hidden md:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-md border border-[#DFD5C6] dark:border-[#2A2E37] bg-[#EFE9DF] dark:bg-[#15171B] text-[11px] font-mono font-semibold text-[#746457] dark:text-[#8C8984] pointer-events-none select-none"
+                className="hidden md:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-md border border-[#DFD5C6] dark:border-[#332B25] bg-[#EFE9DF] dark:bg-[#171311] text-[11px] font-mono font-semibold text-[#746457] dark:text-[#968B81] pointer-events-none select-none"
               >
                 /
               </kbd>
@@ -89,7 +89,7 @@ export default function DashboardView({
               <div
                 role="group"
                 aria-label="Filter visibilitas tautan"
-                className="inline-flex items-center p-0.5 rounded-xl bg-[#EFE9DF] dark:bg-[#15171B] border border-[#D8CBB8] dark:border-[#2A2E37] shrink-0"
+                className="inline-flex items-center p-0.5 rounded-xl bg-[#EFE9DF] dark:bg-[#171311] border border-[#D8CBB8] dark:border-[#332B25] shrink-0"
               >
                 {[
                   { id: 'all', label: 'Semua' },
@@ -103,8 +103,8 @@ export default function DashboardView({
                     aria-pressed={privacyFilter === opt.id}
                     className={`min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] ${
                       privacyFilter === opt.id
-                        ? 'bg-[#E6D8C5] text-[#5C3410] border border-[#C9A882]/80 dark:bg-[#252A34] dark:text-[#F4F1EC] dark:border-[#E2B574]/45 shadow-xs'
-                        : 'border border-transparent text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#FFFDF9]/80 dark:text-[#B8B3AA] dark:hover:text-[#F4F1EC] dark:hover:bg-[#1E222A]'
+                        ? 'bg-[#E6D8C5] text-[#5C3410] border border-[#C9A882]/80 dark:bg-[#29231F] dark:text-[#F4F1EC] dark:border-[#E2B574]/45 shadow-xs'
+                        : 'border border-transparent text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#FFFDF9]/80 dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] dark:hover:bg-[#201B18]'
                     }`}
                   >
                     {opt.label}
@@ -123,7 +123,7 @@ export default function DashboardView({
         </div>
 
         {/* Mobile Compact Count Strip */}
-        <div className="sm:hidden flex items-center justify-between text-xs text-[#5B4D42] dark:text-[#B8B3AA] px-0.5">
+        <div className="sm:hidden flex items-center justify-between text-xs text-[#5B4D42] dark:text-[#C4B9AE] px-0.5">
           <span className="inline-flex items-center gap-1.5 font-medium">
             {isRefreshing && (
               <Loader2 className="w-3.5 h-3.5 animate-spin text-[#9B5B22] dark:text-[#E2B574]" />
@@ -157,7 +157,7 @@ export default function DashboardView({
       {/* Geometry-matched Initial Skeleton */}
       {showInitialSkeleton && (
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-sm font-medium text-[#5B4D42] dark:text-[#B8B3AA]">
+          <div className="flex items-center gap-2 text-sm font-medium text-[#5B4D42] dark:text-[#C4B9AE]">
             <Loader2 className="w-4 h-4 animate-spin text-[#9B5B22] dark:text-[#E2B574]" />
             <span>Memuat tautan brankas...</span>
           </div>
@@ -174,13 +174,13 @@ export default function DashboardView({
                 key={idx}
                 className={
                   viewMode === 'list'
-                    ? 'h-16 rounded-xl bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#DFD5C6] dark:border-[#2A2E37] px-4 flex items-center gap-3'
-                    : 'h-44 rounded-2xl bg-[#FFFDF9] dark:bg-[#1B1E24] border border-[#DFD5C6] dark:border-[#2A2E37] p-5 flex flex-col justify-between'
+                    ? 'h-16 rounded-xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD5C6] dark:border-[#332B25] px-4 flex items-center gap-3'
+                    : 'h-44 rounded-2xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD5C6] dark:border-[#332B25] p-5 flex flex-col justify-between'
                 }
               >
                 <div className="space-y-2.5 flex-1">
-                  <div className="h-4 bg-[#EFE9DF] dark:bg-[#232730] rounded-md w-3/4" />
-                  <div className="h-3 bg-[#EFE9DF] dark:bg-[#232730] rounded-md w-1/2" />
+                  <div className="h-4 bg-[#EFE9DF] dark:bg-[#29231F] rounded-md w-3/4" />
+                  <div className="h-3 bg-[#EFE9DF] dark:bg-[#29231F] rounded-md w-1/2" />
                 </div>
               </div>
             ))}
@@ -226,7 +226,7 @@ export default function DashboardView({
                 type="button"
                 onClick={onLoadMore}
                 disabled={loadingMore}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FFFDF9] hover:bg-[#EFE9DF] dark:bg-[#1B1E24] dark:hover:bg-[#232730] border border-[#C5B6A2] dark:border-[#393E4A] text-xs sm:text-sm font-semibold text-[#1E1713] dark:text-[#F4F1EC] inline-flex items-center gap-2 transition-colors duration-100 cursor-pointer disabled:opacity-55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FFFDF9] hover:bg-[#EFE9DF] dark:bg-[#201B18] dark:hover:bg-[#29231F] border border-[#C5B6A2] dark:border-[#463B33] text-xs sm:text-sm font-semibold text-[#1E1713] dark:text-[#F4F1EC] inline-flex items-center gap-2 transition-colors duration-100 cursor-pointer disabled:opacity-55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
               >
                 {loadingMore ? (
                   <>
