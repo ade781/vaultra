@@ -385,8 +385,8 @@ export default function App() {
     <div className="min-h-screen bg-[#F7F2EA] text-[#1F140D] dark:bg-[#160E09] dark:text-[#F5EDE0] flex flex-col md:flex-row relative">
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 vaultra-canvas" />
 
-      {/* Dark Mode Curated Woodcraft Backdrops (Beranda: Smoked Walnut | Catatan Link & Admin: Archive Study) */}
-      {theme === 'dark' && (
+      {/* Curated Woodcraft Backdrops (Light: Medium Warm Oak/Kraft | Dark: Smoked Walnut/Archive Study) */}
+      {theme === 'dark' ? (
         <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
           <div
             className={`absolute inset-0 transition-opacity duration-300 ${
@@ -413,6 +413,36 @@ export default function App() {
             style={{
               background:
                 'linear-gradient(180deg, rgba(16, 10, 6, 0.34) 0%, rgba(18, 11, 7, 0.48) 54%, rgba(12, 7, 4, 0.68) 100%)',
+            }}
+          />
+        </div>
+      ) : (
+        <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+          <div
+            className={`absolute inset-0 transition-opacity duration-300 ${
+              currentView === 'dashboard' ? 'opacity-75' : 'opacity-0'
+            }`}
+            style={{
+              backgroundImage: `url(${WOOD_MEDIA.lightDashboard})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          />
+          <div
+            className={`absolute inset-0 transition-opacity duration-300 ${
+              currentView !== 'dashboard' ? 'opacity-80' : 'opacity-0'
+            }`}
+            style={{
+              backgroundImage: `url(${WOOD_MEDIA.lightArchive})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(235, 224, 209, 0.22) 0%, rgba(226, 212, 193, 0.30) 56%, rgba(214, 198, 176, 0.40) 100%)',
             }}
           />
         </div>

@@ -7,6 +7,8 @@ import woodMaple from '../assets/wood/wood-maple.webp';
 import woodSmoked from '../assets/wood/wood-smoked.webp';
 import bgDashboardWalnut from '../assets/wood/bg-dashboard-walnut.webp';
 import bgArchiveStudy from '../assets/wood/bg-archive-study.webp';
+import bgLightDashboard from '../assets/wood/bg-light-dashboard.webp';
+import bgLightArchive from '../assets/wood/bg-light-archive.webp';
 
 export const WOOD_MEDIA = {
   atelierBanner: woodAtelierBanner,
@@ -18,6 +20,8 @@ export const WOOD_MEDIA = {
   smoked: woodSmoked,
   dashboardWalnut: bgDashboardWalnut,
   archiveStudy: bgArchiveStudy,
+  lightDashboard: bgLightDashboard,
+  lightArchive: bgLightArchive,
 };
 
 export const WOOD_PLANKS = [
