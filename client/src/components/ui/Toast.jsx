@@ -120,7 +120,7 @@ export default function Toast({
       <div
         className={`relative overflow-hidden flex items-center justify-between gap-2.5 pl-4 pr-2 py-2.5 rounded-xl shadow-lg border text-sm font-medium ${
           isSuccess
-            ? 'bg-[#1E1713] text-[#F4F1EC] border-[#9B5B22]/55 dark:bg-[#1B1E24] dark:text-[#F4F1EC] dark:border-[#393E4A] dark:shadow-[inset_0_1px_0_rgba(255,244,224,0.08),0_12px_32px_-8px_rgba(0,0,0,0.8)]'
+            ? 'bg-[#1E1713] text-[#F4F1EC] border-[#9B5B22]/55 dark:bg-[#201B18] dark:text-[#F4F1EC] dark:border-[#463B33] dark:shadow-[inset_0_1px_0_rgba(242,212,166,0.12),0_12px_32px_-8px_rgba(0,0,0,0.8)]'
             : 'bg-[#FDF2F2] text-[#9B2226] border-[#E4A5A8] dark:bg-[#2D1719] dark:text-[#F5A8AB] dark:border-[#6B2C30]'
         }`}
       >
@@ -140,7 +140,7 @@ export default function Toast({
               onClick={handleActionClick}
               className={`min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-100 cursor-pointer touch-manipulation ${
                 isSuccess
-                  ? 'text-[#121316] bg-[#E2B574] hover:bg-[#ECC68E] focus-visible:outline-[#F4F1EC]'
+                  ? 'text-[#14110F] bg-[#E2B574] hover:bg-[#ECC68E] focus-visible:outline-[#F4F1EC]'
                   : 'text-white bg-[#9B2226] hover:bg-[#7E1B1E] dark:text-[#2D1719] dark:bg-[#F5A8AB] dark:hover:bg-[#F9C6C8]'
               }`}
             >
@@ -153,7 +153,7 @@ export default function Toast({
             onClick={handleClose}
             className={`min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center shrink-0 transition-colors duration-100 cursor-pointer touch-manipulation ${
               isSuccess
-                ? 'text-[#B8B3AA] hover:text-[#F4F1EC] hover:bg-white/10 focus-visible:outline-[#E2B574]'
+                ? 'text-[#C4B9AE] hover:text-[#F4F1EC] hover:bg-white/10 focus-visible:outline-[#E2B574]'
                 : 'text-[#9B2226] hover:bg-[#9B2226]/10 dark:text-[#F5A8AB] dark:hover:bg-white/10'
             }`}
             aria-label="Tutup notifikasi"

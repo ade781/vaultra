@@ -1,22 +1,22 @@
 # Vaultra Design System (Woodcraft Atelier)
 
 ## Design Read
-Reading this as: Personal Link Vault and Quick-Capture web app ("Vaultra") for individual daily archiving of web links, Google Drive folders, and fast text notes, styled in **Modern Obsidian & Brass** (Warm Linen + Burnished Copper + Muted Slate in Light Mode; Obsidian Charcoal + Warm Brass + Muted Steel Blue & Forest Sage in Dark Mode), dial **ENERGY 2 / RHYTHM 2 / MOTION 1**.
+Reading this as: Personal Woodcraft Link Vault and Quick-Capture web app ("Vaultra") for individual daily archiving of web links, Google Drive folders, and fast text notes, styled in **Architectural Woodcraft + Multi-Color Jewel Accents** (Warm Honey Oak & Linen + Burnished Copper + Muted Slate in Light Mode; Smoked Charcoal-Timber + Oiled Walnut + Warm Brass + Steel Blue & Forest Sage in Dark Mode), dial **ENERGY 2 / RHYTHM 2 / MOTION 1**.
 
 ## Three Dials
-- **ENERGY: 2 (Balanced)**: Refined architectural surfaces with whisper-subtle dark-woodcraft ambient backdrops, single-primary-CTA discipline (Burnished Copper / Warm Brass), and muted artisanal semantic domain tints so every link card scans cleanly without visual clutter.
+- **ENERGY: 2 (Balanced)**: Authentic, seamless hardwood textures (Honey Oak in Light Mode, Oiled Smoked Walnut in Dark Mode) frame architectural touchpoints (workspace backdrop, `PageHeader`, `Sidebar` brand plaque, `2px` `Navbar` cedar trim, `4px` inset hardwood card dowels, and wood-framed QR mounts) while clean surfaces and muted multi-color accents keep scanning effortless.
 - **RHYTHM: 2 (Consistent with intentional breaks)**:
-  - **Beranda Brankas (Link Vault)**: Clean editorial `PageHeader` (no torn wood banner seam), fast client-side search bar + tonal visibility/Grid-List controls, and clean elevated link cards with semantic color-coded domain icons, recessed URL bar troughs, tonal Steel-Blue open actions, and Terracotta-Rose `Privat` badges.
+  - **Beranda Brankas (Link Vault)**: Seamless woodcraft `PageHeader` (Honey Oak light / Oiled Walnut dark, zero vertical splice seam), fast client-side search bar + tonal visibility/Grid-List controls, and elevated link cards with `4px` inset deterministic hardwood dowels, semantic color-coded domain icons, recessed URL troughs, tonal Steel-Blue open actions, and Terracotta-Rose `Privat` badges.
   - **Catatan Link**: Dedicated editorial workbench layout with single-line capture rail (1 input + 1-tap Tempel + `+` CTA) above a chronologically grouped ledger (Hari Ini, Kemarin, Sebelumnya), 1-click "Ke Brankas" promotion, and 5-second Undo toast.
   - **Halaman Masuk**: Dedicated dark smoked-walnut atelier stage featuring the symmetric standing `AtelierLamp` (desktop) and suspended pendant (mobile) with 120Hz `PullCord` physics, conic-gradient volumetric beam (zero horizontal box seam), and 3-layer grounded contact shadow.
 - **MOTION: 1 (Hover and crisp state transitions only)**: Instant `duration-100` color transitions on inputs and controls, tactile `active:translate-y-[1px]` press feedback, subtle lift on interactive cards, GPU-composited stage and spring physics reserved strictly for physical atelier hardware, and zero endless pulse/ping/bounce loops.
 
-## Verified Palette (Paket 1: Modern Obsidian & Brass)
+## Verified Palette (Architectural Woodcraft + Multi-Color Accents)
 
-### Light Mode (Warm Linen & Burnished Copper)
-- **4-Step Surface Ladder**: Canvas `#F3EEE6` (`--canvas`), Chrome Sidebar/Footer `#EFE9DF`, Navbar `#F7F3EC`, Elevated Card/Input `#FFFDF9` (`--surface`), Recessed URL Trough `#F3ECE2` (`--surface-warm`)
-- **Typography Ink**: Primary `#1E1713`, Secondary `#5B4D42`, Subtle Caption `#746457`
-- **Borders**: Hairline `#DFD5C6` (`--border-hairline`), Control `#C5B6A2` (`--border-control`)
+### Light Mode (Warm Honey Oak & Linen)
+- **4-Step Surface Ladder**: Canvas `#F3EEE6` (`--canvas`) + Honey Oak backdrop (`opacity-76`/`80`, light warm veil `0.18..0.36`), Chrome Sidebar/Footer `#EFE8DC`, Navbar `#F7F2EA`, Elevated Card/Input `#FFFDF9` (`--surface`), Recessed URL Trough `#F3ECE2` (`--surface-warm`)
+- **Typography Ink**: Primary `#1E1713`, Secondary `#5B4B3E`, Subtle Caption `#746457`
+- **Borders**: Hairline `#DFD3C3` (`--border-hairline`), Control `#C5B49F` (`--border-control`)
 - **Multi-Accent Hierarchy**:
   - Primary CTA (strictly `+ Tambah Tautan` & form submit): Burnished Copper `#9B5B22` (hover `#844B1A`, `#FFFFFF` text)
   - Active Nav/Filter Tonal Pill: `#E6D8C5` fill, `#5C3410` text, `#C9A882` border
@@ -29,13 +29,13 @@ Reading this as: Personal Link Vault and Quick-Capture web app ("Vaultra") for i
   - Notes / Project: Muted Indigo-Plum `#584B82` on `#ECEAF5` (`#D3CEE6` border)
   - Danger: `#9B2226` on `#FDF2F2`
 
-### Dark Mode (Obsidian Charcoal & Warm Brass)
-- **4-Step Surface Ladder**: Canvas `#0F1114` (`--canvas`), Chrome Sidebar/Navbar/Footer `#15171B`, Elevated Card/Input `#1B1E24` (`--surface`, with `inset 0 1px 0 rgba(255,244,224,0.06)` specular rim), Hover/Tonal `#232730` (`--surface-warm`), Recessed URL Trough `#121418`
-- **Typography Ink**: Primary `#F4F1EC`, Secondary `#B8B3AA`, Subtle Caption `#8C8984`
-- **Whisper Borders**: Hairline `#2A2E37` (`--border-hairline`), Control `#393E4A` (`--border-control`)
+### Dark Mode (Smoked Charcoal-Timber & Warm Brass)
+- **4-Step Surface Ladder**: Canvas `#110E0C` (`--canvas`) + Smoked Walnut backdrop (`opacity-75`/`78`, warm espresso vignette `0.28..0.66`), Chrome Sidebar/Navbar/Footer `#171311`, Elevated Card/Input `#201B18` (`--surface`, with `inset 0 1px 0 rgba(242,212,166,0.12)` warm specular rim & grounded drop shadow), Hover/Tonal `#29231F` (`--surface-warm`), Recessed URL Trough `#14110F`
+- **Typography Ink**: Primary `#F4F1EC`, Secondary `#C4B9AE`, Subtle Caption `#968B81`
+- **Whisper Borders**: Hairline `#332B25` (`--border-hairline`), Control `#463B33` (`--border-control`)
 - **Multi-Accent Hierarchy**:
-  - Primary CTA (strictly `+ Tambah Tautan` & form submit): Warm Brass `#E2B574` (hover `#ECC68E`, `#121316` ink)
-  - Active Nav/Filter Tonal Pill: `#21252E` / `#252A34` fill, `#F4F1EC` text, `#E2B574`/45 border
+  - Primary CTA (strictly `+ Tambah Tautan` & form submit): Warm Brass `#E2B574` (hover `#ECC68E`, `#14110F` ink)
+  - Active Nav/Filter Tonal Pill: `#27211C` / `#29231F` fill, `#F4F1EC` text, `#E2B574`/45 border
   - Secondary Cool Accent (URLs & tonal Open Link button): Muted Steel Blue `#7AA7D4` on `#1A2532` (`#2E435A` border)
 - **Semantic Badges & Domain Tints**:
   - Drive / Warm Amber: `#E2B574` on `#2B2318` (`#4A3A24` border)
@@ -46,8 +46,8 @@ Reading this as: Personal Link Vault and Quick-Capture web app ("Vaultra") for i
   - Danger: `#F29B9B` on `#361719` (`#7A2E33` border)
 
 ## Hardwood Grain & Ambient Backdrop System (`woodTextures.js`)
-- `WOOD_MEDIA`: Compressed `.webp` assets all under `65 kB`, including curated dual-mode workspace ambient backdrops (`dashboardWalnut`, `archiveStudy` for Dark Mode; `lightDashboard`, `lightArchive` for Light Mode) layered softly over `.vaultra-canvas` with calibrated Obsidian/Warm-Linen readability scrims.
-- Clean cards avoid awkward `3-4px` clipped wood top strips; structural woodcraft textures remain reserved for subtle ambient backdrops and the signature `Halaman Masuk` atelier stage.
+- `WOOD_MEDIA`: Compressed `.webp` assets all under `65 kB`, including seamless horizontal banner planks (`honeyOakBanner` `49.3 kB`, `walnutSeamlessBanner` `30.5 kB`) for `PageHeader`, `Sidebar` brand plaque, `ItemModal`, and `EmptyState`, plus dual-mode workspace backdrops (`dashboardWalnut`, `archiveStudy` for Dark Mode; `lightDashboard`, `lightArchive` for Light Mode).
+- `WOOD_PLANKS` + `getWoodPlank(seed)`: Deterministic plank selector rotating across Walnut, Cedar, Oak, Maple, and Smoked Timber for the `4px` inset vertical hardwood dowel on `ItemCard` (grid), `w-1.5` left spine (list), and the signature wood-framed QR mount in `ItemDetailModal`.
 
 ## Typography (R-06)
 - **Display / Headings**: `Fraunces` (optical serif) for page titles, modal plaques, and link card titles.
