@@ -16,6 +16,7 @@ import { useAppRoute } from './hooks/useAppRoute';
 import { useTheme } from './hooks/useTheme';
 import { useVaultItems } from './hooks/useVaultItems';
 import { extractStandaloneUrl, suggestTitleFromUrl } from './utils/linkHelpers';
+import { WOOD_MEDIA } from './utils/woodTextures';
 
 const EMPTY_TOAST = {
   id: 0,
@@ -383,6 +384,39 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F7F2EA] text-[#1F140D] dark:bg-[#160E09] dark:text-[#F5EDE0] flex flex-col md:flex-row relative">
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 vaultra-canvas" />
+
+      {/* Dark Mode Curated Woodcraft Backdrops (Beranda: Smoked Walnut | Catatan Link & Admin: Archive Study) */}
+      {theme === 'dark' && (
+        <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+          <div
+            className={`absolute inset-0 transition-opacity duration-300 ${
+              currentView === 'dashboard' ? 'opacity-70' : 'opacity-0'
+            }`}
+            style={{
+              backgroundImage: `url(${WOOD_MEDIA.dashboardWalnut})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          />
+          <div
+            className={`absolute inset-0 transition-opacity duration-300 ${
+              currentView !== 'dashboard' ? 'opacity-80' : 'opacity-0'
+            }`}
+            style={{
+              backgroundImage: `url(${WOOD_MEDIA.archiveStudy})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(16, 10, 6, 0.34) 0%, rgba(18, 11, 7, 0.48) 54%, rgba(12, 7, 4, 0.68) 100%)',
+            }}
+          />
+        </div>
+      )}
 
       <Sidebar
         user={currentUser}
