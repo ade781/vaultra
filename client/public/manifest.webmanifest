@@ -1,0 +1,26 @@
+{
+  "name": "Vaultra - Brankas Tautan Kayu",
+  "short_name": "Vaultra",
+  "description": "Brankas tautan pribadi, aset Google Drive, dan catatan cepat.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#110E0C",
+  "theme_color": "#171311",
+  "icons": [
+    {
+      "src": "/vaultra-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": {
+      "title": "share_title",
+      "text": "share_text",
+      "url": "share_url"
+    }
+  }
+}

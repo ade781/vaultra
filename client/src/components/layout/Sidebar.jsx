@@ -8,6 +8,7 @@ import {
   X,
   LayoutGrid,
   BookmarkPlus,
+  Settings,
 } from 'lucide-react';
 import VaultraLogo from '../ui/VaultraLogo';
 import { WOOD_MEDIA } from '../../utils/woodTextures';
@@ -23,6 +24,7 @@ export default function Sidebar({
   onNavigateView,
   onNavigateLogin,
   onLogout,
+  onOpenAccountSettings,
   isOpenMobile,
   onCloseMobile,
 }) {
@@ -58,6 +60,11 @@ export default function Sidebar({
   const handleLogoutClick = () => {
     onCloseMobile?.();
     onLogout?.();
+  };
+
+  const handleAccountSettingsClick = () => {
+    onCloseMobile?.();
+    onOpenAccountSettings?.();
   };
 
   return (
@@ -167,37 +174,86 @@ export default function Sidebar({
         {/* Bottom Section: Compact Unified User Row / Login Button */}
         <div className="p-3 border-t border-[#DFD3C3] dark:border-[#332B25] bg-[#EFE8DC] dark:bg-[#171311] touch-manipulation shrink-0">
           {user ? (
-            <div className="flex items-center gap-2.5 p-2 rounded-xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD3C3] dark:border-[#332B25]">
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs uppercase shrink-0 ${
-                  user.role === 'admin'
-                    ? 'bg-[#EADBC8] text-[#6E3E14] dark:bg-[#2F251B] dark:text-[#E2B574]'
-                    : 'bg-[#E5EEF6] text-[#335A82] dark:bg-[#1D2835] dark:text-[#7AA7D4]'
-                }`}
-              >
-                {user.username ? user.username.slice(0, 2) : 'US'}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-[#1E1713] dark:text-[#F4F1EC] truncate block">
-                    {user.name || user.username}
-                  </span>
-                  {user.role === 'admin' ? (
-                    <Crown className="w-3.5 h-3.5 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
-                  ) : (
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#3B648C] dark:text-[#7AA7D4] shrink-0" />
-                  )}
+            <div className="flex items-center gap-1.5 p-2 rounded-xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD3C3] dark:border-[#332B25]">
+              {onOpenAccountSettings ? (
+                <button
+                  type="button"
+                  onClick={handleAccountSettingsClick}
+                  title="Buka Pengaturan Akun & Backup"
+                  className="flex items-center gap-2.5 min-w-0 flex-1 min-h-[44px] px-1 rounded-lg text-left hover:bg-[#F3ECE2] dark:hover:bg-[#29231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
+                >
+                  <div
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs uppercase shrink-0 ${
+                      user.role === 'admin'
+                        ? 'bg-[#EADBC8] text-[#6E3E14] dark:bg-[#2F251B] dark:text-[#E2B574]'
+                        : 'bg-[#E5EEF6] text-[#335A82] dark:bg-[#1D2835] dark:text-[#7AA7D4]'
+                    }`}
+                  >
+                    {user.username ? user.username.slice(0, 2) : 'US'}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-[#1E1713] dark:text-[#F4F1EC] truncate block">
+                        {user.name || user.username}
+                      </span>
+                      {user.role === 'admin' ? (
+                        <Crown className="w-3.5 h-3.5 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
+                      ) : (
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#3B648C] dark:text-[#7AA7D4] shrink-0" />
+                      )}
+                    </div>
+                    <span className="text-[11px] text-[#746457] dark:text-[#968B81] font-mono truncate block">
+                      @{user.username}
+                    </span>
+                  </div>
+                </button>
+              ) : (
+                <div className="flex items-center gap-2.5 min-w-0 flex-1 px-1">
+                  <div
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs uppercase shrink-0 ${
+                      user.role === 'admin'
+                        ? 'bg-[#EADBC8] text-[#6E3E14] dark:bg-[#2F251B] dark:text-[#E2B574]'
+                        : 'bg-[#E5EEF6] text-[#335A82] dark:bg-[#1D2835] dark:text-[#7AA7D4]'
+                    }`}
+                  >
+                    {user.username ? user.username.slice(0, 2) : 'US'}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-[#1E1713] dark:text-[#F4F1EC] truncate block">
+                        {user.name || user.username}
+                      </span>
+                      {user.role === 'admin' ? (
+                        <Crown className="w-3.5 h-3.5 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
+                      ) : (
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#3B648C] dark:text-[#7AA7D4] shrink-0" />
+                      )}
+                    </div>
+                    <span className="text-[11px] text-[#746457] dark:text-[#968B81] font-mono truncate block">
+                      @{user.username}
+                    </span>
+                  </div>
                 </div>
-                <span className="text-[11px] text-[#746457] dark:text-[#968B81] font-mono truncate block">
-                  @{user.username}
-                </span>
-              </div>
+              )}
+
+              {onOpenAccountSettings && (
+                <button
+                  type="button"
+                  onClick={handleAccountSettingsClick}
+                  title="Pengaturan Akun & Backup"
+                  aria-label="Pengaturan Akun dan Backup"
+                  className="min-w-[38px] min-h-[38px] shrink-0 rounded-lg flex items-center justify-center text-[#746457] hover:bg-[#EFE8DC] hover:text-[#9B5B22] dark:text-[#968B81] dark:hover:bg-[#29231F] dark:hover:text-[#E2B574] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
+                >
+                  <Settings className="w-4 h-4" />
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={handleLogoutClick}
                 title="Keluar Akun"
                 aria-label="Keluar Akun"
-                className="min-w-[44px] min-h-[44px] md:min-w-[40px] md:min-h-[40px] shrink-0 rounded-lg flex items-center justify-center text-[#746457] hover:bg-[#F8EAE6] hover:text-[#9B2226] dark:text-[#968B81] dark:hover:bg-[#381E1C] dark:hover:text-[#E59A84] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
+                className="min-w-[38px] min-h-[38px] shrink-0 rounded-lg flex items-center justify-center text-[#746457] hover:bg-[#F8EAE6] hover:text-[#9B2226] dark:text-[#968B81] dark:hover:bg-[#381E1C] dark:hover:text-[#E59A84] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
               >
                 <LogOut className="w-4 h-4" />
               </button>

@@ -144,6 +144,22 @@ export async function getMe() {
   return apiClient.get('/auth/me');
 }
 
+export async function updateMe({ name, currentPassword, newPassword }) {
+  const payload = {};
+  if (name !== undefined) payload.name = name;
+  if (currentPassword) payload.currentPassword = currentPassword;
+  if (newPassword) payload.newPassword = newPassword;
+
+  const data = await apiClient.put('/auth/me', payload);
+  if (data?.token) {
+    localStorage.setItem('vaultra_token', data.token);
+  }
+  if (data?.user) {
+    localStorage.setItem('vaultra_user', JSON.stringify(data.user));
+  }
+  return data;
+}
+
 export async function getUsers() {
   return apiClient.get('/auth/users');
 }

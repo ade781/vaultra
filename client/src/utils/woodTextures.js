@@ -1,5 +1,3 @@
-import woodAtelierBanner from '../assets/wood/wood-atelier-banner.webp';
-import woodWorkbenchStrip from '../assets/wood/wood-workbench-strip.webp';
 import woodGrainWalnut from '../assets/wood/wood-grain-walnut.webp';
 import woodCedar from '../assets/wood/wood-cedar.webp';
 import woodOak from '../assets/wood/wood-oak.webp';
@@ -13,8 +11,8 @@ import woodBannerHoneyOak from '../assets/wood/wood-banner-honey-oak.webp';
 import woodBannerWalnutSeamless from '../assets/wood/wood-banner-walnut-seamless.webp';
 
 export const WOOD_MEDIA = {
-  atelierBanner: woodAtelierBanner,
-  workbenchStrip: woodWorkbenchStrip,
+  // Aliased to walnutSeamlessBanner so LoginPage moulding strip keeps a valid texture without bundling the removed atelierBanner file
+  atelierBanner: woodBannerWalnutSeamless,
   grainWalnut: woodGrainWalnut,
   cedar: woodCedar,
   oak: woodOak,

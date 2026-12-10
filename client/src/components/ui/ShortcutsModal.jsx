@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { X, Keyboard } from 'lucide-react';
 
 const SHORTCUTS = [
+  { keys: ['Ctrl', 'K'], desc: 'Buka Command Palette untuk cari tautan dan aksi cepat' },
   { keys: ['/'], desc: 'Fokus ke kolom pencarian brankas' },
   { keys: ['n'], desc: 'Tambah tautan baru ke brankas' },
   { keys: ['Ctrl / ⌘', 'V'], desc: 'Tempel URL langsung untuk menambah tautan' },

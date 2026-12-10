@@ -123,6 +123,81 @@ async function getMe(req, res, next) {
   }
 }
 
+async function updateMe(req, res, next) {
+  try {
+    const authUser = req.user;
+    if (!authUser || !authUser.id) {
+      return res.status(401).json({ error: 'Autentikasi diperlukan. Silakan masuk terlebih dahulu.' });
+    }
+
+    const { name, currentPassword, newPassword } = req.body || {};
+
+    const dbUser = await prisma.user.findUnique({
+      where: { id: authUser.id },
+    });
+    if (!dbUser) {
+      return res.status(404).json({ error: 'User tidak ditemukan' });
+    }
+
+    const updateData = {};
+
+    if (name !== undefined) {
+      if (typeof name !== 'string') {
+        return res.status(400).json({ error: 'Nama tampilan wajib diisi' });
+      }
+      const cleanName = name.trim().slice(0, LIMITS.NAME_MAX);
+      if (!cleanName) {
+        return res.status(400).json({ error: 'Nama tampilan wajib diisi' });
+      }
+      updateData.name = cleanName;
+    }
+
+    if (newPassword !== undefined && newPassword !== '') {
+      if (typeof currentPassword !== 'string' || !currentPassword.length) {
+        return res.status(400).json({ error: 'Kata sandi saat ini wajib diisi untuk mengganti sandi' });
+      }
+
+      const isCurrentValid = await bcrypt.compare(currentPassword, dbUser.password);
+      if (!isCurrentValid) {
+        return res.status(400).json({ error: 'Kata sandi saat ini tidak sesuai' });
+      }
+
+      const passwordCheck = validatePassword(newPassword);
+      if (!passwordCheck.valid) {
+        return res.status(400).json({ error: passwordCheck.error });
+      }
+
+      updateData.password = await bcrypt.hash(newPassword, 10);
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return res.status(400).json({ error: 'Tidak ada perubahan yang dikirim' });
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: dbUser.id },
+      data: updateData,
+      select: USER_PUBLIC_SELECT,
+    });
+
+    const publicUser = {
+      ...updatedUser,
+      role: updatedUser.role || 'user',
+      isInitial: Boolean(updatedUser.isInitial),
+    };
+
+    const freshToken = signToken(publicUser);
+
+    return res.json({
+      message: 'Profil akun berhasil diperbarui',
+      user: publicUser,
+      token: freshToken,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 async function getUsers(req, res, next) {
   try {
     const isAdmin = req.user?.role === 'admin';
@@ -334,6 +409,7 @@ module.exports = {
   register,
   login,
   getMe,
+  updateMe,
   getUsers,
   replaceInitialAdmin,
   createUserByAdmin,

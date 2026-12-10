@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   BookmarkPlus,
   Users,
+  Search,
 } from 'lucide-react';
 import VaultraLogo from '../ui/VaultraLogo';
 import { WOOD_MEDIA } from '../../utils/woodTextures';
@@ -23,6 +24,7 @@ export default function Navbar({
   currentView = 'dashboard',
   theme = 'light',
   onToggleTheme,
+  onOpenCommandPalette,
 }) {
   const isDark = theme === 'dark';
   const meta = VIEW_META[currentView] || VIEW_META.dashboard;
@@ -64,8 +66,23 @@ export default function Navbar({
           </div>
         </div>
 
-        {/* Right: Theme Toggle & Contextual Primary CTA (only on Dashboard to avoid duplicate '+' on QuickLinks) */}
+        {/* Right: Command Palette, Theme Toggle & Contextual Primary CTA */}
         <div className="flex items-center gap-2 shrink-0">
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              title="Pencarian dan aksi cepat (Ctrl+K)"
+              aria-label="Buka Command Palette"
+              className="min-w-[44px] min-h-[44px] px-2.5 sm:px-3 inline-flex items-center justify-center gap-2 rounded-xl bg-[#EFE8DC] hover:bg-[#E4D9C8] border border-[#C5B49F] text-[#5B4B3E] hover:text-[#1E1713] dark:bg-[#221D19] dark:hover:bg-[#29231F] dark:border-[#332B25] dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
+            >
+              <Search className="w-4 h-4 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
+              <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md border border-[#D4C5B1] dark:border-[#463B33] bg-[#FFFDF9] dark:bg-[#14110F] font-mono text-[11px] font-semibold text-[#5B4B3E] dark:text-[#C4B9AE]">
+                Ctrl K
+              </kbd>
+            </button>
+          )}
+
           {onToggleTheme && (
             <button
               type="button"

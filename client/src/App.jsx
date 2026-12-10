@@ -1,22 +1,61 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef, startTransition } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useRef,
+  startTransition,
+  lazy,
+  Suspense,
+} from 'react';
 import Navbar from './components/layout/Navbar';
 import Sidebar from './components/layout/Sidebar';
 import MobileBottomNav from './components/layout/MobileBottomNav';
 import DashboardView from './components/vault/DashboardView';
-import ItemModal from './components/vault/ItemModal';
-import ItemDetailModal from './components/vault/ItemDetailModal';
-import QuickLinksPage from './components/quicklinks/QuickLinksPage';
-import LoginPage from './components/auth/LoginPage';
-import AdminUsersPanel from './components/admin/AdminUsersPanel';
 import Toast from './components/ui/Toast';
-import ShortcutsModal from './components/ui/ShortcutsModal';
 
 import * as api from './services/api';
 import { useAppRoute } from './hooks/useAppRoute';
 import { useTheme } from './hooks/useTheme';
 import { useVaultItems } from './hooks/useVaultItems';
-import { extractStandaloneUrl, suggestTitleFromUrl } from './utils/linkHelpers';
+import {
+  extractStandaloneUrl,
+  extractFirstUrlInText,
+  suggestTitleFromUrl,
+} from './utils/linkHelpers';
+import { copyToClipboardSafe } from './utils/clipboardHelper';
 import { WOOD_MEDIA } from './utils/woodTextures';
+
+const LoginPage = lazy(() => import('./components/auth/LoginPage'));
+const QuickLinksPage = lazy(() => import('./components/quicklinks/QuickLinksPage'));
+const AdminUsersPanel = lazy(() => import('./components/admin/AdminUsersPanel'));
+const ItemModal = lazy(() => import('./components/vault/ItemModal'));
+const ItemDetailModal = lazy(() => import('./components/vault/ItemDetailModal'));
+const ShortcutsModal = lazy(() => import('./components/ui/ShortcutsModal'));
+const AccountSettingsModal = lazy(() => import('./components/ui/AccountSettingsModal'));
+const CommandPalette = lazy(() => import('./components/ui/CommandPalette'));
+
+function PageFallback({ fullScreen = false }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={
+        fullScreen
+          ? 'min-h-screen bg-[#110E0C] text-[#C4B9AE] flex items-center justify-center p-6'
+          : 'min-h-[52vh] flex items-center justify-center p-6'
+      }
+    >
+      <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#FFFDF9]/92 dark:bg-[#201B18]/92 border border-[#DFD3C3] dark:border-[#332B25] text-xs font-medium text-[#5B4B3E] dark:text-[#C4B9AE] shadow-xs">
+        <span
+          aria-hidden="true"
+          className="w-3.5 h-3.5 rounded-full border-2 border-[#9B5B22] dark:border-[#E2B574] border-t-transparent animate-spin"
+        />
+        <span>Memuat tampilan...</span>
+      </div>
+    </div>
+  );
+}
 
 const EMPTY_TOAST = {
   id: 0,
@@ -56,6 +95,9 @@ export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [isAccountSettingsOpen, setIsAccountSettingsOpen] = useState(false);
+  const [accountSettingsTab, setAccountSettingsTab] = useState('profile');
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [toast, setToast] = useState(EMPTY_TOAST);
 
   const searchInputRef = useRef(null);
@@ -194,6 +236,112 @@ export default function App() {
     setIsModalOpen(true);
   }, []);
 
+  const handleOpenAccountSettings = useCallback(
+    (tab = 'profile') => {
+      setAccountSettingsTab(currentUser ? tab : 'backup');
+      setIsAccountSettingsOpen(true);
+    },
+    [currentUser]
+  );
+
+  const handleUserUpdated = useCallback((updatedUser) => {
+    if (updatedUser) setCurrentUser(updatedUser);
+  }, []);
+
+  const handleImportItems = useCallback(
+    async (parsedItems, guestCreator = '') => {
+      if (!Array.isArray(parsedItems) || parsedItems.length === 0) {
+        return { importedCount: 0, failedCount: 0 };
+      }
+
+      let importedCount = 0;
+      let failedCount = 0;
+
+      for (const it of parsedItems) {
+        try {
+          const isPrivate = Boolean(currentUser && it.isPrivate);
+          const payload = {
+            title: it.title,
+            url: it.url,
+            isPrivate,
+            sharedWith: isPrivate ? it.sharedWith || null : null,
+            sourceEmail: it.sourceEmail || null,
+          };
+          if (!currentUser) {
+            payload.creator = it.creator || guestCreator;
+          }
+          await api.createItem(payload);
+          importedCount += 1;
+        } catch {
+          failedCount += 1;
+        }
+      }
+
+      await loadItems();
+
+      if (importedCount > 0 && failedCount === 0) {
+        showToast(`${importedCount} tautan berhasil diimpor ke brankas`, 'success');
+      } else if (importedCount > 0 && failedCount > 0) {
+        showToast(
+          `${importedCount} tautan berhasil diimpor, ${failedCount} gagal diproses`,
+          'success'
+        );
+      } else if (failedCount > 0) {
+        showToast('Gagal mengimpor tautan ke brankas', 'error');
+        throw new Error('Gagal mengimpor tautan ke brankas.');
+      }
+
+      return { importedCount, failedCount };
+    },
+    [currentUser, loadItems, showToast]
+  );
+
+  const handleCopyItemUrl = useCallback(
+    async (item) => {
+      if (!item?.url) return false;
+      const copied = await copyToClipboardSafe(item.url);
+      if (copied) {
+        showToast('Tautan tersalin', 'success');
+      } else {
+        showToast('Gagal menyalin tautan', 'error');
+      }
+      return copied;
+    },
+    [showToast]
+  );
+
+  // PWA Web Share Target (?share_url=...&share_text=...&share_title=...)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const rawShareUrl = params.get('share_url') || '';
+    const rawShareText = params.get('share_text') || '';
+    const rawShareTitle = (params.get('share_title') || '').trim();
+
+    if (!rawShareUrl && !rawShareText && !rawShareTitle) return;
+
+    const sharedUrl =
+      extractStandaloneUrl(rawShareUrl) ||
+      extractFirstUrlInText(rawShareUrl) ||
+      extractStandaloneUrl(rawShareText) ||
+      extractFirstUrlInText(rawShareText);
+
+    params.delete('share_url');
+    params.delete('share_text');
+    params.delete('share_title');
+    const remainingSearch = params.toString();
+    const nextUrl = `${window.location.pathname}${remainingSearch ? `?${remainingSearch}` : ''}${window.location.hash}`;
+    window.history.replaceState(null, '', nextUrl);
+
+    if (sharedUrl) {
+      handleOpenAddModal({
+        title: rawShareTitle || suggestTitleFromUrl(sharedUrl),
+        url: sharedUrl,
+      });
+      showToast('Tautan diterima dari menu berbagi - siap disimpan', 'success');
+    }
+  }, [handleOpenAddModal, showToast]);
+
   const handleMobileBottomAdd = () => {
     if (currentView === 'quicklinks') {
       setQuickLinksFocusSignal((prev) => prev + 1);
@@ -225,10 +373,26 @@ export default function App() {
     return items.find((it) => it.id === route.itemId) || null;
   }, [items, route.itemId]);
 
-  // Global Keyboard Shortcuts ('/', 'n', 'g b', 'g c', '?')
+  // Global Keyboard Shortcuts ('Ctrl+K', '/', 'n', 'g b', 'g c', '?')
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (currentView === 'login' || isModalOpen || selectedItemForPopup || isShortcutsOpen) return;
+      if (currentView === 'login') return;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+        return;
+      }
+
+      if (
+        isModalOpen ||
+        selectedItemForPopup ||
+        isShortcutsOpen ||
+        isCommandPaletteOpen ||
+        isAccountSettingsOpen
+      ) {
+        return;
+      }
 
       const tag = document.activeElement?.tagName;
       const isTyping =
@@ -293,6 +457,8 @@ export default function App() {
     isModalOpen,
     selectedItemForPopup,
     isShortcutsOpen,
+    isCommandPaletteOpen,
+    isAccountSettingsOpen,
     searchQuery,
     handleNavigateView,
     handleOpenAddModal,
@@ -301,7 +467,14 @@ export default function App() {
   // Paste-to-Add URL shortcut on Dashboard
   useEffect(() => {
     const handlePaste = (e) => {
-      if (currentView !== 'dashboard' || isModalOpen || selectedItemForPopup || isShortcutsOpen) {
+      if (
+        currentView !== 'dashboard' ||
+        isModalOpen ||
+        selectedItemForPopup ||
+        isShortcutsOpen ||
+        isCommandPaletteOpen ||
+        isAccountSettingsOpen
+      ) {
         return;
       }
       const tag = document.activeElement?.tagName;
@@ -327,6 +500,8 @@ export default function App() {
     isModalOpen,
     selectedItemForPopup,
     isShortcutsOpen,
+    isCommandPaletteOpen,
+    isAccountSettingsOpen,
     handleOpenAddModal,
     showToast,
   ]);
@@ -373,11 +548,13 @@ export default function App() {
     const initialAdminUser =
       currentUser?.isInitial && currentUser?.role === 'admin' ? currentUser : null;
     return (
-      <LoginPage
-        onBack={handleNavigateDashboard}
-        onLoginSuccess={handleLoginSuccess}
-        initialAdminUser={initialAdminUser}
-      />
+      <Suspense fallback={<PageFallback fullScreen />}>
+        <LoginPage
+          onBack={handleNavigateDashboard}
+          onLoginSuccess={handleLoginSuccess}
+          initialAdminUser={initialAdminUser}
+        />
+      </Suspense>
     );
   }
 
@@ -454,6 +631,7 @@ export default function App() {
         onNavigateView={handleNavigateView}
         onNavigateLogin={handleNavigateLogin}
         onLogout={handleLogout}
+        onOpenAccountSettings={() => handleOpenAccountSettings(currentUser ? 'profile' : 'backup')}
         isOpenMobile={isSidebarMobileOpen}
         onCloseMobile={() => setIsSidebarMobileOpen(false)}
       />
@@ -465,6 +643,7 @@ export default function App() {
           currentView={currentView}
           theme={theme}
           onToggleTheme={toggleTheme}
+          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         />
 
         <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 pt-4 sm:pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] md:py-8">
@@ -497,17 +676,21 @@ export default function App() {
           )}
 
           {currentView === 'quicklinks' && (
-            <QuickLinksPage
-              currentUser={currentUser}
-              showToast={showToast}
-              focusCaptureSignal={quickLinksFocusSignal}
-              onNavigateLogin={handleNavigateLogin}
-              onPromoteToVault={(prefill) => handleOpenAddModal(prefill)}
-            />
+            <Suspense fallback={<PageFallback />}>
+              <QuickLinksPage
+                currentUser={currentUser}
+                showToast={showToast}
+                focusCaptureSignal={quickLinksFocusSignal}
+                onNavigateLogin={handleNavigateLogin}
+                onPromoteToVault={(prefill) => handleOpenAddModal(prefill)}
+              />
+            </Suspense>
           )}
 
           {currentView === 'admin' && (
-            <AdminUsersPanel currentUser={currentUser} showToast={showToast} />
+            <Suspense fallback={<PageFallback />}>
+              <AdminUsersPanel currentUser={currentUser} showToast={showToast} />
+            </Suspense>
           )}
         </main>
 
@@ -536,28 +719,77 @@ export default function App() {
         onMobileAdd={handleMobileBottomAdd}
       />
 
-      <ItemModal
-        isOpen={isModalOpen}
-        initialData={editingItem}
-        currentUser={currentUser}
-        onClose={() => {
-          setIsModalOpen(false);
-          setEditingItem(null);
-        }}
-        onSubmit={saveItem}
-      />
+      {isModalOpen && (
+        <Suspense fallback={null}>
+          <ItemModal
+            isOpen={isModalOpen}
+            initialData={editingItem}
+            currentUser={currentUser}
+            onClose={() => {
+              setIsModalOpen(false);
+              setEditingItem(null);
+            }}
+            onSubmit={saveItem}
+          />
+        </Suspense>
+      )}
 
-      <ItemDetailModal
-        isOpen={Boolean(selectedItemForPopup)}
-        item={selectedItemForPopup}
-        currentUser={currentUser}
-        onClose={handleCloseDetailModal}
-        onEdit={handleStartEdit}
-        onDelete={deleteItem}
-        onError={(msg) => showToast(msg, 'error')}
-      />
+      {Boolean(selectedItemForPopup) && (
+        <Suspense fallback={null}>
+          <ItemDetailModal
+            isOpen={Boolean(selectedItemForPopup)}
+            item={selectedItemForPopup}
+            currentUser={currentUser}
+            onClose={handleCloseDetailModal}
+            onEdit={handleStartEdit}
+            onDelete={deleteItem}
+            onError={(msg) => showToast(msg, 'error')}
+          />
+        </Suspense>
+      )}
 
-      <ShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
+      {isShortcutsOpen && (
+        <Suspense fallback={null}>
+          <ShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
+        </Suspense>
+      )}
+
+      {isAccountSettingsOpen && (
+        <Suspense fallback={null}>
+          <AccountSettingsModal
+            isOpen={isAccountSettingsOpen}
+            onClose={() => setIsAccountSettingsOpen(false)}
+            currentUser={currentUser}
+            items={items}
+            onUserUpdated={handleUserUpdated}
+            onImportItems={handleImportItems}
+            showToast={showToast}
+            initialTab={accountSettingsTab}
+          />
+        </Suspense>
+      )}
+
+      {isCommandPaletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            isOpen={isCommandPaletteOpen}
+            onClose={() => setIsCommandPaletteOpen(false)}
+            items={items}
+            currentUser={currentUser}
+            currentView={currentView}
+            theme={theme}
+            onSelectItem={handleSelectItem}
+            onCopyItemUrl={handleCopyItemUrl}
+            onNavigateView={handleNavigateView}
+            onOpenAddModal={() => handleOpenAddModal(null)}
+            onOpenAccountSettings={() =>
+              handleOpenAccountSettings(currentUser ? 'profile' : 'backup')
+            }
+            onToggleTheme={toggleTheme}
+            onOpenShortcuts={() => setIsShortcutsOpen(true)}
+          />
+        </Suspense>
+      )}
 
       <Toast
         id={toast.id}

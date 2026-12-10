@@ -13,6 +13,17 @@ import * as api from '../../services/api';
 import { normalizeAndValidateUrl } from '../../utils/urlValidation';
 import { WOOD_MEDIA } from '../../utils/woodTextures';
 
+const MAX_SHARED_USERS = 10;
+
+function parseSharedUsers(raw) {
+  if (!raw) return [];
+  const list = String(raw)
+    .split(',')
+    .map((s) => s.trim().toLowerCase().replace(/^@+/, ''))
+    .filter(Boolean);
+  return Array.from(new Set(list));
+}
+
 export default function ItemModal({
   isOpen,
   onClose,
@@ -25,7 +36,7 @@ export default function ItemModal({
   const [creator, setCreator] = useState('');
   const [sourceEmail, setSourceEmail] = useState('');
   const [isPrivate, setIsPrivate] = useState(false);
-  const [sharedWith, setSharedWith] = useState('');
+  const [sharedUsers, setSharedUsers] = useState([]);
   const [usersList, setUsersList] = useState([]);
 
   const [loading, setLoading] = useState(false);
@@ -78,7 +89,7 @@ export default function ItemModal({
   useEffect(() => {
     if (!currentUser && isPrivate) {
       setIsPrivate(false);
-      setSharedWith('');
+      setSharedUsers([]);
     }
   }, [currentUser, isPrivate]);
 
@@ -94,14 +105,18 @@ export default function ItemModal({
       );
       setSourceEmail(initialData.sourceEmail || '');
       setIsPrivate(Boolean(currentUser && initialData.isPrivate));
-      setSharedWith(currentUser && initialData.isPrivate ? initialData.sharedWith || '' : '');
+      setSharedUsers(
+        currentUser && initialData.isPrivate
+          ? parseSharedUsers(initialData.sharedWith).slice(0, MAX_SHARED_USERS)
+          : []
+      );
     } else {
       setTitle('');
       setUrl('');
       setCreator(currentUser ? currentUser.name || currentUser.username : '');
       setSourceEmail('');
       setIsPrivate(false);
-      setSharedWith('');
+      setSharedUsers([]);
     }
 
     setError('');
@@ -207,7 +222,7 @@ export default function ItemModal({
           creator: resolvedCreator,
           sourceEmail: sourceEmail.trim() || null,
           isPrivate: resolvedIsPrivate,
-          sharedWith: resolvedIsPrivate && sharedWith.trim() ? sharedWith.trim() : null,
+          sharedWith: resolvedIsPrivate && sharedUsers.length > 0 ? sharedUsers.join(',') : null,
         },
         initialData?.id
       );
@@ -448,7 +463,7 @@ export default function ItemModal({
                 aria-pressed={!isPrivate}
                 onClick={() => {
                   setIsPrivate(false);
-                  setSharedWith('');
+                  setSharedUsers([]);
                 }}
                 className={`min-h-[44px] flex items-center gap-2.5 p-3 rounded-xl border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer ${
                   !isPrivate
@@ -514,33 +529,102 @@ export default function ItemModal({
           </fieldset>
 
           {currentUser && isPrivate && (
-            <div className="p-3.5 rounded-2xl bg-[#F3ECE2]/90 dark:bg-[#171311] border border-[#DFD5C6] dark:border-[#332B25] space-y-2">
-              <label
-                htmlFor="item-shared-with"
-                className="flex items-center gap-1.5 text-xs font-semibold text-[#5B4D42] dark:text-[#C4B9AE]"
-              >
-                <Share2 className="w-3.5 h-3.5 text-[#9B5B22] dark:text-[#E2B574]" />
-                <span>Bagikan Akses Privat ke Pengguna Tertentu:</span>
-              </label>
-              <select
-                id="item-shared-with"
-                value={sharedWith}
-                onChange={(e) => setSharedWith(e.target.value)}
-                className={`${inputBaseClass} text-xs sm:text-sm font-medium cursor-pointer`}
-              >
-                <option value="">(Hanya saya / Simpan pribadi)</option>
-                {usersList
-                  .filter(
-                    (u) =>
-                      !currentUser?.username ||
-                      u.username?.toLowerCase() !== currentUser.username.toLowerCase()
-                  )
-                  .map((u) => (
-                    <option key={u.id} value={u.username}>
-                      {u.name ? `${u.name} (@${u.username})` : `@${u.username}`}
+            <div className="p-3.5 rounded-2xl bg-[#F3ECE2]/90 dark:bg-[#171311] border border-[#DFD5C6] dark:border-[#332B25] space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="item-shared-with"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-[#5B4D42] dark:text-[#C4B9AE]"
+                >
+                  <Share2 className="w-3.5 h-3.5 text-[#9B5B22] dark:text-[#E2B574]" />
+                  <span>Bagikan Akses Privat ke Pengguna Tertentu:</span>
+                </label>
+                <span className="text-[11px] font-mono font-semibold text-[#746457] dark:text-[#968B81]">
+                  {sharedUsers.length}/{MAX_SHARED_USERS}
+                </span>
+              </div>
+
+              {sharedUsers.length > 0 && (
+                <div className="flex flex-wrap gap-1.5" role="list" aria-label="Daftar pengguna yang dibagikan">
+                  {sharedUsers.map((uname) => {
+                    const matchedUser = usersList.find(
+                      (u) => u.username?.toLowerCase() === uname
+                    );
+                    return (
+                      <span
+                        key={uname}
+                        role="listitem"
+                        className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-[#FFFDF9] dark:bg-[#201B18] border border-[#C5B6A2] dark:border-[#463B33] text-xs font-medium text-[#1E1713] dark:text-[#F4F1EC]"
+                      >
+                        <span className="font-mono text-[#9B5B22] dark:text-[#E2B574]">
+                          @{uname}
+                        </span>
+                        {matchedUser?.name && (
+                          <span className="text-[11px] text-[#746457] dark:text-[#968B81] hidden sm:inline">
+                            ({matchedUser.name})
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSharedUsers((prev) => prev.filter((item) => item !== uname))
+                          }
+                          aria-label={`Hapus @${uname} dari daftar berbagi`}
+                          className="min-w-[28px] min-h-[28px] rounded-full flex items-center justify-center text-[#746457] hover:text-[#9B2226] hover:bg-[#FDF2F2] dark:text-[#968B81] dark:hover:text-[#F5A8AB] dark:hover:bg-[#2D1719] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+
+              {(() => {
+                const availableUsers = usersList.filter((u) => {
+                  const lower = u.username?.toLowerCase();
+                  if (!lower) return false;
+                  if (currentUser?.username && lower === currentUser.username.toLowerCase()) {
+                    return false;
+                  }
+                  return !sharedUsers.includes(lower);
+                });
+                const isLimitReached = sharedUsers.length >= MAX_SHARED_USERS;
+
+                return (
+                  <select
+                    id="item-shared-with"
+                    value=""
+                    disabled={isLimitReached || availableUsers.length === 0}
+                    onChange={(e) => {
+                      const picked = e.target.value.trim().toLowerCase().replace(/^@+/, '');
+                      if (!picked || sharedUsers.length >= MAX_SHARED_USERS) return;
+                      setSharedUsers((prev) =>
+                        prev.includes(picked) ? prev : [...prev, picked]
+                      );
+                    }}
+                    className={`${inputBaseClass} text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed`}
+                  >
+                    <option value="">
+                      {isLimitReached
+                        ? 'Maksimal 10 pengguna tercapai'
+                        : availableUsers.length === 0
+                        ? 'Tidak ada pengguna lain untuk ditambahkan'
+                        : 'Tambah pengguna untuk dibagikan...'}
                     </option>
-                  ))}
-              </select>
+                    {availableUsers.map((u) => (
+                      <option key={u.id} value={u.username}>
+                        {u.name ? `${u.name} (@${u.username})` : `@${u.username}`}
+                      </option>
+                    ))}
+                  </select>
+                );
+              })()}
+
+              {sharedUsers.length === 0 && (
+                <p className="text-[11px] text-[#746457] dark:text-[#968B81]">
+                  Kosongkan jika tautan privat ini hanya untuk Anda sendiri.
+                </p>
+              )}
             </div>
           )}
 

@@ -13,6 +13,15 @@ import { getSafeHref, formatDisplayUrl } from '../../utils/urlValidation';
 import { getDomainMeta, HighlightText } from '../../utils/linkHelpers';
 import { getWoodPlank } from '../../utils/woodTextures';
 
+function parseSharedUsers(raw) {
+  if (!raw) return [];
+  const list = String(raw)
+    .split(',')
+    .map((s) => s.trim().toLowerCase().replace(/^@+/, ''))
+    .filter(Boolean);
+  return Array.from(new Set(list));
+}
+
 function formatCompactDate(dateString) {
   if (!dateString) return '-';
   try {
@@ -45,6 +54,14 @@ const ItemCard = React.memo(function ItemCard({
   }, []);
 
   const isPrivate = Boolean(item.isPrivate);
+  const sharedList = parseSharedUsers(item.sharedWith);
+  const sharedDisplay =
+    sharedList.length === 1
+      ? `@${sharedList[0]}`
+      : sharedList.length > 1
+      ? `@${sharedList[0]} +${sharedList.length - 1}`
+      : '';
+  const sharedFullTitle = sharedList.map((u) => `@${u}`).join(', ');
   const safeHref = getSafeHref(item.url);
   const displayUrl = formatDisplayUrl(item.url);
   const { Icon: DomainIcon, label: domainLabel, toneClass: domainToneClass } = getDomainMeta(item.url);
@@ -112,10 +129,14 @@ const ItemCard = React.memo(function ItemCard({
               {isPrivate && (
                 <span
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F8EAE6] text-[#9A422B] border border-[#E4BFB4] dark:bg-[#2D1D19] dark:text-[#E59A84] dark:border-[#5C362C]"
-                  title={item.sharedWith ? `Tautan privat dibagikan ke @${item.sharedWith}` : 'Tautan privat'}
+                  title={
+                    sharedList.length > 0
+                      ? `Tautan privat dibagikan ke ${sharedFullTitle}`
+                      : 'Tautan privat'
+                  }
                 >
                   <Lock className="w-3 h-3 stroke-[2.2] shrink-0" />
-                  <span>{item.sharedWith ? `@${item.sharedWith}` : 'Privat'}</span>
+                  <span>{sharedList.length > 0 ? sharedDisplay : 'Privat'}</span>
                 </span>
               )}
 
@@ -200,7 +221,11 @@ const ItemCard = React.memo(function ItemCard({
             {isPrivate && (
               <span
                 className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F8EAE6] text-[#9A422B] border border-[#E4BFB4] dark:bg-[#2D1D19] dark:text-[#E59A84] dark:border-[#5C362C]"
-                title={item.sharedWith ? `Tautan privat dibagikan ke @${item.sharedWith}` : 'Tautan privat'}
+                title={
+                  sharedList.length > 0
+                    ? `Tautan privat dibagikan ke ${sharedFullTitle}`
+                    : 'Tautan privat'
+                }
               >
                 <Lock className="w-3 h-3 stroke-[2.2] shrink-0" />
                 <span>Privat</span>
@@ -208,11 +233,14 @@ const ItemCard = React.memo(function ItemCard({
             )}
           </div>
 
-          {isPrivate && item.sharedWith && (
-            <div className="inline-flex items-center gap-1.5 mt-2.5 px-2 py-0.5 rounded-md bg-[#EFE9DF] dark:bg-[#29231F] text-[#5B4D42] dark:text-[#C4B9AE] text-[11px] font-medium border border-[#DFD5C6] dark:border-[#463B33]">
+          {isPrivate && sharedList.length > 0 && (
+            <div
+              className="inline-flex items-center gap-1.5 mt-2.5 px-2 py-0.5 rounded-md bg-[#EFE9DF] dark:bg-[#29231F] text-[#5B4D42] dark:text-[#C4B9AE] text-[11px] font-medium border border-[#DFD5C6] dark:border-[#463B33]"
+              title={`Dibagikan ke ${sharedFullTitle}`}
+            >
               <Share2 className="w-3 h-3 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
               <span className="font-mono text-[#1E1713] dark:text-[#F4F1EC]">
-                @{item.sharedWith}
+                {sharedDisplay}
               </span>
             </div>
           )}

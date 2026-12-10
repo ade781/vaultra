@@ -5,7 +5,8 @@ const LIMITS = {
   URL_MAX: 2048,
   CREATOR_MAX: 80,
   EMAIL_MAX: 160,
-  SHARED_WITH_MAX: 60,
+  SHARED_WITH_MAX: 360,
+  SHARED_WITH_MAX_USERS: 10,
   NAME_MAX: 60,
   USERNAME_MIN: 3,
   USERNAME_MAX: 30,
@@ -109,6 +110,43 @@ function parsePaginationQuery(query = {}) {
   return { limit, offset };
 }
 
+function parseSharedWithList(raw) {
+  let rawTokens = [];
+  if (Array.isArray(raw)) {
+    for (const entry of raw) {
+      if (typeof entry === 'string') {
+        rawTokens.push(...entry.split(','));
+      }
+    }
+  } else if (typeof raw === 'string') {
+    rawTokens = raw.split(',');
+  } else {
+    return [];
+  }
+
+  const seen = new Set();
+  const result = [];
+
+  for (const token of rawTokens) {
+    const clean = token.trim().toLowerCase().replace(/^@+/, '');
+    if (!clean) continue;
+    if (clean.length < 1 || clean.length > LIMITS.USERNAME_MAX) continue;
+    if (!USERNAME_PATTERN.test(clean)) continue;
+    if (seen.has(clean)) continue;
+    seen.add(clean);
+    result.push(clean);
+    if (result.length >= LIMITS.SHARED_WITH_MAX_USERS) break;
+  }
+
+  return result;
+}
+
+function normalizeSharedWith(raw) {
+  const list = parseSharedWithList(raw);
+  if (list.length === 0) return null;
+  return list.join(',').slice(0, LIMITS.SHARED_WITH_MAX);
+}
+
 module.exports = {
   USERNAME_PATTERN,
   LIMITS,
@@ -118,4 +156,6 @@ module.exports = {
   validatePassword,
   normalizeAndValidateUrl,
   parsePaginationQuery,
+  parseSharedWithList,
+  normalizeSharedWith,
 };

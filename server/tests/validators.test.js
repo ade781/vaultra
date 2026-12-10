@@ -1,11 +1,14 @@
 const assert = require('node:assert/strict');
 const {
+  LIMITS,
   parsePositiveId,
   toBoolean,
   validateUsername,
   validatePassword,
   normalizeAndValidateUrl,
   parsePaginationQuery,
+  parseSharedWithList,
+  normalizeSharedWith,
 } = require('../src/utils/validators');
 const { getJwtSecret } = require('../src/middlewares/auth');
 
@@ -71,5 +74,32 @@ try {
   if (origVercel === undefined) delete process.env.VERCEL;
   else process.env.VERCEL = origVercel;
 }
+
+// 8. parseSharedWithList & normalizeSharedWith
+assert.equal(LIMITS.SHARED_WITH_MAX, 360);
+assert.equal(LIMITS.SHARED_WITH_MAX_USERS, 10);
+
+assert.deepEqual(parseSharedWithList('@Ade7, budi , @@SITI, , '), ['ade7', 'budi', 'siti']);
+assert.deepEqual(parseSharedWithList('budi, ade7, BUDI, @ade7, siti'), ['budi', 'ade7', 'siti']);
+assert.deepEqual(parseSharedWithList(['@Ade7', 'budi', 'siti, BUDI', '  ']), ['ade7', 'budi', 'siti']);
+assert.deepEqual(
+  parseSharedWithList('valid.user, bad user!, x$y, ' + 'a'.repeat(31) + ', ok_1-2'),
+  ['valid.user', 'ok_1-2']
+);
+assert.deepEqual(
+  parseSharedWithList('u1,u2,u3,u4,u5,u6,u7,u8,u9,u10,u11,u12'),
+  ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'u9', 'u10']
+);
+assert.deepEqual(parseSharedWithList(''), []);
+assert.deepEqual(parseSharedWithList(null), []);
+assert.deepEqual(parseSharedWithList(undefined), []);
+assert.deepEqual(parseSharedWithList([]), []);
+
+assert.equal(normalizeSharedWith('@Ade7, budi, @BUDI, siti'), 'ade7,budi,siti');
+assert.equal(normalizeSharedWith(['@Ade7', 'budi']), 'ade7,budi');
+assert.equal(normalizeSharedWith(''), null);
+assert.equal(normalizeSharedWith('   , @@@ , bad user! '), null);
+assert.equal(normalizeSharedWith(null), null);
+assert.equal(normalizeSharedWith([]), null);
 
 console.log('[PASS] All server validator & auth security unit assertions passed!');

@@ -5,6 +5,8 @@ const {
   toBoolean,
   normalizeAndValidateUrl,
   parsePaginationQuery,
+  parseSharedWithList,
+  normalizeSharedWith,
 } = require('../utils/validators');
 
 function isItemOwner(item, authUser) {
@@ -25,10 +27,10 @@ function isItemOwner(item, authUser) {
 }
 
 function isItemSharedWith(item, authUser) {
-  if (!authUser || !item || typeof item.sharedWith !== 'string') return false;
-  const normalizedShared = item.sharedWith.trim().toLowerCase();
+  if (!authUser || !item || !item.sharedWith) return false;
   const username = typeof authUser.username === 'string' ? authUser.username.trim().toLowerCase() : '';
-  return Boolean(normalizedShared) && Boolean(username) && normalizedShared === username;
+  if (!username) return false;
+  return parseSharedWithList(item.sharedWith).includes(username);
 }
 
 function buildVisibilityWhere(authUser) {
@@ -44,7 +46,12 @@ function buildVisibilityWhere(authUser) {
   }
   if (cleanUsername) {
     privateConditions.push({ creator: { equals: cleanUsername, mode: 'insensitive' } });
-    privateConditions.push({ sharedWith: { equals: cleanUsername, mode: 'insensitive' } });
+    privateConditions.push(
+      { sharedWith: { equals: cleanUsername, mode: 'insensitive' } },
+      { sharedWith: { startsWith: `${cleanUsername},`, mode: 'insensitive' } },
+      { sharedWith: { endsWith: `,${cleanUsername}`, mode: 'insensitive' } },
+      { sharedWith: { contains: `,${cleanUsername},`, mode: 'insensitive' } }
+    );
   }
   if (cleanName && cleanName.toLowerCase() !== cleanUsername.toLowerCase()) {
     privateConditions.push({ creator: { equals: cleanName, mode: 'insensitive' } });
@@ -172,10 +179,7 @@ async function createItem(req, res, next) {
     }
 
     const finalIsPrivate = authUser ? requestedPrivate : false;
-    const finalSharedWith =
-      finalIsPrivate && sharedWith && typeof sharedWith === 'string' && sharedWith.trim()
-        ? sharedWith.trim().toLowerCase().slice(0, LIMITS.SHARED_WITH_MAX)
-        : null;
+    const finalSharedWith = finalIsPrivate ? normalizeSharedWith(sharedWith) : null;
 
     const finalSourceEmail =
       sourceEmail && typeof sourceEmail === 'string' && sourceEmail.trim()
@@ -254,9 +258,7 @@ async function updateItem(req, res, next) {
     const finalIsPrivate = isPrivate !== undefined ? toBoolean(isPrivate) : existingItem.isPrivate;
     const finalSharedWith = finalIsPrivate
       ? sharedWith !== undefined
-        ? sharedWith && typeof sharedWith === 'string' && sharedWith.trim()
-          ? sharedWith.trim().toLowerCase().slice(0, LIMITS.SHARED_WITH_MAX)
-          : null
+        ? normalizeSharedWith(sharedWith)
         : existingItem.sharedWith
       : null;
 

@@ -27,6 +27,15 @@ import { WOOD_MEDIA, getWoodPlank } from '../../utils/woodTextures';
 
 const MAX_QR_URL_LENGTH = 1800;
 
+function parseSharedUsers(raw) {
+  if (!raw) return [];
+  const list = String(raw)
+    .split(',')
+    .map((s) => s.trim().toLowerCase().replace(/^@+/, ''))
+    .filter(Boolean);
+  return Array.from(new Set(list));
+}
+
 function formatDate(dateString) {
   if (!dateString) return '-';
   try {
@@ -145,6 +154,7 @@ export default function ItemDetailModal({
   if (!isOpen || !currentItem) return null;
 
   const isPrivate = Boolean(currentItem.isPrivate);
+  const sharedList = parseSharedUsers(currentItem.sharedWith);
   const safeHref = getSafeHref(currentItem.url);
   const canRenderQr = Boolean(currentItem.url && currentItem.url.length <= MAX_QR_URL_LENGTH);
   const { Icon: DomainIcon, label: domainLabel, toneClass: domainToneClass } = getDomainMeta(
@@ -281,12 +291,19 @@ export default function ItemDetailModal({
                     <span>Publik</span>
                   </span>
                 )}
-                {isPrivate && currentItem.sharedWith && (
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFE9DF] dark:bg-[#29231F] text-[#5B4D42] dark:text-[#C4B9AE] text-xs font-medium border border-[#DFD5C6] dark:border-[#463B33]">
-                    <Share2 className="w-3 h-3 text-[#9B5B22] dark:text-[#E2B574]" />
-                    <span className="font-mono text-[#1E1713] dark:text-[#F4F1EC]">
-                      @{currentItem.sharedWith}
-                    </span>
+                {isPrivate && sharedList.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {sharedList.map((uname) => (
+                      <span
+                        key={uname}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFE9DF] dark:bg-[#29231F] text-[#5B4D42] dark:text-[#C4B9AE] text-xs font-medium border border-[#DFD5C6] dark:border-[#463B33]"
+                      >
+                        <Share2 className="w-3 h-3 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
+                        <span className="font-mono text-[#1E1713] dark:text-[#F4F1EC]">
+                          @{uname}
+                        </span>
+                      </span>
+                    ))}
                   </div>
                 )}
               </div>

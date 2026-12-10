@@ -7,6 +7,7 @@ const { authRateLimit, writeRateLimit } = require('../middlewares/rateLimit');
 router.post('/register', authRateLimit, authController.register);
 router.post('/login', authRateLimit, authController.login);
 router.get('/me', requireAuth, authController.getMe);
+router.put('/me', writeRateLimit, requireAuth, authController.updateMe);
 router.get('/users', requireAuth, authController.getUsers);
 router.post('/replace-initial-admin', authRateLimit, requireAuth, requireAdmin, authController.replaceInitialAdmin);
 
