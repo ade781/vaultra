@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { X, Keyboard } from 'lucide-react';
+import { WOOD_MEDIA } from '../../utils/woodTextures';
 
 const SHORTCUTS = [
   { keys: ['Ctrl', 'K'], desc: 'Buka Command Palette untuk cari tautan dan aksi cepat' },
@@ -45,15 +46,25 @@ export default function ShortcutsModal({ isOpen, onClose }) {
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-md rounded-2xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD5C6] dark:border-[#332B25] shadow-2xl dark:shadow-[inset_0_1px_0_rgba(242,212,166,0.12),0_24px_48px_-12px_rgba(0,0,0,0.85)] overflow-hidden"
       >
+        <div
+          aria-hidden="true"
+          className="dark:hidden h-1.5 w-full border-b border-[#C5B49F]/55"
+          style={{
+            backgroundImage: `linear-gradient(90deg, rgba(246, 238, 226, 0.25), rgba(226, 205, 178, 0.25)), url(${WOOD_MEDIA.honeyOakBanner})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="hidden dark:block h-1.5 w-full border-b border-[#E2B574]/30"
+          style={{
+            backgroundImage: `linear-gradient(90deg, rgba(24, 17, 12, 0.35), rgba(16, 11, 8, 0.35)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
         <div className="relative px-5 py-4 border-b border-[#DFD5C6] dark:border-[#332B25] bg-[#FAF6EF] dark:bg-[#171311] flex items-center justify-between gap-3">
-          <div
-            aria-hidden="true"
-            className="hidden dark:block absolute top-0 left-0 right-0 h-[2px] pointer-events-none"
-            style={{
-              background:
-                'linear-gradient(90deg, rgba(226, 181, 116, 0.55) 0%, rgba(122, 167, 212, 0.32) 45%, transparent 100%)',
-            }}
-          />
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#EFE9DF] dark:bg-[#29231F] border border-[#DFD5C6] dark:border-[#332B25] flex items-center justify-center text-[#9B5B22] dark:text-[#E2B574]">
               <Keyboard className="w-4 h-4" />

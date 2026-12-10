@@ -31,8 +31,28 @@ export default function Navbar({
   const SectionIcon = meta.icon;
 
   return (
-    <header className="sticky top-0 z-30 bg-[#F7F2EA]/95 dark:bg-[#171311]/95 border-b border-[#DFD3C3] dark:border-[#332B25]">
-      <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+    <header className="sticky top-0 z-30 overflow-hidden bg-[#F7F2EA] dark:bg-[#171311] border-b border-[#DFD3C3] dark:border-[#332B25]">
+      {/* Panoramic Horizontal Woodcraft Beam Backdrop (Light & Dark) */}
+      <div
+        aria-hidden="true"
+        className="dark:hidden absolute inset-0 pointer-events-none z-0"
+        style={{
+          backgroundImage: `linear-gradient(90deg, rgba(247, 242, 234, 0.36) 0%, rgba(244, 237, 226, 0.26) 50%, rgba(247, 242, 234, 0.36) 100%), url(${WOOD_MEDIA.navbarLight})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="hidden dark:block absolute inset-0 pointer-events-none z-0"
+        style={{
+          backgroundImage: `linear-gradient(90deg, rgba(20, 15, 12, 0.34) 0%, rgba(18, 14, 11, 0.24) 50%, rgba(20, 15, 12, 0.34) 100%), url(${WOOD_MEDIA.navbarDark})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      />
+
+      <div className="relative z-10 max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
         {/* Left: Mobile Drawer Toggle + Clean Active Page Context */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button

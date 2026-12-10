@@ -18,6 +18,7 @@ import {
 import { getDomainMeta, HighlightText } from '../../utils/linkHelpers';
 import { formatDisplayUrl } from '../../utils/urlValidation';
 import { copyToClipboardSafe } from '../../utils/clipboardHelper';
+import { WOOD_MEDIA } from '../../utils/woodTextures';
 
 const MAX_LINK_RESULTS = 8;
 
@@ -285,13 +286,23 @@ export default function CommandPalette({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-2xl rounded-2xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD3C3] dark:border-[#332B25] shadow-2xl dark:shadow-[inset_0_1px_0_rgba(242,212,166,0.12),0_24px_48px_-12px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col max-h-[80dvh]"
       >
-        {/* Top Accent Line in Dark Mode */}
+        {/* Seamless Woodcraft Crown Strip (Honey Oak Light | Oiled Walnut Dark) */}
         <div
           aria-hidden="true"
-          className="hidden dark:block h-[2px] w-full shrink-0"
+          className="dark:hidden h-1.5 w-full shrink-0 border-b border-[#C5B49F]/55"
           style={{
-            background:
-              'linear-gradient(90deg, rgba(226, 181, 116, 0.65) 0%, rgba(122, 167, 212, 0.35) 55%, transparent 100%)',
+            backgroundImage: `linear-gradient(90deg, rgba(246, 238, 226, 0.25), rgba(226, 205, 178, 0.25)), url(${WOOD_MEDIA.honeyOakBanner})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="hidden dark:block h-1.5 w-full shrink-0 border-b border-[#E2B574]/30"
+          style={{
+            backgroundImage: `linear-gradient(90deg, rgba(24, 17, 12, 0.35), rgba(16, 11, 8, 0.35)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
           }}
         />
 

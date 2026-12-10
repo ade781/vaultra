@@ -1,13 +1,41 @@
 import React from 'react';
 import { LayoutGrid, BookmarkPlus, Plus } from 'lucide-react';
+import { WOOD_MEDIA } from '../../utils/woodTextures';
 
 export default function MobileBottomNav({ currentView, onNavigateView, onMobileAdd }) {
   return (
     <nav
       aria-label="Navigasi cepat seluler"
-      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#F7F2EA] dark:bg-[#171311] border-t border-[#DFD3C3] dark:border-[#332B25] shadow-[0_-4px_16px_rgba(30,23,19,0.06)] dark:shadow-[0_-4px_16px_rgba(0,0,0,0.48)] pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-30 overflow-hidden bg-[#F7F2EA] dark:bg-[#171311] border-t border-[#DFD3C3] dark:border-[#332B25] shadow-[0_-4px_16px_rgba(30,23,19,0.06)] dark:shadow-[0_-4px_16px_rgba(0,0,0,0.48)] pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="px-3 py-1.5 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <div
+        aria-hidden="true"
+        className="dark:hidden absolute inset-0 pointer-events-none z-0"
+        style={{
+          backgroundImage: `linear-gradient(90deg, rgba(247, 242, 234, 0.36) 0%, rgba(244, 237, 226, 0.26) 50%, rgba(247, 242, 234, 0.36) 100%), url(${WOOD_MEDIA.navbarLight})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="hidden dark:block absolute inset-0 pointer-events-none z-0"
+        style={{
+          backgroundImage: `linear-gradient(90deg, rgba(20, 15, 12, 0.36) 0%, rgba(18, 14, 11, 0.26) 50%, rgba(20, 15, 12, 0.36) 100%), url(${WOOD_MEDIA.navbarDark})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute top-0 left-0 right-0 h-[2px] opacity-85 dark:opacity-75 pointer-events-none z-10"
+        style={{
+          backgroundImage: `url(${WOOD_MEDIA.cedar})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      />
+      <div className="relative z-10 px-3 py-1.5 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
         <button
           type="button"
           onClick={() => onNavigateView('dashboard')}

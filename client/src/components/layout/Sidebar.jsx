@@ -79,11 +79,31 @@ export default function Sidebar({
 
       <aside
         aria-label="Navigasi utama Vaultra"
-        className={`fixed md:sticky top-0 left-0 z-40 h-[100dvh] w-68 bg-[#EFE8DC] dark:bg-[#171311] border-r border-[#DFD3C3] dark:border-[#332B25] flex flex-col justify-between transition-transform duration-200 ease-in-out ${
+        className={`fixed md:sticky top-0 left-0 z-40 h-[100dvh] w-68 overflow-hidden bg-[#EFE8DC] dark:bg-[#171311] border-r border-[#DFD3C3] dark:border-[#332B25] flex flex-col justify-between transition-transform duration-200 ease-in-out ${
           isOpenMobile ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
-        <div className="flex flex-col min-h-0 flex-1">
+        {/* Portrait Vertical Woodcraft Rail Backdrop (Light & Dark) */}
+        <div
+          aria-hidden="true"
+          className="dark:hidden absolute inset-0 pointer-events-none z-0"
+          style={{
+            backgroundImage: `linear-gradient(180deg, rgba(244, 237, 226, 0.34) 0%, rgba(236, 227, 212, 0.44) 100%), url(${WOOD_MEDIA.sidebarLight})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="hidden dark:block absolute inset-0 pointer-events-none z-0"
+          style={{
+            backgroundImage: `linear-gradient(180deg, rgba(20, 15, 12, 0.34) 0%, rgba(16, 12, 10, 0.52) 100%), url(${WOOD_MEDIA.sidebarDark})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+
+        <div className="relative z-10 flex flex-col min-h-0 flex-1">
           {/* Brand Header (Honey Oak Wood Plaque in Light | Oiled Dark Walnut in Dark) */}
           <div className="relative overflow-hidden p-4 sm:p-5 bg-[#EFE8DC] dark:bg-[#171311] border-b border-[#DFD3C3] dark:border-[#332B25] shrink-0">
             <div
@@ -172,7 +192,7 @@ export default function Sidebar({
         </div>
 
         {/* Bottom Section: Compact Unified User Row / Login Button */}
-        <div className="p-3 border-t border-[#DFD3C3] dark:border-[#332B25] bg-[#EFE8DC] dark:bg-[#171311] touch-manipulation shrink-0">
+        <div className="relative z-10 p-3 border-t border-[#DFD3C3]/85 dark:border-[#332B25]/85 bg-[#EFE8DC]/55 dark:bg-[#14100E]/65 touch-manipulation shrink-0">
           {user ? (
             <div className="flex items-center gap-1.5 p-2 rounded-xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD3C3] dark:border-[#332B25]">
               {onOpenAccountSettings ? (

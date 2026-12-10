@@ -694,8 +694,37 @@ export default function App() {
           )}
         </main>
 
-        <footer className="border-t border-[#DFD3C3] dark:border-[#332B25] bg-[#EFE8DC]/92 dark:bg-[#171311]/94 py-5 mb-[calc(4.5rem+env(safe-area-inset-bottom))] md:mb-0 text-center text-xs text-[#5B4B3E] dark:text-[#C4B9AE] mt-auto relative">
-          <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-2">
+        <footer className="relative overflow-hidden border-t border-[#DFD3C3] dark:border-[#332B25] bg-[#EFE8DC] dark:bg-[#171311] py-5 mb-[calc(4.5rem+env(safe-area-inset-bottom))] md:mb-0 text-center text-xs text-[#5B4B3E] dark:text-[#C4B9AE] mt-auto">
+          {/* Panoramic Woodcraft Beam Backdrop matching Navbar */}
+          <div
+            aria-hidden="true"
+            className="dark:hidden absolute inset-0 pointer-events-none z-0"
+            style={{
+              backgroundImage: `linear-gradient(90deg, rgba(247, 242, 234, 0.38) 0%, rgba(244, 237, 226, 0.28) 50%, rgba(247, 242, 234, 0.38) 100%), url(${WOOD_MEDIA.navbarLight})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="hidden dark:block absolute inset-0 pointer-events-none z-0"
+            style={{
+              backgroundImage: `linear-gradient(90deg, rgba(20, 15, 12, 0.38) 0%, rgba(18, 14, 11, 0.28) 50%, rgba(20, 15, 12, 0.38) 100%), url(${WOOD_MEDIA.navbarDark})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute top-0 left-0 right-0 h-[2px] opacity-80 dark:opacity-70 pointer-events-none z-10"
+            style={{
+              backgroundImage: `url(${WOOD_MEDIA.cedar})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          />
+
+          <div className="relative z-10 max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-2">
             <p className="font-medium text-[#5B4B3E] dark:text-[#C4B9AE]">
               Vaultra. Brankas Tautan dan Catatan Kayu.
             </p>
