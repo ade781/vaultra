@@ -1,8 +1,17 @@
 // Authoritative Server-Time Synchronization & 1-Minute Woodcraft Loader Rotation Engine
 
 const MINUTE_MS = 60_000;
+const FIVE_MINUTES_MS = 5 * MINUTE_MS;
 const MIN_VALID_EPOCH_MS = 946_684_800_000; // 2000-01-01T00:00:00Z sanity floor
 const SIGNIFICANT_DRIFT_MS = 1_000;
+
+export const CHROME_VARIANTS = [
+  { id: 'atelier', label: 'Atelier Classic' },
+  { id: 'floating', label: 'Floating Woodblock' },
+  { id: 'swiss', label: 'Swiss Architectural' },
+  { id: 'archival', label: 'Archival Ledger' },
+  { id: 'zen', label: 'Zen Kumiko & Shoji' },
+];
 
 let serverOffsetMs = 0;
 let hasSynced = false;
@@ -139,6 +148,26 @@ export function getServerMinuteBucket(clientNowMs = Date.now()) {
   return Math.floor(getServerNowMs(clientNowMs) / MINUTE_MS);
 }
 
+export function getServerFiveMinuteBucket(clientNowMs = Date.now()) {
+  return Math.floor(getServerNowMs(clientNowMs) / FIVE_MINUTES_MS);
+}
+
+export function getMsUntilNextServerFiveMinute(clientNowMs = Date.now()) {
+  const serverNow = getServerNowMs(clientNowMs);
+  const elapsed = ((serverNow % FIVE_MINUTES_MS) + FIVE_MINUTES_MS) % FIVE_MINUTES_MS;
+  return FIVE_MINUTES_MS - elapsed + 25;
+}
+
+export function computeChromeVariantIndex(
+  fiveMinuteBucket,
+  total = CHROME_VARIANTS.length,
+  offset = 0
+) {
+  const safeTotal = total > 0 ? total : 1;
+  const bucket = Math.trunc(Number(fiveMinuteBucket) || 0) + offset;
+  return ((bucket % safeTotal) + safeTotal) % safeTotal;
+}
+
 export function computeRotationIndexForEpoch(epochMs, total, offset = 0) {
   const safeTotal = total > 0 ? total : 1;
   const minuteBucket = Math.floor(epochMs / MINUTE_MS) + offset;
@@ -152,21 +181,26 @@ function safeModulo(value, total) {
 
 /**
  * Computes deterministic, harmonized pool indices for one 1-minute server epoch bucket.
- * Unified Atelier Frame (Opsi A):
- * - Login & Dashboard share offset 0
- * - Archive / QuickLinks uses offset +1
- * - Outer Chrome Frame (Sidebar + Navbar + MobileBottomNav + Footer) shares offset +2
+ * - All main canvas views (Login, Dashboard/Beranda, Archive/Catatan, Admin) share offset 0
+ *   so navigating between pages NEVER swaps the canvas background mid-minute.
+ * - Outer Chrome Frame (Sidebar + Navbar + MobileBottomNav + Footer) shares offset +1
+ *   for subtle architectural depth between frame and workspace.
  */
 export function computeSurfaceIndices(minuteBucket, darkCount = 1, lightCount = 1) {
   const bucket = Math.trunc(Number(minuteBucket) || 0);
+  const canvasDarkIdx = safeModulo(bucket, darkCount);
+  const canvasLightIdx = safeModulo(bucket, lightCount);
+  const chromeDarkIdx = safeModulo(bucket + 1, darkCount);
+  const chromeLightIdx = safeModulo(bucket + 1, lightCount);
+
   return {
-    loginDark: safeModulo(bucket, darkCount),
-    dashboardDark: safeModulo(bucket, darkCount),
-    archiveDark: safeModulo(bucket + 1, darkCount),
-    chromeDark: safeModulo(bucket + 2, darkCount),
-    dashboardLight: safeModulo(bucket, lightCount),
-    archiveLight: safeModulo(bucket + 1, lightCount),
-    chromeLight: safeModulo(bucket + 2, lightCount),
+    loginDark: canvasDarkIdx,
+    dashboardDark: canvasDarkIdx,
+    archiveDark: canvasDarkIdx,
+    chromeDark: chromeDarkIdx,
+    dashboardLight: canvasLightIdx,
+    archiveLight: canvasLightIdx,
+    chromeLight: chromeLightIdx,
   };
 }
 

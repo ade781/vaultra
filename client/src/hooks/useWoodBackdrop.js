@@ -26,7 +26,7 @@ let rolloverTimerId = null;
 let preloadTimerId = null;
 let unsubscribeServer = null;
 let latestRequestId = 0;
-let lastLoadedBucket = null;
+let lastLoadedBucket = initialBucket;
 const stateListeners = new Set();
 
 function emitState() {

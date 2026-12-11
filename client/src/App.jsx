@@ -745,24 +745,13 @@ export default function App() {
     <div className="min-h-screen bg-[#F3EEE6] text-[#1E1713] dark:bg-[#110E0C] dark:text-[#F4F1EC] flex flex-col md:flex-row relative">
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 vaultra-canvas" />
 
-      {/* Curated Woodcraft Backdrops (1-Minute Server-Synced Rotation, Light & Dark Pools) */}
+      {/* Curated Woodcraft Backdrops (1-Minute Server-Synced Rotation, Unified Across All Views) */}
       <div
         aria-hidden="true"
         className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
       >
-        <div
-          className={`absolute inset-0 transition-opacity duration-300 ${
-            currentView === 'dashboard' ? 'opacity-75' : 'opacity-0'
-          }`}
-        >
+        <div className="absolute inset-0 opacity-76">
           <CrossFadeWoodLayer imageUrl={backdrops.dashboardDark} />
-        </div>
-        <div
-          className={`absolute inset-0 transition-opacity duration-300 ${
-            currentView !== 'dashboard' ? 'opacity-78' : 'opacity-0'
-          }`}
-        >
-          <CrossFadeWoodLayer imageUrl={backdrops.archiveDark} />
         </div>
         <div
           className="absolute inset-0"
@@ -777,19 +766,8 @@ export default function App() {
         aria-hidden="true"
         className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
       >
-        <div
-          className={`absolute inset-0 transition-opacity duration-300 ${
-            currentView === 'dashboard' ? 'opacity-76' : 'opacity-0'
-          }`}
-        >
+        <div className="absolute inset-0 opacity-78">
           <CrossFadeWoodLayer imageUrl={backdrops.dashboardLight} />
-        </div>
-        <div
-          className={`absolute inset-0 transition-opacity duration-300 ${
-            currentView !== 'dashboard' ? 'opacity-80' : 'opacity-0'
-          }`}
-        >
-          <CrossFadeWoodLayer imageUrl={backdrops.archiveLight} />
         </div>
         <div
           className="absolute inset-0"
@@ -879,7 +857,7 @@ export default function App() {
           />
           <CrossFadeWoodLayer
             imageUrl={backdrops.chromeDark}
-            overlayGradient="linear-gradient(90deg, rgba(20, 15, 12, 0.38) 0%, rgba(18, 14, 11, 0.28) 50%, rgba(20, 15, 12, 0.38) 100%)"
+            overlayGradient="linear-gradient(90deg, rgba(18, 13, 10, 0.56) 0%, rgba(16, 12, 9, 0.44) 50%, rgba(18, 13, 10, 0.56) 100%)"
             className="z-0 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
           />
           <div
