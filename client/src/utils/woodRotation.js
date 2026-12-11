@@ -5,23 +5,17 @@ export { computeSurfaceIndices };
 
 // Eager URL-only Vite glob manifests: emits zero extra JS chunks while the browser
 // still lazily fetches only the active & next-minute WebP image on demand.
-const rawDarkModules =
-  typeof import.meta.glob === 'function'
-    ? import.meta.glob('../assets/wood/rotating/dark/*.webp', {
-        eager: true,
-        query: '?url',
-        import: 'default',
-      })
-    : {};
+const rawDarkModules = import.meta.glob('../assets/wood/rotating/dark/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
 
-const rawLightModules =
-  typeof import.meta.glob === 'function'
-    ? import.meta.glob('../assets/wood/rotating/light/*.webp', {
-        eager: true,
-        query: '?url',
-        import: 'default',
-      })
-    : {};
+const rawLightModules = import.meta.glob('../assets/wood/rotating/light/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
 
 function buildSortedPool(modulesMap) {
   return Object.keys(modulesMap)
@@ -88,32 +82,22 @@ export function preloadImageUrl(url) {
   });
 }
 
-export async function loadBackdropsForBucket(minuteBucket) {
+export function getBackdropsForBucketSync(minuteBucket) {
   const indices = computeSurfaceIndices(
     minuteBucket,
     DARK_WOOD_POOL.length,
     LIGHT_WOOD_POOL.length
   );
 
-  const [
-    loginDarkUrl,
-    dashboardDarkUrl,
-    archiveDarkUrl,
-    chromeDarkUrl,
-    dashboardLightUrl,
-    archiveLightUrl,
-    chromeLightUrl,
-  ] = await Promise.all([
-    resolvePoolEntryUrl(DARK_WOOD_POOL[indices.loginDark]),
-    resolvePoolEntryUrl(DARK_WOOD_POOL[indices.dashboardDark]),
-    resolvePoolEntryUrl(DARK_WOOD_POOL[indices.archiveDark]),
-    resolvePoolEntryUrl(DARK_WOOD_POOL[indices.chromeDark]),
-    resolvePoolEntryUrl(LIGHT_WOOD_POOL[indices.dashboardLight]),
-    resolvePoolEntryUrl(LIGHT_WOOD_POOL[indices.archiveLight]),
-    resolvePoolEntryUrl(LIGHT_WOOD_POOL[indices.chromeLight]),
-  ]);
+  const loginDarkUrl = DARK_WOOD_POOL[indices.loginDark]?.url;
+  const dashboardDarkUrl = DARK_WOOD_POOL[indices.dashboardDark]?.url;
+  const archiveDarkUrl = DARK_WOOD_POOL[indices.archiveDark]?.url;
+  const chromeDarkUrl = DARK_WOOD_POOL[indices.chromeDark]?.url;
+  const dashboardLightUrl = LIGHT_WOOD_POOL[indices.dashboardLight]?.url;
+  const archiveLightUrl = LIGHT_WOOD_POOL[indices.archiveLight]?.url;
+  const chromeLightUrl = LIGHT_WOOD_POOL[indices.chromeLight]?.url;
 
-  const result = {
+  return {
     loginDark: loginDarkUrl || DEFAULT_WOOD_BACKDROPS.loginDark,
     dashboardDark: dashboardDarkUrl || DEFAULT_WOOD_BACKDROPS.dashboardDark,
     archiveDark: archiveDarkUrl || DEFAULT_WOOD_BACKDROPS.archiveDark,
@@ -124,6 +108,10 @@ export async function loadBackdropsForBucket(minuteBucket) {
     chromeLight: chromeLightUrl || DEFAULT_WOOD_BACKDROPS.chromeLight,
     sidebarLight: chromeLightUrl || DEFAULT_WOOD_BACKDROPS.sidebarLight,
   };
+}
+
+export async function loadBackdropsForBucket(minuteBucket) {
+  const result = getBackdropsForBucketSync(minuteBucket);
 
   // Preload unique URLs for this bucket so cross-fade never flashes blank
   const uniqueUrls = Array.from(new Set(Object.values(result).filter(Boolean)));

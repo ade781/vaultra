@@ -7,7 +7,7 @@ import {
   subscribeServerTime,
 } from '../utils/serverTime';
 import {
-  DEFAULT_WOOD_BACKDROPS,
+  getBackdropsForBucketSync,
   loadBackdropsForBucket,
 } from '../utils/woodRotation';
 
@@ -15,9 +15,10 @@ const PRELOAD_LEAD_MS = 5_000;
 
 // Shared singleton state so LoginPage, App, Sidebar, Navbar, and MobileBottomNav
 // all share ONE synchronized 1-minute timer and ZERO duplicate image fetches.
+const initialBucket = getServerMinuteBucket();
 let currentState = {
-  minuteBucket: getServerMinuteBucket(),
-  backdrops: DEFAULT_WOOD_BACKDROPS,
+  minuteBucket: initialBucket,
+  backdrops: getBackdropsForBucketSync(initialBucket),
 };
 
 let activeConsumers = 0;
