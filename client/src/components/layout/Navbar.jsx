@@ -10,7 +10,9 @@ import {
   Search,
 } from 'lucide-react';
 import VaultraLogo from '../ui/VaultraLogo';
+import CrossFadeWoodLayer from '../ui/CrossFadeWoodLayer';
 import { WOOD_MEDIA } from '../../utils/woodTextures';
+import { useWoodBackdrop } from '../../hooks/useWoodBackdrop';
 
 const VIEW_META = {
   dashboard: { title: 'Beranda Brankas', icon: LayoutGrid },
@@ -26,30 +28,23 @@ export default function Navbar({
   onToggleTheme,
   onOpenCommandPalette,
 }) {
+  const { backdrops } = useWoodBackdrop();
   const isDark = theme === 'dark';
   const meta = VIEW_META[currentView] || VIEW_META.dashboard;
   const SectionIcon = meta.icon;
 
   return (
     <header className="sticky top-0 z-30 overflow-hidden bg-[#F7F2EA] dark:bg-[#171311] border-b border-[#DFD3C3] dark:border-[#332B25]">
-      {/* Panoramic Horizontal Woodcraft Beam Backdrop (Light & Dark) */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none z-0 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        style={{
-          backgroundImage: `linear-gradient(90deg, rgba(247, 242, 234, 0.36) 0%, rgba(244, 237, 226, 0.26) 50%, rgba(247, 242, 234, 0.36) 100%), url(${WOOD_MEDIA.navbarLight})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
+      {/* Panoramic Horizontal Woodcraft Beam Backdrop (Light & Dark, 1-min synchronized rotation) */}
+      <CrossFadeWoodLayer
+        imageUrl={backdrops.chromeLight}
+        overlayGradient="linear-gradient(90deg, rgba(247, 242, 234, 0.36) 0%, rgba(244, 237, 226, 0.26) 50%, rgba(247, 242, 234, 0.36) 100%)"
+        className="z-0 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
       />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none z-0 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        style={{
-          backgroundImage: `linear-gradient(90deg, rgba(20, 15, 12, 0.34) 0%, rgba(18, 14, 11, 0.24) 50%, rgba(20, 15, 12, 0.34) 100%), url(${WOOD_MEDIA.navbarDark})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
+      <CrossFadeWoodLayer
+        imageUrl={backdrops.chromeDark}
+        overlayGradient="linear-gradient(90deg, rgba(20, 15, 12, 0.34) 0%, rgba(18, 14, 11, 0.24) 50%, rgba(20, 15, 12, 0.34) 100%)"
+        className="z-0 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
       />
 
       <div className="relative z-10 max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">

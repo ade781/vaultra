@@ -1,30 +1,26 @@
 import React from 'react';
 import { LayoutGrid, BookmarkPlus, Plus } from 'lucide-react';
+import CrossFadeWoodLayer from '../ui/CrossFadeWoodLayer';
 import { WOOD_MEDIA } from '../../utils/woodTextures';
+import { useWoodBackdrop } from '../../hooks/useWoodBackdrop';
 
 export default function MobileBottomNav({ currentView, onNavigateView, onMobileAdd }) {
+  const { backdrops } = useWoodBackdrop();
+
   return (
     <nav
       aria-label="Navigasi cepat seluler"
       className="md:hidden fixed bottom-0 inset-x-0 z-30 overflow-hidden bg-[#F7F2EA] dark:bg-[#171311] border-t border-[#DFD3C3] dark:border-[#332B25] shadow-[0_-4px_16px_rgba(30,23,19,0.06)] dark:shadow-[0_-4px_16px_rgba(0,0,0,0.48)] pb-[env(safe-area-inset-bottom)]"
     >
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none z-0 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        style={{
-          backgroundImage: `linear-gradient(90deg, rgba(247, 242, 234, 0.36) 0%, rgba(244, 237, 226, 0.26) 50%, rgba(247, 242, 234, 0.36) 100%), url(${WOOD_MEDIA.navbarLight})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
+      <CrossFadeWoodLayer
+        imageUrl={backdrops.chromeLight}
+        overlayGradient="linear-gradient(90deg, rgba(247, 242, 234, 0.36) 0%, rgba(244, 237, 226, 0.26) 50%, rgba(247, 242, 234, 0.36) 100%)"
+        className="z-0 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
       />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none z-0 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        style={{
-          backgroundImage: `linear-gradient(90deg, rgba(20, 15, 12, 0.36) 0%, rgba(18, 14, 11, 0.26) 50%, rgba(20, 15, 12, 0.36) 100%), url(${WOOD_MEDIA.navbarDark})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
+      <CrossFadeWoodLayer
+        imageUrl={backdrops.chromeDark}
+        overlayGradient="linear-gradient(90deg, rgba(20, 15, 12, 0.36) 0%, rgba(18, 14, 11, 0.26) 50%, rgba(20, 15, 12, 0.36) 100%)"
+        className="z-0 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
       />
       <div
         aria-hidden="true"

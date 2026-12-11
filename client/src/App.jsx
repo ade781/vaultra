@@ -14,11 +14,13 @@ import ErrorBoundary from './components/layout/ErrorBoundary';
 import DashboardView from './components/vault/DashboardView';
 import Toast from './components/ui/Toast';
 import WoodcraftLoader from './components/ui/WoodcraftLoader';
+import CrossFadeWoodLayer from './components/ui/CrossFadeWoodLayer';
 
 import * as api from './services/api';
 import { useAppRoute } from './hooks/useAppRoute';
 import { useTheme } from './hooks/useTheme';
 import { useVaultItems } from './hooks/useVaultItems';
+import { useWoodBackdrop } from './hooks/useWoodBackdrop';
 import {
   extractStandaloneUrl,
   extractFirstUrlInText,
@@ -87,6 +89,7 @@ export default function App() {
   const { route, navigate, goBackOr } = useAppRoute();
   const currentView = route.view;
   const { theme, toggleTheme } = useTheme();
+  const { backdrops } = useWoodBackdrop();
 
   const [currentUser, setCurrentUser] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -737,7 +740,7 @@ export default function App() {
     <div className="min-h-screen bg-[#F3EEE6] text-[#1E1713] dark:bg-[#110E0C] dark:text-[#F4F1EC] flex flex-col md:flex-row relative">
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 vaultra-canvas" />
 
-      {/* Curated Woodcraft Backdrops (Light: Warm Honey Oak | Dark: Smoked Walnut) - 1000ms Cross-Fade */}
+      {/* Curated Woodcraft Backdrops (1-Minute Server-Synced Rotation, Light & Dark Pools) */}
       <div
         aria-hidden="true"
         className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -746,22 +749,16 @@ export default function App() {
           className={`absolute inset-0 transition-opacity duration-300 ${
             currentView === 'dashboard' ? 'opacity-75' : 'opacity-0'
           }`}
-          style={{
-            backgroundImage: `url(${WOOD_MEDIA.dashboardWalnut})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        />
+        >
+          <CrossFadeWoodLayer imageUrl={backdrops.dashboardDark} />
+        </div>
         <div
           className={`absolute inset-0 transition-opacity duration-300 ${
             currentView !== 'dashboard' ? 'opacity-78' : 'opacity-0'
           }`}
-          style={{
-            backgroundImage: `url(${WOOD_MEDIA.archiveStudy})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        />
+        >
+          <CrossFadeWoodLayer imageUrl={backdrops.archiveDark} />
+        </div>
         <div
           className="absolute inset-0"
           style={{
@@ -779,22 +776,16 @@ export default function App() {
           className={`absolute inset-0 transition-opacity duration-300 ${
             currentView === 'dashboard' ? 'opacity-76' : 'opacity-0'
           }`}
-          style={{
-            backgroundImage: `url(${WOOD_MEDIA.lightDashboard})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        />
+        >
+          <CrossFadeWoodLayer imageUrl={backdrops.dashboardLight} />
+        </div>
         <div
           className={`absolute inset-0 transition-opacity duration-300 ${
             currentView !== 'dashboard' ? 'opacity-80' : 'opacity-0'
           }`}
-          style={{
-            backgroundImage: `url(${WOOD_MEDIA.lightArchive})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        />
+        >
+          <CrossFadeWoodLayer imageUrl={backdrops.archiveLight} />
+        </div>
         <div
           className="absolute inset-0"
           style={{
@@ -874,24 +865,16 @@ export default function App() {
         </main>
 
         <footer className="relative overflow-hidden border-t border-[#DFD3C3] dark:border-[#332B25] bg-[#EFE8DC] dark:bg-[#171311] py-5 mb-[calc(4.5rem+env(safe-area-inset-bottom))] md:mb-0 text-center text-xs text-[#5B4B3E] dark:text-[#C4B9AE] mt-auto">
-          {/* Panoramic Woodcraft Beam Backdrop matching Navbar */}
-          <div
-            aria-hidden="true"
-            className="opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] absolute inset-0 pointer-events-none z-0"
-            style={{
-              backgroundImage: `linear-gradient(90deg, rgba(247, 242, 234, 0.38) 0%, rgba(244, 237, 226, 0.28) 50%, rgba(247, 242, 234, 0.38) 100%), url(${WOOD_MEDIA.navbarLight})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }}
+          {/* Panoramic Woodcraft Beam Backdrop matching Navbar & Sidebar (1-min synchronized rotation) */}
+          <CrossFadeWoodLayer
+            imageUrl={backdrops.chromeLight}
+            overlayGradient="linear-gradient(90deg, rgba(247, 242, 234, 0.38) 0%, rgba(244, 237, 226, 0.28) 50%, rgba(247, 242, 234, 0.38) 100%)"
+            className="z-0 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
           />
-          <div
-            aria-hidden="true"
-            className="opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] absolute inset-0 pointer-events-none z-0"
-            style={{
-              backgroundImage: `linear-gradient(90deg, rgba(20, 15, 12, 0.38) 0%, rgba(18, 14, 11, 0.28) 50%, rgba(20, 15, 12, 0.38) 100%), url(${WOOD_MEDIA.navbarDark})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }}
+          <CrossFadeWoodLayer
+            imageUrl={backdrops.chromeDark}
+            overlayGradient="linear-gradient(90deg, rgba(20, 15, 12, 0.38) 0%, rgba(18, 14, 11, 0.28) 50%, rgba(20, 15, 12, 0.38) 100%)"
+            className="z-0 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
           />
           <div
             aria-hidden="true"

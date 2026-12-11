@@ -7,10 +7,13 @@ import RegisterForm from './RegisterForm';
 import SetupAdminForm from './SetupAdminForm';
 import * as api from '../../services/api';
 import { WOOD_MEDIA } from '../../utils/woodTextures';
+import { useWoodBackdrop } from '../../hooks/useWoodBackdrop';
+import CrossFadeWoodLayer from '../ui/CrossFadeWoodLayer';
 
 const USERNAME_PATTERN = /^[a-z0-9._-]+$/;
 
 export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = null }) {
+  const { backdrops } = useWoodBackdrop();
   const rawId = useId();
   const safeId = rawId.replace(/[^a-zA-Z0-9_-]/g, '_');
   const ade7GoldId = `ade7Gold_${safeId}`;
@@ -337,18 +340,15 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
         </button>
       )}
 
-      {/* 1. Smoked-Walnut Room Backdrop revealed strictly by distance from the lamp */}
+      {/* 1. Smoked-Walnut Room Backdrop revealed strictly by distance from the lamp (1-min synchronized rotation) */}
       <div
         aria-hidden="true"
         className={`fixed inset-0 pointer-events-none z-0 transition-opacity duration-500 ${
           isLampOn ? 'opacity-70' : 'opacity-10'
         }`}
-        style={{
-          backgroundImage: `url(${WOOD_MEDIA.smoked})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      />
+      >
+        <CrossFadeWoodLayer imageUrl={backdrops.loginDark} />
+      </div>
 
       {/* 2. Physical Inverse-Square Room Falloff Mask (brightest around lamp, decaying smoothly to deep dark at far corners) */}
       <div

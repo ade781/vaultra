@@ -14,6 +14,9 @@ async function run() {
 
   const {
     LOADER_CATALOG,
+    getServerMinuteBucket,
+    computeRotationIndexForEpoch,
+    computeSurfaceIndices,
     computeLoaderIndexForEpoch,
     getActiveLoaderIndex,
     getMsUntilNextServerMinute,
@@ -54,6 +57,22 @@ async function run() {
   assert.equal(computeLoaderIndexForEpoch(-1, 10), 9);
   assert.equal(computeLoaderIndexForEpoch(-60_000, 10), 9);
   assert.equal(computeLoaderIndexForEpoch(-60_001, 10), 8);
+
+  // 2b. Unified 1-minute surface backdrop rotation (Opsi A: 0 / +1 / +2 offsets)
+  assert.equal(computeRotationIndexForEpoch(baseAlignedEpoch, 52, 0), computeRotationIndexForEpoch(baseAlignedEpoch + 59_999, 52, 0));
+  assert.equal(computeRotationIndexForEpoch(baseAlignedEpoch, 52, 1), (computeRotationIndexForEpoch(baseAlignedEpoch, 52, 0) + 1) % 52);
+
+  const bucket0 = getServerMinuteBucket(baseAlignedEpoch);
+  const surfaceAtBucket0 = computeSurfaceIndices(bucket0, 52, 3);
+  assert.equal(surfaceAtBucket0.loginDark, surfaceAtBucket0.dashboardDark);
+  assert.equal(surfaceAtBucket0.archiveDark, (surfaceAtBucket0.dashboardDark + 1) % 52);
+  assert.equal(surfaceAtBucket0.chromeDark, (surfaceAtBucket0.dashboardDark + 2) % 52);
+  assert.equal(surfaceAtBucket0.archiveLight, (surfaceAtBucket0.dashboardLight + 1) % 3);
+  assert.equal(surfaceAtBucket0.chromeLight, (surfaceAtBucket0.dashboardLight + 2) % 3);
+
+  const surfaceNextMinute = computeSurfaceIndices(bucket0 + 1, 52, 3);
+  assert.equal(surfaceNextMinute.dashboardDark, (surfaceAtBucket0.dashboardDark + 1) % 52);
+  assert.equal(surfaceNextMinute.dashboardLight, (surfaceAtBucket0.dashboardLight + 1) % 3);
 
   // 3. Positive and negative server offsets
   __resetServerTimeForTests();

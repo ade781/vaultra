@@ -135,10 +135,44 @@ export function getServerNowMs(clientNowMs = Date.now()) {
   return clientNowMs + serverOffsetMs;
 }
 
+export function getServerMinuteBucket(clientNowMs = Date.now()) {
+  return Math.floor(getServerNowMs(clientNowMs) / MINUTE_MS);
+}
+
+export function computeRotationIndexForEpoch(epochMs, total, offset = 0) {
+  const safeTotal = total > 0 ? total : 1;
+  const minuteBucket = Math.floor(epochMs / MINUTE_MS) + offset;
+  return ((minuteBucket % safeTotal) + safeTotal) % safeTotal;
+}
+
+function safeModulo(value, total) {
+  if (!total || total <= 0) return 0;
+  return ((value % total) + total) % total;
+}
+
+/**
+ * Computes deterministic, harmonized pool indices for one 1-minute server epoch bucket.
+ * Unified Atelier Frame (Opsi A):
+ * - Login & Dashboard share offset 0
+ * - Archive / QuickLinks uses offset +1
+ * - Outer Chrome Frame (Sidebar + Navbar + MobileBottomNav + Footer) shares offset +2
+ */
+export function computeSurfaceIndices(minuteBucket, darkCount = 1, lightCount = 1) {
+  const bucket = Math.trunc(Number(minuteBucket) || 0);
+  return {
+    loginDark: safeModulo(bucket, darkCount),
+    dashboardDark: safeModulo(bucket, darkCount),
+    archiveDark: safeModulo(bucket + 1, darkCount),
+    chromeDark: safeModulo(bucket + 2, darkCount),
+    dashboardLight: safeModulo(bucket, lightCount),
+    archiveLight: safeModulo(bucket + 1, lightCount),
+    chromeLight: safeModulo(bucket + 2, lightCount),
+  };
+}
+
 export function computeLoaderIndexForEpoch(epochMs, total = LOADER_CATALOG.length) {
   const safeTotal = total > 0 ? total : 10;
-  const minuteBucket = Math.floor(epochMs / MINUTE_MS);
-  return ((minuteBucket % safeTotal) + safeTotal) % safeTotal;
+  return computeRotationIndexForEpoch(epochMs, safeTotal, 0);
 }
 
 export function getActiveLoaderIndex(clientNowMs = Date.now()) {
