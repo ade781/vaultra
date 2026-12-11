@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vaultra-static-v1';
+const CACHE_NAME = 'vaultra-static-v2';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -51,9 +51,21 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
       caches.match(request).then((cached) => {
-        if (cached) return cached;
+        if (cached) {
+          const cachedContentType = (cached.headers.get('content-type') || '').toLowerCase();
+          if (!cachedContentType.includes('text/html')) {
+            return cached;
+          }
+          caches.open(CACHE_NAME).then((cache) => cache.delete(request)).catch(() => {});
+        }
         return fetch(request).then((response) => {
-          if (response && response.ok && response.type === 'basic') {
+          const contentType = (response.headers.get('content-type') || '').toLowerCase();
+          if (
+            response &&
+            response.ok &&
+            response.type === 'basic' &&
+            !contentType.includes('text/html')
+          ) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
           }

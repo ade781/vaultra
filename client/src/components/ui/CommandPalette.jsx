@@ -289,22 +289,25 @@ export default function CommandPalette({
         {/* Seamless Woodcraft Crown Strip (Honey Oak Light | Oiled Walnut Dark) */}
         <div
           aria-hidden="true"
-          className="dark:hidden h-1.5 w-full shrink-0 border-b border-[#C5B49F]/55"
-          style={{
-            backgroundImage: `linear-gradient(90deg, rgba(246, 238, 226, 0.25), rgba(226, 205, 178, 0.25)), url(${WOOD_MEDIA.honeyOakBanner})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="hidden dark:block h-1.5 w-full shrink-0 border-b border-[#E2B574]/30"
-          style={{
-            backgroundImage: `linear-gradient(90deg, rgba(24, 17, 12, 0.35), rgba(16, 11, 8, 0.35)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        />
+          className="relative h-1.5 w-full shrink-0 overflow-hidden pointer-events-none"
+        >
+          <div
+            className="absolute inset-0 border-b border-[#C5B49F]/55 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              backgroundImage: `linear-gradient(90deg, rgba(246, 238, 226, 0.25), rgba(226, 205, 178, 0.25)), url(${WOOD_MEDIA.honeyOakBanner})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          />
+          <div
+            className="absolute inset-0 border-b border-[#E2B574]/30 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              backgroundImage: `linear-gradient(90deg, rgba(24, 17, 12, 0.35), rgba(16, 11, 8, 0.35)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          />
+        </div>
 
         {/* Search Input Header */}
         <div className="flex items-center gap-2.5 px-3.5 sm:px-4 py-2.5 border-b border-[#DFD3C3] dark:border-[#332B25] bg-[#FAF6EF] dark:bg-[#171311] shrink-0">

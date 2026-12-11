@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 function getInitialTheme() {
   try {
@@ -15,11 +15,26 @@ function getInitialTheme() {
 
 export function useTheme() {
   const [theme, setTheme] = useState(getInitialTheme);
+  const transitionTimerRef = useRef(null);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.dataset.theme = theme;
+    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute('content', theme === 'dark' ? '#171311' : '#F7F2EA');
+    }
   }, [theme]);
+
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current);
+        transitionTimerRef.current = null;
+        document.documentElement.classList.remove('vaultra-theme-transitioning');
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -39,6 +54,23 @@ export function useTheme() {
   }, []);
 
   const toggleTheme = useCallback(() => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!prefersReducedMotion && typeof document !== 'undefined') {
+      const root = document.documentElement;
+      root.classList.add('vaultra-theme-transitioning');
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current);
+      }
+      transitionTimerRef.current = setTimeout(() => {
+        root.classList.remove('vaultra-theme-transitioning');
+        transitionTimerRef.current = null;
+      }, 1050);
+    }
+
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
       try {

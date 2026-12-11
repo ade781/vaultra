@@ -86,7 +86,7 @@ export default function Sidebar({
         {/* Portrait Vertical Woodcraft Rail Backdrop (Light & Dark) */}
         <div
           aria-hidden="true"
-          className="dark:hidden absolute inset-0 pointer-events-none z-0"
+          className="absolute inset-0 pointer-events-none z-0 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{
             backgroundImage: `linear-gradient(180deg, rgba(244, 237, 226, 0.34) 0%, rgba(236, 227, 212, 0.44) 100%), url(${WOOD_MEDIA.sidebarLight})`,
             backgroundSize: 'cover',
@@ -95,7 +95,7 @@ export default function Sidebar({
         />
         <div
           aria-hidden="true"
-          className="hidden dark:block absolute inset-0 pointer-events-none z-0"
+          className="absolute inset-0 pointer-events-none z-0 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{
             backgroundImage: `linear-gradient(180deg, rgba(20, 15, 12, 0.34) 0%, rgba(16, 12, 10, 0.52) 100%), url(${WOOD_MEDIA.sidebarDark})`,
             backgroundSize: 'cover',
@@ -108,7 +108,7 @@ export default function Sidebar({
           <div className="relative overflow-hidden p-4 sm:p-5 bg-[#EFE8DC] dark:bg-[#171311] border-b border-[#DFD3C3] dark:border-[#332B25] shrink-0">
             <div
               aria-hidden="true"
-              className="dark:hidden absolute inset-0 pointer-events-none"
+              className="absolute inset-0 pointer-events-none opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{
                 backgroundImage: `linear-gradient(135deg, rgba(247, 238, 224, 0.56), rgba(232, 214, 188, 0.42)), url(${WOOD_MEDIA.honeyOakBanner})`,
                 backgroundSize: 'cover',
@@ -117,7 +117,7 @@ export default function Sidebar({
             />
             <div
               aria-hidden="true"
-              className="hidden dark:block absolute inset-0 pointer-events-none"
+              className="absolute inset-0 pointer-events-none opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{
                 backgroundImage: `linear-gradient(135deg, rgba(24, 17, 12, 0.58), rgba(16, 11, 8, 0.72)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
                 backgroundSize: 'cover',

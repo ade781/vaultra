@@ -10,7 +10,7 @@ export default function MobileBottomNav({ currentView, onNavigateView, onMobileA
     >
       <div
         aria-hidden="true"
-        className="dark:hidden absolute inset-0 pointer-events-none z-0"
+        className="absolute inset-0 pointer-events-none z-0 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           backgroundImage: `linear-gradient(90deg, rgba(247, 242, 234, 0.36) 0%, rgba(244, 237, 226, 0.26) 50%, rgba(247, 242, 234, 0.36) 100%), url(${WOOD_MEDIA.navbarLight})`,
           backgroundSize: 'cover',
@@ -19,7 +19,7 @@ export default function MobileBottomNav({ currentView, onNavigateView, onMobileA
       />
       <div
         aria-hidden="true"
-        className="hidden dark:block absolute inset-0 pointer-events-none z-0"
+        className="absolute inset-0 pointer-events-none z-0 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           backgroundImage: `linear-gradient(90deg, rgba(20, 15, 12, 0.36) 0%, rgba(18, 14, 11, 0.26) 50%, rgba(20, 15, 12, 0.36) 100%), url(${WOOD_MEDIA.navbarDark})`,
           backgroundSize: 'cover',

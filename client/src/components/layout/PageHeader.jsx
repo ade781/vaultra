@@ -19,7 +19,7 @@ export default function PageHeader({
       {/* Light Mode: Seamless Honey Oak Wood Plaque */}
       <div
         aria-hidden="true"
-        className="dark:hidden absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           backgroundImage: `linear-gradient(95deg, rgba(248, 240, 228, 0.62) 0%, rgba(240, 226, 206, 0.44) 55%, rgba(226, 205, 178, 0.34) 100%), url(${WOOD_MEDIA.honeyOakBanner})`,
           backgroundSize: 'cover',
@@ -30,7 +30,7 @@ export default function PageHeader({
       {/* Dark Mode: Seamless Oiled Dark Walnut Plaque */}
       <div
         aria-hidden="true"
-        className="hidden dark:block absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           backgroundImage: `linear-gradient(95deg, rgba(22, 16, 12, 0.60) 0%, rgba(20, 14, 10, 0.46) 58%, rgba(16, 11, 8, 0.54) 100%), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
           backgroundSize: 'cover',
@@ -41,7 +41,7 @@ export default function PageHeader({
       {/* Subtle top hairline sheen (Light: Copper -> transparent | Dark: Brass -> Steel Blue) */}
       <div
         aria-hidden="true"
-        className="relative z-10 dark:hidden h-[1.5px] w-full pointer-events-none"
+        className="absolute top-0 left-0 right-0 h-[1.5px] z-10 pointer-events-none opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           background:
             'linear-gradient(90deg, rgba(155, 91, 34, 0.55) 0%, rgba(155, 91, 34, 0.18) 45%, transparent 100%)',
@@ -49,7 +49,7 @@ export default function PageHeader({
       />
       <div
         aria-hidden="true"
-        className="relative z-10 hidden dark:block h-[1.5px] w-full pointer-events-none"
+        className="absolute top-0 left-0 right-0 h-[1.5px] z-10 pointer-events-none opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           background:
             'linear-gradient(90deg, rgba(226, 181, 116, 0.65) 0%, rgba(122, 167, 212, 0.35) 48%, transparent 100%)',

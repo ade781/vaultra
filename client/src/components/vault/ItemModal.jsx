@@ -259,7 +259,7 @@ export default function ItemModal({
         <div className="relative px-5 sm:px-6 py-4 bg-[#FAF3E8] dark:bg-[#171311] border-b border-[#D8C5AD] dark:border-[#332B25] flex items-center justify-between gap-3 overflow-hidden shrink-0">
           <div
             aria-hidden="true"
-            className="block dark:hidden absolute inset-0 pointer-events-none"
+            className="absolute inset-0 pointer-events-none opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
               backgroundColor: '#E5CFAF',
               backgroundImage: `linear-gradient(135deg, rgba(250, 243, 232, 0.58), rgba(250, 243, 232, 0.58)), url(${WOOD_MEDIA.honeyOakBanner})`,
@@ -269,7 +269,7 @@ export default function ItemModal({
           />
           <div
             aria-hidden="true"
-            className="hidden dark:block absolute inset-0 pointer-events-none"
+            className="absolute inset-0 pointer-events-none opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
               backgroundColor: '#2B1D14',
               backgroundImage: `linear-gradient(135deg, rgba(24, 18, 14, 0.58), rgba(24, 18, 14, 0.58)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,

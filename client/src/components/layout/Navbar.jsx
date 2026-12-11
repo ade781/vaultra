@@ -35,7 +35,7 @@ export default function Navbar({
       {/* Panoramic Horizontal Woodcraft Beam Backdrop (Light & Dark) */}
       <div
         aria-hidden="true"
-        className="dark:hidden absolute inset-0 pointer-events-none z-0"
+        className="absolute inset-0 pointer-events-none z-0 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           backgroundImage: `linear-gradient(90deg, rgba(247, 242, 234, 0.36) 0%, rgba(244, 237, 226, 0.26) 50%, rgba(247, 242, 234, 0.36) 100%), url(${WOOD_MEDIA.navbarLight})`,
           backgroundSize: 'cover',
@@ -44,7 +44,7 @@ export default function Navbar({
       />
       <div
         aria-hidden="true"
-        className="hidden dark:block absolute inset-0 pointer-events-none z-0"
+        className="absolute inset-0 pointer-events-none z-0 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           backgroundImage: `linear-gradient(90deg, rgba(20, 15, 12, 0.34) 0%, rgba(18, 14, 11, 0.24) 50%, rgba(20, 15, 12, 0.34) 100%), url(${WOOD_MEDIA.navbarDark})`,
           backgroundSize: 'cover',
@@ -112,11 +112,20 @@ export default function Navbar({
               aria-label={isDark ? 'Beralih ke Mode Linen Hangat' : 'Beralih ke Mode Kayu Gelap'}
               className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#EFE8DC] hover:bg-[#E4D9C8] border border-[#C5B49F] text-[#5B4B3E] hover:text-[#1E1713] dark:bg-[#221D19] dark:hover:bg-[#29231F] dark:border-[#332B25] dark:text-[#E2B574] dark:hover:text-[#F4F1EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer touch-manipulation"
             >
-              {isDark ? (
-                <Sun className="w-4 h-4 text-[#E2B574]" />
-              ) : (
-                <Moon className="w-4 h-4 text-[#5B4B3E]" />
-              )}
+              <span className="relative w-4 h-4 block">
+                <Sun
+                  aria-hidden="true"
+                  className={`w-4 h-4 text-[#E2B574] absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isDark ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-75'
+                  }`}
+                />
+                <Moon
+                  aria-hidden="true"
+                  className={`w-4 h-4 text-[#5B4B3E] absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isDark ? 'opacity-0 rotate-90 scale-75' : 'opacity-100 rotate-0 scale-100'
+                  }`}
+                />
+              </span>
             </button>
           )}
 

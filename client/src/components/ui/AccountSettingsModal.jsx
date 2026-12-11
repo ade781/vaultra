@@ -343,15 +343,15 @@ export default function AccountSettingsModal({
         onClick={(e) => e.stopPropagation()}
         className={`w-full max-w-xl bg-[#FFFDF9] dark:bg-[#201B18] border-t sm:border border-[#DFD5C6] dark:border-[#332B25] shadow-2xl dark:shadow-[inset_0_1px_0_rgba(242,212,166,0.12),0_24px_48px_-12px_rgba(0,0,0,0.85)] overflow-hidden fixed bottom-0 inset-x-0 rounded-t-3xl max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:rounded-3xl sm:max-h-[90vh] flex flex-col transition-[opacity,transform] duration-200 ${
           isVisible
-            ? 'scale-100 opacity-100 translate-y-0'
-            : 'scale-[0.98] opacity-0 translate-y-4 sm:translate-y-2'
+            ? 'opacity-100 [transform:translate3d(0,0,0)_scale(1)]'
+            : 'opacity-0 [transform:translate3d(0,16px,0)_scale(0.98)] sm:[transform:translate3d(0,8px,0)_scale(0.98)]'
         }`}
       >
         {/* Seamless Wood Crown Header */}
         <div className="relative px-5 sm:px-6 py-4 bg-[#FAF3E8] dark:bg-[#171311] border-b border-[#D8C5AD] dark:border-[#332B25] flex items-center justify-between gap-3 overflow-hidden shrink-0">
           <div
             aria-hidden="true"
-            className="block dark:hidden absolute inset-0 pointer-events-none"
+            className="opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] absolute inset-0 pointer-events-none"
             style={{
               backgroundColor: '#E5CFAF',
               backgroundImage: `linear-gradient(135deg, rgba(250, 243, 232, 0.58), rgba(250, 243, 232, 0.58)), url(${WOOD_MEDIA.honeyOakBanner})`,
@@ -361,7 +361,7 @@ export default function AccountSettingsModal({
           />
           <div
             aria-hidden="true"
-            className="hidden dark:block absolute inset-0 pointer-events-none"
+            className="opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] absolute inset-0 pointer-events-none"
             style={{
               backgroundColor: '#2B1D14',
               backgroundImage: `linear-gradient(135deg, rgba(24, 18, 14, 0.58), rgba(24, 18, 14, 0.58)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,

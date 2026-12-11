@@ -26,24 +26,27 @@ export default function EmptyState({
       {/* Seamless Wood Crown Strip */}
       <div
         aria-hidden="true"
-        className="block dark:hidden h-2 w-full pointer-events-none border-b border-[#D8C5AD]/70"
-        style={{
-          backgroundColor: '#C9A477',
-          backgroundImage: `linear-gradient(90deg, rgba(250, 243, 232, 0.14), rgba(155, 91, 34, 0.14)), url(${WOOD_MEDIA.honeyOakBanner})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="hidden dark:block h-2 w-full pointer-events-none border-b border-[#463B33]/80"
-        style={{
-          backgroundColor: '#3B281B',
-          backgroundImage: `linear-gradient(90deg, rgba(24, 18, 14, 0.2), rgba(226, 181, 116, 0.14)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      />
+        className="relative h-2 w-full overflow-hidden pointer-events-none"
+      >
+        <div
+          className="absolute inset-0 border-b border-[#D8C5AD]/70 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{
+            backgroundColor: '#C9A477',
+            backgroundImage: `linear-gradient(90deg, rgba(250, 243, 232, 0.14), rgba(155, 91, 34, 0.14)), url(${WOOD_MEDIA.honeyOakBanner})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+        <div
+          className="absolute inset-0 border-b border-[#463B33]/80 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{
+            backgroundColor: '#3B281B',
+            backgroundImage: `linear-gradient(90deg, rgba(24, 18, 14, 0.2), rgba(226, 181, 116, 0.14)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+      </div>
 
       <div className="px-6 py-10 sm:px-10 sm:py-14 flex flex-col items-center text-center">
         <div className="w-14 h-14 rounded-2xl bg-[#F3ECE2] dark:bg-[#14110F] border border-[#DFD5C6] dark:border-[#332B25] flex items-center justify-center text-[#9B5B22] dark:text-[#E2B574] mb-4 shadow-xs">

@@ -5,12 +5,12 @@ import React, {
   useMemo,
   useRef,
   startTransition,
-  lazy,
   Suspense,
 } from 'react';
 import Navbar from './components/layout/Navbar';
 import Sidebar from './components/layout/Sidebar';
 import MobileBottomNav from './components/layout/MobileBottomNav';
+import ErrorBoundary from './components/layout/ErrorBoundary';
 import DashboardView from './components/vault/DashboardView';
 import Toast from './components/ui/Toast';
 
@@ -25,15 +25,34 @@ import {
 } from './utils/linkHelpers';
 import { copyToClipboardSafe } from './utils/clipboardHelper';
 import { WOOD_MEDIA } from './utils/woodTextures';
+import lazyWithRetry from './utils/lazyWithRetry';
 
-const LoginPage = lazy(() => import('./components/auth/LoginPage'));
-const QuickLinksPage = lazy(() => import('./components/quicklinks/QuickLinksPage'));
-const AdminUsersPanel = lazy(() => import('./components/admin/AdminUsersPanel'));
-const ItemModal = lazy(() => import('./components/vault/ItemModal'));
-const ItemDetailModal = lazy(() => import('./components/vault/ItemDetailModal'));
-const ShortcutsModal = lazy(() => import('./components/ui/ShortcutsModal'));
-const AccountSettingsModal = lazy(() => import('./components/ui/AccountSettingsModal'));
-const CommandPalette = lazy(() => import('./components/ui/CommandPalette'));
+const LoginPage = lazyWithRetry(() => import('./components/auth/LoginPage'), 'LoginPage');
+const QuickLinksPage = lazyWithRetry(
+  () => import('./components/quicklinks/QuickLinksPage'),
+  'QuickLinksPage'
+);
+const AdminUsersPanel = lazyWithRetry(
+  () => import('./components/admin/AdminUsersPanel'),
+  'AdminUsersPanel'
+);
+const ItemModal = lazyWithRetry(() => import('./components/vault/ItemModal'), 'ItemModal');
+const ItemDetailModal = lazyWithRetry(
+  () => import('./components/vault/ItemDetailModal'),
+  'ItemDetailModal'
+);
+const ShortcutsModal = lazyWithRetry(
+  () => import('./components/ui/ShortcutsModal'),
+  'ShortcutsModal'
+);
+const AccountSettingsModal = lazyWithRetry(
+  () => import('./components/ui/AccountSettingsModal'),
+  'AccountSettingsModal'
+);
+const CommandPalette = lazyWithRetry(
+  () => import('./components/ui/CommandPalette'),
+  'CommandPalette'
+);
 
 function PageFallback({ fullScreen = false }) {
   return (
@@ -562,68 +581,72 @@ export default function App() {
     <div className="min-h-screen bg-[#F3EEE6] text-[#1E1713] dark:bg-[#110E0C] dark:text-[#F4F1EC] flex flex-col md:flex-row relative">
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 vaultra-canvas" />
 
-      {/* Curated Woodcraft Backdrops (Light: Warm Honey Oak | Dark: Smoked Walnut) */}
-      {theme === 'dark' ? (
-        <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-          <div
-            className={`absolute inset-0 transition-opacity duration-300 ${
-              currentView === 'dashboard' ? 'opacity-75' : 'opacity-0'
-            }`}
-            style={{
-              backgroundImage: `url(${WOOD_MEDIA.dashboardWalnut})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }}
-          />
-          <div
-            className={`absolute inset-0 transition-opacity duration-300 ${
-              currentView !== 'dashboard' ? 'opacity-78' : 'opacity-0'
-            }`}
-            style={{
-              backgroundImage: `url(${WOOD_MEDIA.archiveStudy})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(16, 11, 8, 0.28) 0%, rgba(14, 10, 7, 0.42) 55%, rgba(10, 7, 5, 0.66) 100%)',
-            }}
-          />
-        </div>
-      ) : (
-        <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-          <div
-            className={`absolute inset-0 transition-opacity duration-300 ${
-              currentView === 'dashboard' ? 'opacity-76' : 'opacity-0'
-            }`}
-            style={{
-              backgroundImage: `url(${WOOD_MEDIA.lightDashboard})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }}
-          />
-          <div
-            className={`absolute inset-0 transition-opacity duration-300 ${
-              currentView !== 'dashboard' ? 'opacity-80' : 'opacity-0'
-            }`}
-            style={{
-              backgroundImage: `url(${WOOD_MEDIA.lightArchive})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(242, 234, 222, 0.18) 0%, rgba(238, 229, 215, 0.26) 55%, rgba(230, 219, 203, 0.36) 100%)',
-            }}
-          />
-        </div>
-      )}
+      {/* Curated Woodcraft Backdrops (Light: Warm Honey Oak | Dark: Smoked Walnut) - 1000ms Cross-Fade */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
+      >
+        <div
+          className={`absolute inset-0 transition-opacity duration-300 ${
+            currentView === 'dashboard' ? 'opacity-75' : 'opacity-0'
+          }`}
+          style={{
+            backgroundImage: `url(${WOOD_MEDIA.dashboardWalnut})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+        <div
+          className={`absolute inset-0 transition-opacity duration-300 ${
+            currentView !== 'dashboard' ? 'opacity-78' : 'opacity-0'
+          }`}
+          style={{
+            backgroundImage: `url(${WOOD_MEDIA.archiveStudy})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(16, 11, 8, 0.28) 0%, rgba(14, 10, 7, 0.42) 55%, rgba(10, 7, 5, 0.66) 100%)',
+          }}
+        />
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
+      >
+        <div
+          className={`absolute inset-0 transition-opacity duration-300 ${
+            currentView === 'dashboard' ? 'opacity-76' : 'opacity-0'
+          }`}
+          style={{
+            backgroundImage: `url(${WOOD_MEDIA.lightDashboard})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+        <div
+          className={`absolute inset-0 transition-opacity duration-300 ${
+            currentView !== 'dashboard' ? 'opacity-80' : 'opacity-0'
+          }`}
+          style={{
+            backgroundImage: `url(${WOOD_MEDIA.lightArchive})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(242, 234, 222, 0.18) 0%, rgba(238, 229, 215, 0.26) 55%, rgba(230, 219, 203, 0.36) 100%)',
+          }}
+        />
+      </div>
 
       <Sidebar
         user={currentUser}
@@ -698,7 +721,7 @@ export default function App() {
           {/* Panoramic Woodcraft Beam Backdrop matching Navbar */}
           <div
             aria-hidden="true"
-            className="dark:hidden absolute inset-0 pointer-events-none z-0"
+            className="opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] absolute inset-0 pointer-events-none z-0"
             style={{
               backgroundImage: `linear-gradient(90deg, rgba(247, 242, 234, 0.38) 0%, rgba(244, 237, 226, 0.28) 50%, rgba(247, 242, 234, 0.38) 100%), url(${WOOD_MEDIA.navbarLight})`,
               backgroundSize: 'cover',
@@ -707,7 +730,7 @@ export default function App() {
           />
           <div
             aria-hidden="true"
-            className="hidden dark:block absolute inset-0 pointer-events-none z-0"
+            className="opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] absolute inset-0 pointer-events-none z-0"
             style={{
               backgroundImage: `linear-gradient(90deg, rgba(20, 15, 12, 0.38) 0%, rgba(18, 14, 11, 0.28) 50%, rgba(20, 15, 12, 0.38) 100%), url(${WOOD_MEDIA.navbarDark})`,
               backgroundSize: 'cover',
@@ -749,75 +772,91 @@ export default function App() {
       />
 
       {isModalOpen && (
-        <Suspense fallback={null}>
-          <ItemModal
-            isOpen={isModalOpen}
-            initialData={editingItem}
-            currentUser={currentUser}
-            onClose={() => {
-              setIsModalOpen(false);
-              setEditingItem(null);
-            }}
-            onSubmit={saveItem}
-          />
-        </Suspense>
+        <ErrorBoundary
+          modal
+          onClose={() => {
+            setIsModalOpen(false);
+            setEditingItem(null);
+          }}
+        >
+          <Suspense fallback={null}>
+            <ItemModal
+              isOpen={isModalOpen}
+              initialData={editingItem}
+              currentUser={currentUser}
+              onClose={() => {
+                setIsModalOpen(false);
+                setEditingItem(null);
+              }}
+              onSubmit={saveItem}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       {Boolean(selectedItemForPopup) && (
-        <Suspense fallback={null}>
-          <ItemDetailModal
-            isOpen={Boolean(selectedItemForPopup)}
-            item={selectedItemForPopup}
-            currentUser={currentUser}
-            onClose={handleCloseDetailModal}
-            onEdit={handleStartEdit}
-            onDelete={deleteItem}
-            onError={(msg) => showToast(msg, 'error')}
-          />
-        </Suspense>
+        <ErrorBoundary modal onClose={handleCloseDetailModal}>
+          <Suspense fallback={null}>
+            <ItemDetailModal
+              isOpen={Boolean(selectedItemForPopup)}
+              item={selectedItemForPopup}
+              currentUser={currentUser}
+              onClose={handleCloseDetailModal}
+              onEdit={handleStartEdit}
+              onDelete={deleteItem}
+              onError={(msg) => showToast(msg, 'error')}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       {isShortcutsOpen && (
-        <Suspense fallback={null}>
-          <ShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
-        </Suspense>
+        <ErrorBoundary modal onClose={() => setIsShortcutsOpen(false)}>
+          <Suspense fallback={null}>
+            <ShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       {isAccountSettingsOpen && (
-        <Suspense fallback={null}>
-          <AccountSettingsModal
-            isOpen={isAccountSettingsOpen}
-            onClose={() => setIsAccountSettingsOpen(false)}
-            currentUser={currentUser}
-            items={items}
-            onUserUpdated={handleUserUpdated}
-            onImportItems={handleImportItems}
-            showToast={showToast}
-            initialTab={accountSettingsTab}
-          />
-        </Suspense>
+        <ErrorBoundary modal onClose={() => setIsAccountSettingsOpen(false)}>
+          <Suspense fallback={null}>
+            <AccountSettingsModal
+              isOpen={isAccountSettingsOpen}
+              onClose={() => setIsAccountSettingsOpen(false)}
+              currentUser={currentUser}
+              items={items}
+              onUserUpdated={handleUserUpdated}
+              onImportItems={handleImportItems}
+              showToast={showToast}
+              initialTab={accountSettingsTab}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       {isCommandPaletteOpen && (
-        <Suspense fallback={null}>
-          <CommandPalette
-            isOpen={isCommandPaletteOpen}
-            onClose={() => setIsCommandPaletteOpen(false)}
-            items={items}
-            currentUser={currentUser}
-            currentView={currentView}
-            theme={theme}
-            onSelectItem={handleSelectItem}
-            onCopyItemUrl={handleCopyItemUrl}
-            onNavigateView={handleNavigateView}
-            onOpenAddModal={() => handleOpenAddModal(null)}
-            onOpenAccountSettings={() =>
-              handleOpenAccountSettings(currentUser ? 'profile' : 'backup')
-            }
-            onToggleTheme={toggleTheme}
-            onOpenShortcuts={() => setIsShortcutsOpen(true)}
-          />
-        </Suspense>
+        <ErrorBoundary modal onClose={() => setIsCommandPaletteOpen(false)}>
+          <Suspense fallback={null}>
+            <CommandPalette
+              isOpen={isCommandPaletteOpen}
+              onClose={() => setIsCommandPaletteOpen(false)}
+              items={items}
+              currentUser={currentUser}
+              currentView={currentView}
+              theme={theme}
+              onSelectItem={handleSelectItem}
+              onCopyItemUrl={handleCopyItemUrl}
+              onNavigateView={handleNavigateView}
+              onOpenAddModal={() => handleOpenAddModal(null)}
+              onOpenAccountSettings={() =>
+                handleOpenAccountSettings(currentUser ? 'profile' : 'backup')
+              }
+              onToggleTheme={toggleTheme}
+              onOpenShortcuts={() => setIsShortcutsOpen(true)}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       <Toast

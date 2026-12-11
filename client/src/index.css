@@ -67,13 +67,34 @@
   }
 }
 
-/* Instant-LCP Pure CSS Ambient Canvas */
+/* Instant-LCP Pure CSS Ambient Canvas (GPU-composited Dark <-> Light crossfade) */
 .vaultra-canvas {
   background: radial-gradient(ellipse at 50% 0%, #F7F3EC 0%, #F3EEE6 58%, #EAE2D5 100%);
 }
 
-.dark .vaultra-canvas {
+.vaultra-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: radial-gradient(ellipse at 50% 0%, #1D1713 0%, #110E0C 58%, #0B0907 100%);
+  opacity: 0;
+  transition: opacity 1000ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.dark .vaultra-canvas::before {
+  opacity: 1;
+}
+
+/* Scoped 1-second theme crossfade (excludes form controls, never uses transition-all) */
+html.vaultra-theme-transitioning,
+html.vaultra-theme-transitioning body,
+html.vaultra-theme-transitioning *:not(input):not(textarea):not(select):not(.vaultra-no-theme-transition),
+html.vaultra-theme-transitioning *::before,
+html.vaultra-theme-transitioning *::after {
+  transition-property: background-color, color, border-color, fill, stroke, box-shadow, opacity !important;
+  transition-duration: 1000ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 /* Warm Linen & Smoked Charcoal-Timber Scrollbar */
@@ -176,15 +197,30 @@
 @keyframes vaultra-card-popup {
   0% {
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.92);
+    transform: translate3d(0, 22px, 0) scale(0.92);
   }
   68% {
     opacity: 1;
-    transform: translate3d(0, -2px, 0) scale(1.012);
+    transform: translate3d(0, -3px, 0) scale(1.012);
   }
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes vaultra-card-dismiss {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  22% {
+    opacity: 0.9;
+    transform: translate3d(0, -2px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.91);
   }
 }
 
@@ -199,7 +235,17 @@
 }
 
 .vaultra-card-popup {
-  animation: vaultra-card-popup 380ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  animation: vaultra-card-popup 440ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.vaultra-card-dismiss {
+  animation: vaultra-card-dismiss 360ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.vaultra-card-hidden {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0) scale(0.91);
+  pointer-events: none;
 }
 
 .vaultra-cord-hint {
@@ -213,15 +259,32 @@
 @media (prefers-reduced-motion: reduce) {
   .vaultra-lamp-beam,
   .vaultra-lamp-pool,
-  .vaultra-stage-shift {
+  .vaultra-stage-shift,
+  .vaultra-canvas::before {
     transition: none;
     will-change: auto;
   }
 
-  .vaultra-card-reveal {
+  .vaultra-card-reveal,
+  .vaultra-card-popup {
     animation: none;
     opacity: 1;
     transform: none;
+  }
+
+  .vaultra-card-dismiss,
+  .vaultra-card-hidden {
+    animation: none;
+    opacity: 0;
+    transform: none;
+  }
+
+  html.vaultra-theme-transitioning,
+  html.vaultra-theme-transitioning body,
+  html.vaultra-theme-transitioning *:not(input):not(textarea):not(select):not(.vaultra-no-theme-transition),
+  html.vaultra-theme-transitioning *::before,
+  html.vaultra-theme-transitioning *::after {
+    transition-duration: 0.01ms !important;
   }
 
   *, *::before, *::after {

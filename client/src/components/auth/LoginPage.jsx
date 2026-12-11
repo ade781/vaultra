@@ -24,6 +24,8 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
   const setupAdminUsernameRef = useRef(null);
   const setupAdminPasswordRef = useRef(null);
   const setupAdminConfirmRef = useRef(null);
+  const collapseTimerRef = useRef(null);
+  const cardSectionRef = useRef(null);
 
   const isInitialAdminSession = Boolean(
     initialAdminUser?.isInitial && initialAdminUser?.role === 'admin'
@@ -31,6 +33,8 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
 
   const [authMode, setAuthMode] = useState('login');
   const [isLampOn, setIsLampOn] = useState(isInitialAdminSession);
+  const [hasInteractedLamp, setHasInteractedLamp] = useState(isInitialAdminSession);
+  const [isCardSpaceExpanded, setIsCardSpaceExpanded] = useState(isInitialAdminSession);
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -70,9 +74,36 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
   useEffect(() => {
     if (isInitialAdminSession) {
       setIsLampOn(true);
+      setHasInteractedLamp(true);
+      setIsCardSpaceExpanded(true);
       setIsSetupAdminStep(true);
     }
   }, [isInitialAdminSession]);
+
+  useEffect(() => {
+    if (collapseTimerRef.current) {
+      clearTimeout(collapseTimerRef.current);
+      collapseTimerRef.current = null;
+    }
+
+    if (isLampOn) {
+      setIsCardSpaceExpanded(true);
+    } else if (hasInteractedLamp) {
+      collapseTimerRef.current = setTimeout(() => {
+        setIsCardSpaceExpanded(false);
+        collapseTimerRef.current = null;
+      }, 380);
+    } else {
+      setIsCardSpaceExpanded(false);
+    }
+
+    return () => {
+      if (collapseTimerRef.current) {
+        clearTimeout(collapseTimerRef.current);
+        collapseTimerRef.current = null;
+      }
+    };
+  }, [isLampOn, hasInteractedLamp]);
 
   useEffect(() => {
     if (!isLampOn || isSetupAdminStep) return;
@@ -87,10 +118,38 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
   }, [isLampOn, isSetupAdminStep, authMode]);
 
   const toggleLamp = useCallback(() => {
+    setHasInteractedLamp(true);
+    if (isLampOn && typeof document !== 'undefined') {
+      const activeEl = document.activeElement;
+      if (
+        activeEl &&
+        cardSectionRef.current?.contains(activeEl) &&
+        typeof activeEl.blur === 'function'
+      ) {
+        activeEl.blur();
+      }
+    }
     startTransition(() => {
       setIsLampOn((prev) => !prev);
     });
-  }, []);
+  }, [isLampOn]);
+
+  const handleCardAnimationEnd = useCallback(
+    (e) => {
+      if (
+        e.target === e.currentTarget &&
+        e.animationName === 'vaultra-card-dismiss' &&
+        !isLampOn
+      ) {
+        if (collapseTimerRef.current) {
+          clearTimeout(collapseTimerRef.current);
+          collapseTimerRef.current = null;
+        }
+        setIsCardSpaceExpanded(false);
+      }
+    },
+    [isLampOn]
+  );
 
   const handleSwitchMode = (nextMode) => {
     if (nextMode === authMode || loading) return;
@@ -312,14 +371,16 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
 
         <div
           className={`relative w-full max-w-[440px] ${
-            isLampOn ? '' : 'max-h-24 overflow-hidden md:max-h-none md:overflow-visible'
+            isCardSpaceExpanded ? '' : 'max-h-24 overflow-hidden md:max-h-none md:overflow-visible'
           }`}
         >
           {/* Quiet Mobile OFF-State Cue */}
           <div
             aria-hidden={isLampOn}
             className={`md:hidden absolute top-6 inset-x-0 px-4 text-center transition-opacity duration-300 select-none ${
-              isLampOn ? 'opacity-0 pointer-events-none' : 'opacity-100 vaultra-cord-hint'
+              isLampOn
+                ? 'opacity-0 pointer-events-none'
+                : `${hasInteractedLamp ? 'delay-200 ' : ''}opacity-100 vaultra-cord-hint`
             }`}
           >
             <p className="text-xs font-medium text-[#E2B574]/95 leading-relaxed">
@@ -328,13 +389,17 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
           </div>
 
           <section
+            ref={cardSectionRef}
+            onAnimationEnd={handleCardAnimationEnd}
             aria-label="Autentikasi akun Vaultra"
             aria-hidden={!isLampOn}
             inert={!isLampOn}
             className={`w-full rounded-3xl p-4 sm:p-7 relative overflow-hidden border will-change-[transform,opacity] ${
               isLampOn
                 ? 'vaultra-card-popup pointer-events-auto border-[#E2B574]/55 shadow-[0_24px_56px_-12px_rgba(0,0,0,0.88)]'
-                : 'transition-[opacity,transform] duration-200 ease-in opacity-0 translate-y-2 scale-[0.96] pointer-events-none border-[#472D1C] shadow-none'
+                : hasInteractedLamp
+                  ? 'vaultra-card-dismiss pointer-events-none border-[#472D1C] shadow-none'
+                  : 'vaultra-card-hidden pointer-events-none border-[#472D1C] shadow-none'
             }`}
             style={{
               backgroundImage: `linear-gradient(150deg, rgba(38, 24, 15, 0.92) 0%, rgba(18, 10, 6, 0.98) 100%), url(${WOOD_MEDIA.oak})`,
