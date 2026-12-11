@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { updateServerTimeFromHeaders } from '../utils/serverTime';
 
 const getApiBaseUrl = () => {
   if (typeof window !== 'undefined') {
@@ -11,7 +12,7 @@ const getApiBaseUrl = () => {
   return import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:5000/api');
 };
 
-const API_BASE_URL = getApiBaseUrl();
+export const API_BASE_URL = getApiBaseUrl();
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -54,8 +55,12 @@ export function extractErrorMessage(error) {
 }
 
 apiClient.interceptors.response.use(
-  (response) => response.data,
+  (response) => {
+    updateServerTimeFromHeaders(response?.headers);
+    return response.data;
+  },
   (error) => {
+    updateServerTimeFromHeaders(error?.response?.headers);
     const message = String(extractErrorMessage(error));
 
     if (error?.response?.status === 401) {

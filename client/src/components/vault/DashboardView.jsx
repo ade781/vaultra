@@ -4,6 +4,7 @@ import PageHeader from '../layout/PageHeader';
 import ItemCard from './ItemCard';
 import ViewControls from './ViewControls';
 import EmptyState from './EmptyState';
+import WoodcraftLoader from '../ui/WoodcraftLoader';
 
 export default function DashboardView({
   items,
@@ -154,38 +155,9 @@ export default function DashboardView({
         </div>
       )}
 
-      {/* Geometry-matched Initial Skeleton */}
+      {/* Woodcraft Minute-Rotated Loading Stage */}
       {showInitialSkeleton && (
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 text-sm font-medium text-[#5B4D42] dark:text-[#C4B9AE]">
-            <Loader2 className="w-4 h-4 animate-spin text-[#9B5B22] dark:text-[#E2B574]" />
-            <span>Memuat tautan brankas...</span>
-          </div>
-          <div
-            className={
-              viewMode === 'list'
-                ? 'flex flex-col gap-2.5'
-                : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'
-            }
-            aria-hidden="true"
-          >
-            {[1, 2, 3, 4, 5, 6].map((idx) => (
-              <div
-                key={idx}
-                className={
-                  viewMode === 'list'
-                    ? 'h-16 rounded-xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD5C6] dark:border-[#332B25] px-4 flex items-center gap-3'
-                    : 'h-44 rounded-2xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD5C6] dark:border-[#332B25] p-5 flex flex-col justify-between'
-                }
-              >
-                <div className="space-y-2.5 flex-1">
-                  <div className="h-4 bg-[#EFE9DF] dark:bg-[#29231F] rounded-md w-3/4" />
-                  <div className="h-3 bg-[#EFE9DF] dark:bg-[#29231F] rounded-md w-1/2" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <WoodcraftLoader size="md" label="Memuat tautan brankas..." className="py-10" />
       )}
 
       {/* Empty State */}

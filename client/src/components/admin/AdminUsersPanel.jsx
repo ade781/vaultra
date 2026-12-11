@@ -12,6 +12,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import PageHeader from '../layout/PageHeader';
+import WoodcraftLoader from '../ui/WoodcraftLoader';
 import * as api from '../../services/api';
 
 function formatShortDate(dateString) {
@@ -70,6 +71,18 @@ export default function AdminUsersPanel({ currentUser, showToast }) {
   }, [currentUser, loadUsers]);
 
   if (currentUser?.role !== 'admin') {
+    if (!currentUser && api.getCurrentUser()?.role === 'admin') {
+      return (
+        <div className="space-y-5">
+          <PageHeader
+            title="Kelola Pengguna"
+            description="Tambah akun, atur ulang kata sandi, dan kelola akses berbagi tautan privat."
+          />
+          <WoodcraftLoader size="md" label="Memuat daftar pengguna..." className="py-10" />
+        </div>
+      );
+    }
+
     return (
       <div className="space-y-5">
         <PageHeader
@@ -250,7 +263,10 @@ export default function AdminUsersPanel({ currentUser, showToast }) {
           </button>
         </div>
 
-        <ul className="divide-y divide-[#ECE4D8] dark:divide-[#332B25]">
+        {loading && users.length === 0 ? (
+          <WoodcraftLoader size="md" label="Memuat daftar pengguna..." className="py-10" />
+        ) : (
+          <ul className="divide-y divide-[#ECE4D8] dark:divide-[#332B25]">
           {users.map((u) => {
             const isSelf = u.id === currentUser.id;
             const isAdminRole = u.role === 'admin';
@@ -393,7 +409,8 @@ export default function AdminUsersPanel({ currentUser, showToast }) {
               </li>
             );
           })}
-        </ul>
+          </ul>
+        )}
       </section>
     </div>
   );

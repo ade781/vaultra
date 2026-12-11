@@ -65,8 +65,15 @@ app.use(
       return callback(corsErr);
     },
     credentials: true,
+    exposedHeaders: ['X-Server-Time', 'Date'],
   })
 );
+
+// Expose authoritative server epoch (ms) on every response for synchronized client UI rotation
+app.use((req, res, next) => {
+  res.setHeader('X-Server-Time', String(Date.now()));
+  next();
+});
 
 app.use(express.json({ limit: '1mb' }));
 
@@ -92,12 +99,14 @@ app.get('/api/health', async (req, res) => {
     }
   }
 
+  const nowMs = Date.now();
   return res.status(200).json({
     status: dbConfigured && dbConnected ? 'ok' : 'degraded',
     dbConfigured,
     dbConnected,
     ...(dbError ? { error: dbError } : {}),
-    timestamp: new Date().toISOString(),
+    serverEpochMs: nowMs,
+    timestamp: new Date(nowMs).toISOString(),
   });
 });
 

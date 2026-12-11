@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import * as api from '../../services/api';
+import WoodcraftLoader from './WoodcraftLoader';
 import { exportVaultAsJson, parseBackupFile } from '../../utils/vaultBackup';
 import { normalizeAndValidateUrl, formatDisplayUrl } from '../../utils/urlValidation';
 import { WOOD_MEDIA } from '../../utils/woodTextures';
@@ -819,6 +820,14 @@ export default function AccountSettingsModal({
                       <p className="text-[11px] text-[#746457] dark:text-[#968B81]">
                         Dan {importPreview.newItems.length - 5} tautan lainnya siap ditambahkan.
                       </p>
+                    )}
+
+                    {importing && (
+                      <WoodcraftLoader
+                        size="sm"
+                        label="Mengimpor tautan ke brankas..."
+                        className="py-2"
+                      />
                     )}
 
                     <div className="flex justify-end pt-1">

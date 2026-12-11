@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import PageHeader from '../layout/PageHeader';
 import QuickLinkRow from './QuickLinkRow';
+import WoodcraftLoader from '../ui/WoodcraftLoader';
 import * as api from '../../services/api';
 import { copyToClipboardSafe } from '../../utils/clipboardHelper';
 
@@ -388,6 +389,18 @@ export default function QuickLinksPage({
 
   // Private per-user isolation gate for unauthenticated guests
   if (!currentUser) {
+    if (api.getCurrentUser()) {
+      return (
+        <div className="space-y-5">
+          <PageHeader
+            title="Catatan Link"
+            description="Tempel tautan web, nomor resi, atau potongan teks singkat dalam satu kolom."
+          />
+          <WoodcraftLoader size="md" label="Memuat catatan link..." className="py-10" />
+        </div>
+      );
+    }
+
     return (
       <div className="space-y-5">
         <PageHeader
@@ -547,19 +560,9 @@ export default function QuickLinksPage({
         </div>
       )}
 
-      {/* Loading Skeleton */}
+      {/* Woodcraft Minute-Rotated Loading Stage */}
       {showInitialSkeleton && (
-        <div className="rounded-2xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD5C6] dark:border-[#332B25] divide-y divide-[#ECE4D8] dark:divide-[#332B25]" aria-hidden="true">
-          {[1, 2, 3, 4].map((idx) => (
-            <div key={idx} className="px-5 py-4 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#EFE9DF] dark:bg-[#29231F]" />
-              <div className="flex-1 space-y-2">
-                <div className="h-3.5 rounded bg-[#EFE9DF] dark:bg-[#29231F] w-2/3" />
-                <div className="h-2.5 rounded bg-[#EFE9DF] dark:bg-[#29231F] w-1/4" />
-              </div>
-            </div>
-          ))}
-        </div>
+        <WoodcraftLoader size="md" label="Memuat catatan link..." className="py-10" />
       )}
 
       {/* Empty State */}

@@ -13,6 +13,7 @@ import MobileBottomNav from './components/layout/MobileBottomNav';
 import ErrorBoundary from './components/layout/ErrorBoundary';
 import DashboardView from './components/vault/DashboardView';
 import Toast from './components/ui/Toast';
+import WoodcraftLoader from './components/ui/WoodcraftLoader';
 
 import * as api from './services/api';
 import { useAppRoute } from './hooks/useAppRoute';
@@ -56,22 +57,19 @@ const CommandPalette = lazyWithRetry(
 
 function PageFallback({ fullScreen = false }) {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className={
-        fullScreen
-          ? 'min-h-screen bg-[#110E0C] text-[#C4B9AE] flex items-center justify-center p-6'
-          : 'min-h-[52vh] flex items-center justify-center p-6'
-      }
-    >
-      <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#FFFDF9]/92 dark:bg-[#201B18]/92 border border-[#DFD3C3] dark:border-[#332B25] text-xs font-medium text-[#5B4B3E] dark:text-[#C4B9AE] shadow-xs">
-        <span
-          aria-hidden="true"
-          className="w-3.5 h-3.5 rounded-full border-2 border-[#9B5B22] dark:border-[#E2B574] border-t-transparent animate-spin"
-        />
-        <span>Memuat tampilan...</span>
-      </div>
+    <WoodcraftLoader
+      fullScreen={fullScreen}
+      size={fullScreen ? 'lg' : 'md'}
+      label="Memuat ruang kerja..."
+      className={fullScreen ? '' : 'min-h-[52vh]'}
+    />
+  );
+}
+
+function ModalFallback() {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E1713]/55 dark:bg-[#0A0806]/78">
+      <WoodcraftLoader size="sm" label="Memuat jendela..." />
     </div>
   );
 }
@@ -779,7 +777,7 @@ export default function App() {
             setEditingItem(null);
           }}
         >
-          <Suspense fallback={null}>
+          <Suspense fallback={<ModalFallback />}>
             <ItemModal
               isOpen={isModalOpen}
               initialData={editingItem}
@@ -796,7 +794,7 @@ export default function App() {
 
       {Boolean(selectedItemForPopup) && (
         <ErrorBoundary modal onClose={handleCloseDetailModal}>
-          <Suspense fallback={null}>
+          <Suspense fallback={<ModalFallback />}>
             <ItemDetailModal
               isOpen={Boolean(selectedItemForPopup)}
               item={selectedItemForPopup}
@@ -812,7 +810,7 @@ export default function App() {
 
       {isShortcutsOpen && (
         <ErrorBoundary modal onClose={() => setIsShortcutsOpen(false)}>
-          <Suspense fallback={null}>
+          <Suspense fallback={<ModalFallback />}>
             <ShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
           </Suspense>
         </ErrorBoundary>
@@ -820,7 +818,7 @@ export default function App() {
 
       {isAccountSettingsOpen && (
         <ErrorBoundary modal onClose={() => setIsAccountSettingsOpen(false)}>
-          <Suspense fallback={null}>
+          <Suspense fallback={<ModalFallback />}>
             <AccountSettingsModal
               isOpen={isAccountSettingsOpen}
               onClose={() => setIsAccountSettingsOpen(false)}
@@ -837,7 +835,7 @@ export default function App() {
 
       {isCommandPaletteOpen && (
         <ErrorBoundary modal onClose={() => setIsCommandPaletteOpen(false)}>
-          <Suspense fallback={null}>
+          <Suspense fallback={<ModalFallback />}>
             <CommandPalette
               isOpen={isCommandPaletteOpen}
               onClose={() => setIsCommandPaletteOpen(false)}
