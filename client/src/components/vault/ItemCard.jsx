@@ -189,8 +189,8 @@ const ItemCard = React.memo(function ItemCard({
 
   return (
     <WoodcraftCardFrame styleNum={cardStyleNum}>
-      {/* Card Body */}
-      <div className="group relative p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
+      {/* Card Body (padding owned by WoodcraftCardFrame to prevent double-padding) */}
+      <div className="group relative flex-1 flex flex-col justify-between gap-2.5">
         <div>
           <div className="flex items-start justify-between gap-2.5">
             <div className="flex items-stretch gap-2.5 min-w-0">
@@ -241,7 +241,7 @@ const ItemCard = React.memo(function ItemCard({
 
           {isPrivate && sharedList.length > 0 && (
             <div
-              className="inline-flex items-center gap-1.5 mt-2.5 px-2 py-0.5 rounded-md bg-[#EFE9DF] dark:bg-[#29231F] text-[#5B4D42] dark:text-[#C4B9AE] text-[11px] font-medium border border-[#DFD5C6] dark:border-[#463B33]"
+              className="inline-flex items-center gap-1.5 mt-2 px-2 py-0.5 rounded-md bg-[#EFE9DF] dark:bg-[#29231F] text-[#5B4D42] dark:text-[#C4B9AE] text-[11px] font-medium border border-[#DFD5C6] dark:border-[#463B33]"
               title={`Dibagikan ke ${sharedFullTitle}`}
             >
               <Share2 className="w-3 h-3 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
@@ -252,7 +252,7 @@ const ItemCard = React.memo(function ItemCard({
           )}
 
           {item.url && (
-            <div className="mt-3 px-2.5 py-2 rounded-xl bg-[#F3ECE2]/90 dark:bg-[#14110F] border border-[#E5DBC9] dark:border-[#2C2520] flex items-center justify-between gap-2">
+            <div className="mt-2.5 px-2.5 py-1.5 rounded-xl bg-[#F3ECE2]/90 dark:bg-[#14110F] border border-[#E5DBC9] dark:border-[#2C2520] flex items-center justify-between gap-2">
               <span
                 title={item.url}
                 className="font-mono text-xs text-[#345C84] dark:text-[#7AA7D4] truncate min-w-0"
@@ -264,7 +264,7 @@ const ItemCard = React.memo(function ItemCard({
                 <button
                   type="button"
                   onClick={() => copyToClipboard(item.url, 'link_url', 'Tautan tersalin')}
-                  className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#FFFDF9] dark:bg-[#201B18] border border-[#D5C9B8] dark:border-[#463B33] text-[#5B4D42] dark:text-[#C4B9AE] hover:text-[#1E1713] dark:hover:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#29231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
+                  className="min-w-[40px] min-h-[40px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center rounded-lg bg-[#FFFDF9] dark:bg-[#201B18] border border-[#D5C9B8] dark:border-[#463B33] text-[#5B4D42] dark:text-[#C4B9AE] hover:text-[#1E1713] dark:hover:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#29231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
                   title="Salin tautan"
                   aria-label={`Salin tautan ${item.title || ''}`}
                 >
@@ -280,7 +280,7 @@ const ItemCard = React.memo(function ItemCard({
                     href={safeHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-[#E7EFF7] hover:bg-[#345C84] text-[#345C84] hover:text-[#FFFFFF] border border-[#C4D6E8] hover:border-[#345C84] dark:bg-[#1A2532] dark:hover:bg-[#7AA7D4] dark:text-[#7AA7D4] dark:hover:text-[#14110F] dark:border-[#2E435A] dark:hover:border-[#7AA7D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
+                    className="min-w-[40px] min-h-[40px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center rounded-lg bg-[#E7EFF7] hover:bg-[#345C84] text-[#345C84] hover:text-[#FFFFFF] border border-[#C4D6E8] hover:border-[#345C84] dark:bg-[#1A2532] dark:hover:bg-[#7AA7D4] dark:text-[#7AA7D4] dark:hover:text-[#14110F] dark:border-[#2E435A] dark:hover:border-[#7AA7D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
                     title="Buka tautan di tab baru"
                     aria-label={`Buka tautan ${item.title || ''} di tab baru`}
                   >
@@ -293,7 +293,7 @@ const ItemCard = React.memo(function ItemCard({
         </div>
 
         {/* Footer Metadata */}
-        <div className="pt-2.5 border-t border-[#ECE4D8] dark:border-[#332B25] flex items-center justify-between gap-2 text-xs text-[#746457] dark:text-[#968B81]">
+        <div className="pt-2 border-t border-[#ECE4D8] dark:border-[#332B25] flex items-center justify-between gap-2 text-xs text-[#746457] dark:text-[#968B81]">
           <div className="flex items-center gap-1.5 font-medium min-w-0">
             <User className="w-3.5 h-3.5 text-[#9B5B22]/85 dark:text-[#E2B574]/80 shrink-0" />
             <span className="truncate text-[#5B4D42] dark:text-[#C4B9AE]">

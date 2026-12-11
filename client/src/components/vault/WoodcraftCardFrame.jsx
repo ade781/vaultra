@@ -29,7 +29,7 @@ export default function WoodcraftCardFrame({ styleNum = '01', className = '', ch
             <div className="vc-c01-body flex-1 flex flex-col justify-between">{children}</div>
             <div className="vc-c01-pull-row" aria-hidden="true">
               <span className="vc-c01-pull">
-                <svg width="68" height="22" viewBox="0 0 68 22" fill="none">
+                <svg width="52" height="13" viewBox="0 0 68 22" fill="none">
                   <defs>
                     <linearGradient id={pullGradId} x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="var(--c01-pull-hi)" />
@@ -67,17 +67,16 @@ export default function WoodcraftCardFrame({ styleNum = '01', className = '', ch
         <article className={`vc-card-02${extraClass}`} style={WOOD_TEXTURE_CSS_VARS}>
           <div className="vc-c02-kumiko-band" aria-hidden="true">
             <div className="vc-c02-glow" />
-            <svg className="vc-c02-lattice-svg" viewBox="0 0 360 38" preserveAspectRatio="xMidYMid slice">
+            <svg className="vc-c02-lattice-svg" viewBox="0 0 360 20" preserveAspectRatio="xMidYMid slice">
               <defs>
-                <pattern id={kumikoPatId} width="38" height="38" patternUnits="userSpaceOnUse">
-                  <path d="M0 19H38 M19 0V38" stroke="var(--c02-strut)" strokeWidth="1.15" opacity="0.88" />
-                  <path d="M0 0L38 38 M38 0L0 38" stroke="var(--c02-strut)" strokeWidth="1" opacity="0.78" />
-                  <polygon points="19,4 34,19 19,34 4,19" fill="none" stroke="var(--c02-strut)" strokeWidth="1.2" />
-                  <polygon points="19,11 27,19 19,27 11,19" fill="none" stroke="var(--c02-strut-soft)" strokeWidth="0.9" />
-                  <circle cx="19" cy="19" r="1.5" fill="var(--c02-strut)" />
+                <pattern id={kumikoPatId} width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M0 10H20 M10 0V20" stroke="var(--c02-strut)" strokeWidth="1" opacity="0.88" />
+                  <path d="M0 0L20 20 M20 0L0 20" stroke="var(--c02-strut)" strokeWidth="0.85" opacity="0.78" />
+                  <polygon points="10,2 18,10 10,18 2,10" fill="none" stroke="var(--c02-strut)" strokeWidth="1" />
+                  <circle cx="10" cy="10" r="1.2" fill="var(--c02-strut)" />
                 </pattern>
               </defs>
-              <rect width="360" height="38" fill={`url(#${kumikoPatId})`} />
+              <rect width="360" height="20" fill={`url(#${kumikoPatId})`} />
             </svg>
           </div>
           <div className="vc-c02-washi flex-1 flex flex-col justify-between">{children}</div>
@@ -170,7 +169,7 @@ export default function WoodcraftCardFrame({ styleNum = '01', className = '', ch
         <article className={`vc-card-05${extraClass}`} style={WOOD_TEXTURE_CSS_VARS}>
           <div className="vc-c05-board">
             <div className="vc-c05-clamp" aria-hidden="true">
-              <svg width="96" height="28" viewBox="0 0 96 28" fill="none">
+              <svg width="72" height="19" viewBox="0 0 96 28" fill="none">
                 <defs>
                   <linearGradient id={clampGradId} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="var(--c05-clamp-hi)" />
@@ -231,27 +230,27 @@ export default function WoodcraftCardFrame({ styleNum = '01', className = '', ch
       return (
         <article className={`vc-card-07${extraClass}`} style={WOOD_TEXTURE_CSS_VARS}>
           <div className="vc-07-crown" aria-hidden="true">
-            <svg className="vc-07-edge-svg" viewBox="0 0 380 44" preserveAspectRatio="none">
+            <svg className="vc-07-edge-svg" viewBox="0 0 380 24" preserveAspectRatio="none">
               <defs>
                 <linearGradient id={sapGradId} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" style={{ stopColor: 'var(--le-sap)' }} />
                   <stop offset="100%" style={{ stopColor: 'var(--le-heart)' }} />
                 </linearGradient>
               </defs>
-              <path d="M0,0 L380,0 L380,44 L0,44 Z" style={{ fill: 'var(--le-bark)' }} />
+              <path d="M0,0 L380,0 L380,24 L0,24 Z" style={{ fill: 'var(--le-bark)' }} />
               <path
-                d="M0,14 C36,9 68,20 112,13 C158,6 196,19 242,12 C286,5 332,17 380,10 L380,44 L0,44 Z"
+                d="M0,7 C36,4 68,11 112,7 C158,3 196,10 242,6 C286,3 332,9 380,5 L380,24 L0,24 Z"
                 fill={`url(#${sapGradId})`}
               />
               <path
-                d="M0,25 C44,19 88,30 134,24 C180,18 220,29 266,22 C310,16 346,27 380,21 L380,44 L0,44 Z"
+                d="M0,14 C44,10 88,17 134,13 C180,10 220,16 266,12 C310,9 346,15 380,11 L380,24 L0,24 Z"
                 style={{ fill: 'var(--le-heart)', opacity: 0.82 }}
               />
               <path
-                d="M327,6 C325,18 330,30 326,44"
+                d="M327,3 C325,10 330,17 326,24"
                 fill="none"
                 style={{ stroke: 'var(--le-crack)' }}
-                strokeWidth="2.2"
+                strokeWidth="2"
                 strokeLinecap="round"
               />
             </svg>
@@ -337,30 +336,30 @@ export default function WoodcraftCardFrame({ styleNum = '01', className = '', ch
       return (
         <article className={`vc-card-09${extraClass}`} style={WOOD_TEXTURE_CSS_VARS}>
           <div className="vc-09-band" aria-hidden="true">
-            <svg className="vc-09-svg" viewBox="0 0 380 36" preserveAspectRatio="xMidYMid slice">
+            <svg className="vc-09-svg" viewBox="0 0 380 20" preserveAspectRatio="xMidYMid slice">
               <defs>
-                <pattern id={parquetPatId} width="36" height="36" patternUnits="userSpaceOnUse">
-                  <rect width="36" height="36" style={{ fill: 'var(--mq-bg)' }} />
+                <pattern id={parquetPatId} width="20" height="20" patternUnits="userSpaceOnUse">
+                  <rect width="20" height="20" style={{ fill: 'var(--mq-bg)' }} />
                   <polygon
-                    points="18,0 36,18 18,36 0,18"
+                    points="10,0 20,10 10,20 0,10"
                     style={{ fill: 'var(--mq-mid)', stroke: 'var(--mq-line)' }}
-                    strokeWidth="0.9"
+                    strokeWidth="0.7"
                   />
                   <polygon
-                    points="18,0 27,9 18,18 9,9"
+                    points="10,0 15,5 10,10 5,5"
                     style={{ fill: 'var(--mq-light)', stroke: 'var(--mq-line)' }}
-                    strokeWidth="0.8"
+                    strokeWidth="0.6"
                   />
                   <polygon
-                    points="18,18 27,27 18,36 9,27"
+                    points="10,10 15,15 10,20 5,15"
                     style={{ fill: 'var(--mq-light)', stroke: 'var(--mq-line)' }}
-                    strokeWidth="0.8"
+                    strokeWidth="0.6"
                   />
-                  <polygon points="0,0 9,9 0,18" style={{ fill: 'var(--mq-light)', opacity: 0.78 }} />
-                  <polygon points="36,0 36,18 27,9" style={{ fill: 'var(--mq-light)', opacity: 0.78 }} />
+                  <polygon points="0,0 5,5 0,10" style={{ fill: 'var(--mq-light)', opacity: 0.78 }} />
+                  <polygon points="20,0 20,10 15,5" style={{ fill: 'var(--mq-light)', opacity: 0.78 }} />
                 </pattern>
               </defs>
-              <rect width="380" height="36" fill={`url(#${parquetPatId})`} />
+              <rect width="380" height="20" fill={`url(#${parquetPatId})`} />
             </svg>
           </div>
           <div className="vc-09-fillet" aria-hidden="true" />
