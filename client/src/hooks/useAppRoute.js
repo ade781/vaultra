@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 /**
  * Native History API SPA router (zero external dependencies) with backward-compatible
@@ -56,6 +56,7 @@ export function buildPath(view, itemId = null) {
 
 export function useAppRoute() {
   const [route, setRoute] = useState(() => parseLocation());
+  const inAppHistoryDepthRef = useRef(0);
 
   // Normalize any legacy hash URL on mount into a clean pathname
   useEffect(() => {
@@ -68,12 +69,16 @@ export function useAppRoute() {
   }, []);
 
   useEffect(() => {
-    const onRouteChange = () => setRoute(parseLocation());
-    window.addEventListener('popstate', onRouteChange);
-    window.addEventListener('hashchange', onRouteChange);
+    const onPopState = () => {
+      inAppHistoryDepthRef.current = Math.max(0, inAppHistoryDepthRef.current - 1);
+      setRoute(parseLocation());
+    };
+    const onHashChange = () => setRoute(parseLocation());
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('hashchange', onHashChange);
     return () => {
-      window.removeEventListener('popstate', onRouteChange);
-      window.removeEventListener('hashchange', onRouteChange);
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('hashchange', onHashChange);
     };
   }, []);
 
@@ -90,13 +95,14 @@ export function useAppRoute() {
       window.history.replaceState(null, '', targetPath);
     } else {
       window.history.pushState(null, '', targetPath);
+      inAppHistoryDepthRef.current += 1;
     }
     setRoute(nextRoute);
   }, []);
 
   const goBackOr = useCallback((fallbackView = 'dashboard') => {
     const fallbackPath = buildPath(fallbackView);
-    if (window.location.pathname.startsWith('/item/') && window.history.length > 1) {
+    if (window.location.pathname.startsWith('/item/') && inAppHistoryDepthRef.current > 0) {
       window.history.back();
       setTimeout(() => {
         if (window.location.pathname.startsWith('/item/')) {

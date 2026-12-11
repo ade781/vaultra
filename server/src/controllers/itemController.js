@@ -9,21 +9,21 @@ const {
   normalizeSharedWith,
 } = require('../utils/validators');
 
+const MAX_IMPORT_ITEMS = 100;
+
 function isItemOwner(item, authUser) {
   if (!authUser || !item) return false;
-  // Primary: stable numeric ownerId check (immune to display name changes)
-  if (item.ownerId != null && authUser.id != null) {
-    return item.ownerId === authUser.id;
+  // Primary: stable numeric ownerId check (strictly immune to display name or username spoofing)
+  if (item.ownerId != null) {
+    return authUser.id != null && item.ownerId === authUser.id;
   }
-  // Fallback for legacy rows without ownerId
+  // Legacy fallback ONLY when ownerId is null: match immutable username ONLY (never display name!)
   if (typeof item.creator !== 'string') return false;
   const normalizedCreator = item.creator.trim().toLowerCase();
   if (!normalizedCreator) return false;
 
   const username = typeof authUser.username === 'string' ? authUser.username.trim().toLowerCase() : '';
-  const name = typeof authUser.name === 'string' ? authUser.name.trim().toLowerCase() : '';
-
-  return (Boolean(username) && normalizedCreator === username) || (Boolean(name) && normalizedCreator === name);
+  return Boolean(username) && normalizedCreator === username;
 }
 
 function isItemSharedWith(item, authUser) {
@@ -33,19 +33,19 @@ function isItemSharedWith(item, authUser) {
   return parseSharedWithList(item.sharedWith).includes(username);
 }
 
-function buildVisibilityWhere(authUser) {
-  if (!authUser) return { isPrivate: false };
-  if (authUser.role === 'admin') return {};
-
+function buildPrivateConditions(authUser) {
+  if (!authUser) return [];
   const cleanUsername = typeof authUser.username === 'string' ? authUser.username.trim() : '';
-  const cleanName = typeof authUser.name === 'string' ? authUser.name.trim() : '';
   const privateConditions = [];
 
   if (authUser.id != null) {
     privateConditions.push({ ownerId: authUser.id });
   }
   if (cleanUsername) {
-    privateConditions.push({ creator: { equals: cleanUsername, mode: 'insensitive' } });
+    privateConditions.push({
+      ownerId: null,
+      creator: { equals: cleanUsername, mode: 'insensitive' },
+    });
     privateConditions.push(
       { sharedWith: { equals: cleanUsername, mode: 'insensitive' } },
       { sharedWith: { startsWith: `${cleanUsername},`, mode: 'insensitive' } },
@@ -53,9 +53,15 @@ function buildVisibilityWhere(authUser) {
       { sharedWith: { contains: `,${cleanUsername},`, mode: 'insensitive' } }
     );
   }
-  if (cleanName && cleanName.toLowerCase() !== cleanUsername.toLowerCase()) {
-    privateConditions.push({ creator: { equals: cleanName, mode: 'insensitive' } });
-  }
+
+  return privateConditions;
+}
+
+function buildVisibilityWhere(authUser) {
+  if (!authUser) return { isPrivate: false };
+  if (authUser.role === 'admin') return {};
+
+  const privateConditions = buildPrivateConditions(authUser);
 
   return privateConditions.length > 0
     ? {
@@ -64,13 +70,41 @@ function buildVisibilityWhere(authUser) {
     : { isPrivate: false };
 }
 
+function buildPrivateOnlyWhere(authUser) {
+  if (!authUser) return null;
+  if (authUser.role === 'admin') return { isPrivate: true };
+  const privateConditions = buildPrivateConditions(authUser);
+  if (privateConditions.length === 0) return null;
+  return { isPrivate: true, OR: privateConditions };
+}
+
+async function sanitizeAndVerifySharedWith(rawSharedWith, ownerUsername) {
+  const candidates = parseSharedWithList(rawSharedWith, { excludeUsername: ownerUsername });
+  if (candidates.length === 0) return null;
+
+  const existingUsers = await prisma.user.findMany({
+    where: {
+      username: { in: candidates },
+      isInitial: false,
+    },
+    select: { username: true },
+  });
+
+  const existingSet = new Set(
+    existingUsers.map((u) => String(u.username || '').trim().toLowerCase())
+  );
+  const validList = candidates.filter((uname) => existingSet.has(uname));
+  return normalizeSharedWith(validList, { excludeUsername: ownerUsername });
+}
+
 async function getItems(req, res, next) {
   try {
     const whereClause = buildVisibilityWhere(req.user);
     const pagination = parsePaginationQuery(req.query);
 
     if (pagination) {
-      const [items, total] = await Promise.all([
+      const privateOnlyWhere = buildPrivateOnlyWhere(req.user);
+      const [items, total, firstPrivate] = await Promise.all([
         prisma.item.findMany({
           where: whereClause,
           orderBy: { createdAt: 'desc' },
@@ -78,6 +112,9 @@ async function getItems(req, res, next) {
           skip: pagination.offset,
         }),
         prisma.item.count({ where: whereClause }),
+        privateOnlyWhere
+          ? prisma.item.findFirst({ where: privateOnlyWhere, select: { id: true } })
+          : Promise.resolve(null),
       ]);
       return res.json({
         items,
@@ -85,6 +122,7 @@ async function getItems(req, res, next) {
         limit: pagination.limit,
         offset: pagination.offset,
         hasMore: pagination.offset + items.length < total,
+        hasAnyPrivate: Boolean(firstPrivate),
       });
     }
 
@@ -159,13 +197,11 @@ async function createItem(req, res, next) {
     let finalOwnerId = null;
 
     if (authUser) {
-      const dbUser = await prisma.user.findUnique({ where: { id: authUser.id } });
-      finalCreator =
-        (dbUser && (dbUser.name || dbUser.username)) ||
-        authUser.name ||
-        authUser.username ||
-        'Pengguna';
-      finalOwnerId = dbUser ? dbUser.id : authUser.id;
+      finalCreator = String(authUser.name || authUser.username || 'Pengguna').slice(
+        0,
+        LIMITS.CREATOR_MAX
+      );
+      finalOwnerId = authUser.id;
     } else {
       if (
         !creator ||
@@ -179,7 +215,9 @@ async function createItem(req, res, next) {
     }
 
     const finalIsPrivate = authUser ? requestedPrivate : false;
-    const finalSharedWith = finalIsPrivate ? normalizeSharedWith(sharedWith) : null;
+    const finalSharedWith = finalIsPrivate
+      ? await sanitizeAndVerifySharedWith(sharedWith, authUser?.username)
+      : null;
 
     const finalSourceEmail =
       sourceEmail && typeof sourceEmail === 'string' && sourceEmail.trim()
@@ -199,6 +237,139 @@ async function createItem(req, res, next) {
     });
 
     return res.status(201).json(item);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function importItemsBatch(req, res, next) {
+  try {
+    const { items, guestCreator } = req.body || {};
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ error: 'Daftar tautan impor tidak boleh kosong' });
+    }
+    if (items.length > MAX_IMPORT_ITEMS) {
+      return res.status(400).json({
+        error: `Maksimal ${MAX_IMPORT_ITEMS} tautan dapat diimpor sekaligus`,
+      });
+    }
+
+    const authUser = req.user;
+    const ownerUsername = authUser?.username || '';
+    const topGuestCreator =
+      typeof guestCreator === 'string' &&
+      guestCreator.trim() &&
+      guestCreator.trim().toLowerCase() !== 'anonim'
+        ? guestCreator.trim().slice(0, LIMITS.CREATOR_MAX)
+        : '';
+
+    // Pre-collect all referenced sharedWith usernames across private items in ONE single query (zero N+1)
+    let verifiedUsernamesSet = new Set();
+    if (authUser) {
+      const allCandidates = new Set();
+      for (const rawItem of items) {
+        if (rawItem && typeof rawItem === 'object' && toBoolean(rawItem.isPrivate)) {
+          const parsedList = parseSharedWithList(rawItem.sharedWith, {
+            excludeUsername: ownerUsername,
+          });
+          for (const uname of parsedList) {
+            allCandidates.add(uname);
+          }
+        }
+      }
+
+      if (allCandidates.size > 0) {
+        const existingUsers = await prisma.user.findMany({
+          where: {
+            username: { in: Array.from(allCandidates) },
+            isInitial: false,
+          },
+          select: { username: true },
+        });
+        verifiedUsernamesSet = new Set(
+          existingUsers.map((u) => String(u.username || '').trim().toLowerCase())
+        );
+      }
+    }
+
+    const validRows = [];
+    let failedCount = 0;
+
+    for (const rawItem of items) {
+      if (!rawItem || typeof rawItem !== 'object') {
+        failedCount += 1;
+        continue;
+      }
+
+      const rawTitle = typeof rawItem.title === 'string' ? rawItem.title.trim() : '';
+      if (!rawTitle || rawTitle.length > LIMITS.TITLE_MAX) {
+        failedCount += 1;
+        continue;
+      }
+
+      const urlCheck = normalizeAndValidateUrl(rawItem.url);
+      if (!urlCheck.valid) {
+        failedCount += 1;
+        continue;
+      }
+
+      let rowCreator = 'Anonim';
+      let rowOwnerId = null;
+
+      if (authUser) {
+        rowCreator = String(authUser.name || authUser.username || 'Pengguna').slice(
+          0,
+          LIMITS.CREATOR_MAX
+        );
+        rowOwnerId = authUser.id;
+      } else {
+        const itemCreator =
+          typeof rawItem.creator === 'string' &&
+          rawItem.creator.trim() &&
+          rawItem.creator.trim().toLowerCase() !== 'anonim'
+            ? rawItem.creator.trim().slice(0, LIMITS.CREATOR_MAX)
+            : '';
+        rowCreator = topGuestCreator || itemCreator;
+        if (!rowCreator) {
+          failedCount += 1;
+          continue;
+        }
+      }
+
+      const rowIsPrivate = authUser ? toBoolean(rawItem.isPrivate) : false;
+      let rowSharedWith = null;
+      if (rowIsPrivate && rawItem.sharedWith) {
+        const candidates = parseSharedWithList(rawItem.sharedWith, {
+          excludeUsername: ownerUsername,
+        }).filter((uname) => verifiedUsernamesSet.has(uname));
+        rowSharedWith = normalizeSharedWith(candidates, { excludeUsername: ownerUsername });
+      }
+
+      const rowSourceEmail =
+        typeof rawItem.sourceEmail === 'string' && rawItem.sourceEmail.trim()
+          ? rawItem.sourceEmail.trim().slice(0, LIMITS.EMAIL_MAX)
+          : null;
+
+      validRows.push({
+        title: rawTitle,
+        url: urlCheck.value,
+        creator: rowCreator,
+        ownerId: rowOwnerId,
+        sourceEmail: rowSourceEmail,
+        isPrivate: rowIsPrivate,
+        sharedWith: rowSharedWith,
+      });
+    }
+
+    if (validRows.length > 0) {
+      await prisma.item.createMany({ data: validRows });
+    }
+
+    return res.status(201).json({
+      importedCount: validRows.length,
+      failedCount,
+    });
   } catch (error) {
     next(error);
   }
@@ -251,16 +422,37 @@ async function updateItem(req, res, next) {
     }
 
     let finalCreator = existingItem.creator;
+    let finalOwnerId = existingItem.ownerId;
+
     if (isAdmin && creator && typeof creator === 'string' && creator.trim()) {
       finalCreator = creator.trim().slice(0, LIMITS.CREATOR_MAX);
+    } else if (isOwner && authUser) {
+      finalCreator = String(
+        authUser.name || authUser.username || existingItem.creator || 'Pengguna'
+      ).slice(0, LIMITS.CREATOR_MAX);
+      if (existingItem.ownerId == null && authUser.id != null) {
+        finalOwnerId = authUser.id;
+      }
     }
 
     const finalIsPrivate = isPrivate !== undefined ? toBoolean(isPrivate) : existingItem.isPrivate;
-    const finalSharedWith = finalIsPrivate
-      ? sharedWith !== undefined
-        ? normalizeSharedWith(sharedWith)
-        : existingItem.sharedWith
-      : null;
+
+    let finalSharedWith = null;
+    if (finalIsPrivate) {
+      if (sharedWith !== undefined) {
+        let ownerUsernameToExclude = isOwner ? authUser?.username || '' : '';
+        if (!isOwner && existingItem.ownerId != null) {
+          const ownerRecord = await prisma.user.findUnique({
+            where: { id: existingItem.ownerId },
+            select: { username: true },
+          });
+          ownerUsernameToExclude = ownerRecord?.username || '';
+        }
+        finalSharedWith = await sanitizeAndVerifySharedWith(sharedWith, ownerUsernameToExclude);
+      } else {
+        finalSharedWith = existingItem.sharedWith;
+      }
+    }
 
     const finalSourceEmail =
       sourceEmail !== undefined
@@ -275,6 +467,7 @@ async function updateItem(req, res, next) {
         title: finalTitle,
         url: finalUrl,
         creator: finalCreator,
+        ownerId: finalOwnerId,
         sourceEmail: finalSourceEmail,
         isPrivate: finalIsPrivate,
         sharedWith: finalSharedWith,
@@ -317,9 +510,13 @@ async function deleteItem(req, res, next) {
 }
 
 module.exports = {
+  isItemOwner,
+  isItemSharedWith,
+  buildVisibilityWhere,
   getItems,
   getItemById,
   createItem,
+  importItemsBatch,
   updateItem,
   deleteItem,
 };

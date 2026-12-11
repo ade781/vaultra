@@ -84,8 +84,16 @@ export async function getItems(params = null) {
   return apiClient.get('/items', params ? { params } : undefined);
 }
 
+export async function getItemById(id) {
+  return apiClient.get(`/items/${id}`);
+}
+
 export async function createItem(data) {
   return apiClient.post('/items', data);
+}
+
+export async function importItems(items, guestCreator = '') {
+  return apiClient.post('/items/import', { items, guestCreator });
 }
 
 export async function updateItem(id, data) {
@@ -94,6 +102,20 @@ export async function updateItem(id, data) {
 
 export async function deleteItem(id) {
   return apiClient.delete(`/items/${id}`);
+}
+
+export function deleteItemKeepalive(id, explicitToken = null) {
+  const token =
+    explicitToken ??
+    (typeof localStorage !== 'undefined' ? localStorage.getItem('vaultra_token') : null);
+  fetch(`${API_BASE_URL}/items/${id}`, {
+    method: 'DELETE',
+    keepalive: true,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  }).catch(() => {});
 }
 
 // Quick Links / Text Notes API (Catatan Link)
@@ -111,6 +133,20 @@ export async function updateQuickLink(id, content) {
 
 export async function deleteQuickLink(id) {
   return apiClient.delete(`/quick-links/${id}`);
+}
+
+export function deleteQuickLinkKeepalive(id, explicitToken = null) {
+  const token =
+    explicitToken ??
+    (typeof localStorage !== 'undefined' ? localStorage.getItem('vaultra_token') : null);
+  fetch(`${API_BASE_URL}/quick-links/${id}`, {
+    method: 'DELETE',
+    keepalive: true,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  }).catch(() => {});
 }
 
 // Auth API

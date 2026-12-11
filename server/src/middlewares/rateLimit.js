@@ -1,31 +1,56 @@
+const MAX_TRACKED_IPS = 2000;
+
+function extractClientIp(req) {
+  if (
+    process.env.VERCEL &&
+    typeof req?.headers?.['x-real-ip'] === 'string' &&
+    req.headers['x-real-ip'].trim()
+  ) {
+    return req.headers['x-real-ip'].trim();
+  }
+  return req?.ip || req?.socket?.remoteAddress || 'unknown';
+}
+
 // shortcut: in-memory per-instance rate limiter; upgrade to Redis/Upstash if running multi-region high traffic
-function createRateLimiter({ windowMs, max, message }) {
+function createRateLimiter({
+  windowMs,
+  max,
+  message,
+  maxEntries = MAX_TRACKED_IPS,
+  skipInTest = true,
+}) {
   const hits = new Map();
 
-  return function rateLimitMiddleware(req, res, next) {
-    if (process.env.NODE_ENV === 'test') return next();
+  function rateLimitMiddleware(req, res, next) {
+    if (skipInTest && process.env.NODE_ENV === 'test') return next();
 
     const now = Date.now();
-    const forwarded = req.headers['x-forwarded-for'];
-    const clientIp =
-      (typeof forwarded === 'string' && forwarded.split(',')[0].trim()) ||
-      req.ip ||
-      req.socket?.remoteAddress ||
-      'unknown';
+    const clientIp = extractClientIp(req);
 
     let entry = hits.get(clientIp);
     if (!entry || now > entry.resetAt) {
+      if (entry) hits.delete(clientIp);
       entry = { count: 1, resetAt: now + windowMs };
       hits.set(clientIp, entry);
-      if (hits.size > 2000) {
+
+      if (hits.size > maxEntries) {
         for (const [key, val] of hits) {
           if (now > val.resetAt) hits.delete(key);
+        }
+        while (hits.size > maxEntries) {
+          const oldestKey = hits.keys().next().value;
+          if (oldestKey === undefined) break;
+          hits.delete(oldestKey);
         }
       }
       return next();
     }
 
+    // Refresh insertion order on hit so active keys stay recent and Map remains bounded O(1)
+    hits.delete(clientIp);
     entry.count += 1;
+    hits.set(clientIp, entry);
+
     if (entry.count > max) {
       const retrySec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
       res.setHeader('Retry-After', String(retrySec));
@@ -35,7 +60,10 @@ function createRateLimiter({ windowMs, max, message }) {
     }
 
     return next();
-  };
+  }
+
+  rateLimitMiddleware._hits = hits;
+  return rateLimitMiddleware;
 }
 
 const authRateLimit = createRateLimiter({
@@ -51,6 +79,8 @@ const writeRateLimit = createRateLimiter({
 });
 
 module.exports = {
+  MAX_TRACKED_IPS,
+  extractClientIp,
   createRateLimiter,
   authRateLimit,
   writeRateLimit,

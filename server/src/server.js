@@ -19,6 +19,7 @@ const errorHandler = require('./middlewares/errorHandler');
 const { ensureTablesExist } = require('./config/initDb');
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 
 // Strict CORS allowlist (no wildcard *.vercel.app for arbitrary third-party sites)

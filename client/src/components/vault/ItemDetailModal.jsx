@@ -166,15 +166,15 @@ export default function ItemDetailModal({
     typeof currentItem.creator === 'string' ? currentItem.creator.trim().toLowerCase() : '';
   const normalizedUsername =
     typeof currentUser?.username === 'string' ? currentUser.username.trim().toLowerCase() : '';
-  const normalizedName =
-    typeof currentUser?.name === 'string' ? currentUser.name.trim().toLowerCase() : '';
 
   const canModify = Boolean(
     currentUser &&
       (currentUser.role === 'admin' ||
-        (currentItem.ownerId != null && currentItem.ownerId === currentUser.id) ||
-        (normalizedCreator && normalizedUsername && normalizedCreator === normalizedUsername) ||
-        (normalizedCreator && normalizedName && normalizedCreator === normalizedName))
+        (currentItem.ownerId != null
+          ? currentItem.ownerId === currentUser.id
+          : Boolean(
+              normalizedCreator && normalizedUsername && normalizedCreator === normalizedUsername
+            )))
   );
 
   const copyToClipboard = async (text, key) => {

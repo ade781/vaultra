@@ -1,7 +1,36 @@
-import { normalizeAndValidateUrl } from './urlValidation';
+import { normalizeAndValidateUrl, normalizeUrlForComparison } from './urlValidation';
 import { suggestTitleFromUrl } from './linkHelpers';
 
 const MAX_IMPORT_ITEMS = 100;
+const MAX_SHARED_USERS = 10;
+const MAX_SHARED_WITH_LEN = 360;
+const SHARED_USERNAME_RE = /^[a-z0-9._-]{1,30}$/;
+
+function sanitizeSharedWithList(rawSharedWith) {
+  if (!rawSharedWith) return null;
+  const tokens = Array.isArray(rawSharedWith) ? rawSharedWith : String(rawSharedWith).split(',');
+  const seen = new Set();
+  const validUsers = [];
+  let joinedLength = 0;
+
+  for (const rawToken of tokens) {
+    if (validUsers.length >= MAX_SHARED_USERS) break;
+    const cleaned = String(rawToken || '')
+      .trim()
+      .toLowerCase()
+      .replace(/^@+/, '');
+    if (!cleaned || !SHARED_USERNAME_RE.test(cleaned) || seen.has(cleaned)) {
+      continue;
+    }
+    const nextLength = validUsers.length === 0 ? cleaned.length : joinedLength + 1 + cleaned.length;
+    if (nextLength > MAX_SHARED_WITH_LEN) break;
+    seen.add(cleaned);
+    validUsers.push(cleaned);
+    joinedLength = nextLength;
+  }
+
+  return validUsers.length > 0 ? validUsers.join(',') : null;
+}
 
 function formatBackupDate(date = new Date()) {
   const year = date.getFullYear();
@@ -130,8 +159,8 @@ export function parseBackupFile(fileText, fileName = '') {
       continue;
     }
 
-    const normalizedKey = urlCheck.value.toLowerCase();
-    if (seenUrls.has(normalizedKey)) {
+    const normalizedKey = normalizeUrlForComparison(urlCheck.value);
+    if (!normalizedKey || seenUrls.has(normalizedKey)) {
       skippedCount += 1;
       continue;
     }
@@ -147,8 +176,7 @@ export function parseBackupFile(fileText, fileName = '') {
     const fallbackTitle = suggestTitleFromUrl(urlCheck.value) || 'Tautan Impor';
     const cleanTitle = (rawTitle || fallbackTitle).slice(0, 200);
     const isPrivate = Boolean(entry.isPrivate);
-    const sharedWith =
-      isPrivate && entry.sharedWith ? String(entry.sharedWith).trim().slice(0, 320) : null;
+    const sharedWith = isPrivate ? sanitizeSharedWithList(entry.sharedWith) : null;
     const sourceEmail = entry.sourceEmail ? String(entry.sourceEmail).trim().slice(0, 160) : null;
 
     validItems.push({

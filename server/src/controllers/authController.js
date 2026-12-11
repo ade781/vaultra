@@ -6,6 +6,7 @@ const {
   parsePositiveId,
   validateUsername,
   validatePassword,
+  parseSharedWithList,
 } = require('../utils/validators');
 
 const USER_PUBLIC_SELECT = {
@@ -57,7 +58,7 @@ async function register(req, res, next) {
     });
 
     return res.status(201).json({
-      token: signToken(newUser),
+      token: signToken(newUser, hashedPassword),
       user: newUser,
     });
   } catch (error) {
@@ -91,7 +92,7 @@ async function login(req, res, next) {
     }
 
     return res.json({
-      token: signToken(user),
+      token: signToken(user, user.password),
       user: {
         id: user.id,
         username: user.username,
@@ -174,10 +175,21 @@ async function updateMe(req, res, next) {
       return res.status(400).json({ error: 'Tidak ada perubahan yang dikirim' });
     }
 
-    const updatedUser = await prisma.user.update({
-      where: { id: dbUser.id },
-      data: updateData,
-      select: USER_PUBLIC_SELECT,
+    const updatedUser = await prisma.$transaction(async (tx) => {
+      const userRecord = await tx.user.update({
+        where: { id: dbUser.id },
+        data: updateData,
+        select: USER_PUBLIC_SELECT,
+      });
+
+      if (updateData.name !== undefined) {
+        await tx.item.updateMany({
+          where: { ownerId: dbUser.id },
+          data: { creator: updateData.name.slice(0, LIMITS.CREATOR_MAX) },
+        });
+      }
+
+      return userRecord;
     });
 
     const publicUser = {
@@ -186,7 +198,7 @@ async function updateMe(req, res, next) {
       isInitial: Boolean(updatedUser.isInitial),
     };
 
-    const freshToken = signToken(publicUser);
+    const freshToken = signToken(publicUser, updateData.password || dbUser.password);
 
     return res.json({
       message: 'Profil akun berhasil diperbarui',
@@ -200,11 +212,12 @@ async function updateMe(req, res, next) {
 
 async function getUsers(req, res, next) {
   try {
-    const isAdmin = req.user?.role === 'admin';
+    const isAdmin = req.user?.role === 'admin' && !req.user?.isInitial;
     const users = await prisma.user.findMany({
+      where: isAdmin ? undefined : { isInitial: false },
       select: isAdmin
         ? USER_PUBLIC_SELECT
-        : { id: true, username: true, name: true, role: true },
+        : { id: true, username: true, name: true },
       orderBy: [{ role: 'asc' }, { username: 'asc' }],
     });
     return res.json(users);
@@ -268,6 +281,15 @@ async function replaceInitialAdmin(req, res, next) {
           },
           select: USER_PUBLIC_SELECT,
         });
+
+        await tx.item.updateMany({
+          where: { ownerId: currentUser.id },
+          data: { ownerId: newAdmin.id, creator: cleanNewName },
+        });
+        await tx.quickLink.updateMany({
+          where: { userId: currentUser.id },
+          data: { userId: newAdmin.id },
+        });
       } else {
         newAdmin = await tx.user.create({
           data: {
@@ -278,6 +300,15 @@ async function replaceInitialAdmin(req, res, next) {
             isInitial: false,
           },
           select: USER_PUBLIC_SELECT,
+        });
+
+        await tx.item.updateMany({
+          where: { ownerId: currentUser.id },
+          data: { ownerId: newAdmin.id, creator: cleanNewName },
+        });
+        await tx.quickLink.updateMany({
+          where: { userId: currentUser.id },
+          data: { userId: newAdmin.id },
         });
 
         await tx.user.delete({
@@ -291,7 +322,7 @@ async function replaceInitialAdmin(req, res, next) {
     return res.status(201).json({
       success: true,
       message: 'Admin baru berhasil dibuat! Akun seed admin sementara telah dihapus.',
-      token: signToken(result),
+      token: signToken(result, hashedNewPassword),
       user: result,
     });
   } catch (error) {
@@ -299,7 +330,7 @@ async function replaceInitialAdmin(req, res, next) {
   }
 }
 
-// --- Admin User Management Endpoints (Fase 3) ---
+// --- Admin User Management Endpoints ---
 
 async function createUserByAdmin(req, res, next) {
   try {
@@ -398,7 +429,57 @@ async function deleteUserByAdmin(req, res, next) {
       }
     }
 
-    await prisma.user.delete({ where: { id: targetId } });
+    const uname = String(existing.username || '').trim().toLowerCase();
+
+    await prisma.$transaction(async (tx) => {
+      // 1. Delete user's QuickLinks
+      await tx.quickLink.deleteMany({ where: { userId: targetId } });
+
+      // 2. Delete user's PRIVATE items (including any legacy ownerId=null rows created under this exact username)
+      await tx.item.deleteMany({
+        where: {
+          isPrivate: true,
+          OR: [
+            { ownerId: targetId },
+            ...(uname ? [{ ownerId: null, creator: { equals: uname, mode: 'insensitive' } }] : []),
+          ],
+        },
+      });
+
+      // 3. Detach user's PUBLIC items so community links remain intact without dangling ownerId
+      await tx.item.updateMany({
+        where: { ownerId: targetId, isPrivate: false },
+        data: { ownerId: null },
+      });
+
+      // 4. Scrub deleted username from all other items' sharedWith lists
+      if (uname) {
+        const sharedItems = await tx.item.findMany({
+          where: {
+            OR: [
+              { sharedWith: { equals: uname, mode: 'insensitive' } },
+              { sharedWith: { startsWith: `${uname},`, mode: 'insensitive' } },
+              { sharedWith: { endsWith: `,${uname}`, mode: 'insensitive' } },
+              { sharedWith: { contains: `,${uname},`, mode: 'insensitive' } },
+            ],
+          },
+          select: { id: true, sharedWith: true },
+        });
+
+        for (const it of sharedItems) {
+          const remaining = parseSharedWithList(it.sharedWith).filter((u) => u !== uname);
+          const updatedShared = remaining.length > 0 ? remaining.join(',') : null;
+          await tx.item.update({
+            where: { id: it.id },
+            data: { sharedWith: updatedShared },
+          });
+        }
+      }
+
+      // 5. Finally delete the user record
+      await tx.user.delete({ where: { id: targetId } });
+    });
+
     return res.json({ success: true, id: targetId, message: `Pengguna @${existing.username} berhasil dihapus.` });
   } catch (error) {
     next(error);

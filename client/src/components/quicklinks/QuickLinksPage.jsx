@@ -16,6 +16,7 @@ import QuickLinkRow from './QuickLinkRow';
 import WoodcraftLoader from '../ui/WoodcraftLoader';
 import * as api from '../../services/api';
 import { copyToClipboardSafe } from '../../utils/clipboardHelper';
+import { isValidHttpHostname } from '../../utils/urlValidation';
 
 const PAGE_SIZE = 30;
 
@@ -48,7 +49,10 @@ function parseEntryContent(rawContent) {
 
   try {
     const parsed = new URL(candidate);
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+    if (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      isValidHttpHostname(parsed.hostname, candidate)
+    ) {
       return { isLink: true, href: parsed.href };
     }
   } catch {
@@ -119,14 +123,82 @@ export default function QuickLinksPage({
   const [savingEditId, setSavingEditId] = useState(null);
   const editInputRef = useRef(null);
 
+  const entriesRef = useRef([]);
+  entriesRef.current = entries;
+
   const pendingDeletesRef = useRef(new Map());
   const isMountedRef = useRef(true);
+  const fetchGenRef = useRef(0);
+  const idleTimerRef = useRef(null);
+  const authTokenRef = useRef(null);
+
+  if (currentUser && typeof localStorage !== 'undefined') {
+    const liveToken = localStorage.getItem('vaultra_token');
+    if (liveToken) authTokenRef.current = liveToken;
+  }
 
   const [copiedId, setCopiedId] = useState(null);
   const copyTimerRef = useRef(null);
 
+  const cancelIdleHydration = useCallback(() => {
+    const handle = idleTimerRef.current;
+    if (!handle) return;
+    idleTimerRef.current = null;
+    if (
+      handle.type === 'idle' &&
+      typeof window !== 'undefined' &&
+      typeof window.cancelIdleCallback === 'function'
+    ) {
+      window.cancelIdleCallback(handle.id);
+    } else {
+      clearTimeout(handle.id);
+    }
+  }, []);
+
+  const scheduleIdleHydration = useCallback(
+    (callback) => {
+      cancelIdleHydration();
+      if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+        const id = window.requestIdleCallback(
+          () => {
+            idleTimerRef.current = null;
+            callback();
+          },
+          { timeout: 1200 }
+        );
+        idleTimerRef.current = { type: 'idle', id };
+      } else {
+        const id = setTimeout(() => {
+          idleTimerRef.current = null;
+          callback();
+        }, 250);
+        idleTimerRef.current = { type: 'timeout', id };
+      }
+    },
+    [cancelIdleHydration]
+  );
+
+  const flushPendingQuickLinkDeletes = useCallback(() => {
+    const pendingMap = pendingDeletesRef.current;
+    if (pendingMap.size === 0) return;
+    const token =
+      (typeof localStorage !== 'undefined' ? localStorage.getItem('vaultra_token') : null) ||
+      authTokenRef.current;
+    for (const [id, pending] of pendingMap.entries()) {
+      clearTimeout(pending.timerId);
+      api.deleteQuickLinkKeepalive(id, token);
+    }
+    pendingMap.clear();
+  }, []);
+
   const loadEntries = useCallback(async () => {
+    const gen = ++fetchGenRef.current;
+    cancelIdleHydration();
+
     if (!currentUser) {
+      flushPendingQuickLinkDeletes();
+      authTokenRef.current = null;
+      entriesRef.current = [];
       setEntries([]);
       setTotalEntries(0);
       setHasMore(false);
@@ -139,28 +211,84 @@ export default function QuickLinksPage({
       setLoading(true);
       setError(null);
       const data = await api.getQuickLinks({ paginated: 1, limit: PAGE_SIZE, offset: 0 });
+      if (gen !== fetchGenRef.current || !isMountedRef.current) return;
+
       const pendingIds = new Set(pendingDeletesRef.current.keys());
 
       if (data && Array.isArray(data.items)) {
-        setEntries(data.items.filter((row) => !pendingIds.has(row.id)));
+        const pageEntries = data.items.filter((row) => !pendingIds.has(row.id));
+        const more = Boolean(data.hasMore);
+        entriesRef.current = pageEntries;
+        setEntries(pageEntries);
         setTotalEntries(Math.max(0, (data.total || 0) - pendingIds.size));
-        setHasMore(Boolean(data.hasMore));
+        setHasMore(more);
+
+        // One-time idle background hydration of full QuickLinks list (NEVER triggered by filterQuery typing)
+        if (more) {
+          scheduleIdleHydration(async () => {
+            if (gen !== fetchGenRef.current || !isMountedRef.current) return;
+            try {
+              const fullList = await api.getQuickLinks();
+              if (
+                gen !== fetchGenRef.current ||
+                !isMountedRef.current ||
+                !Array.isArray(fullList)
+              ) {
+                return;
+              }
+              const currentPendingIds = new Set(pendingDeletesRef.current.keys());
+              const filteredFull = fullList.filter((row) => !currentPendingIds.has(row.id));
+              const serverById = new Map(filteredFull.map((row) => [row.id, row]));
+
+              const localOnly = [];
+              const localMap = new Map();
+              for (const localEntry of entriesRef.current) {
+                if (currentPendingIds.has(localEntry.id)) continue;
+                localMap.set(localEntry.id, localEntry);
+                if (!serverById.has(localEntry.id)) {
+                  localOnly.push(localEntry);
+                }
+              }
+
+              const merged = [
+                ...localOnly,
+                ...filteredFull.map((serverEntry) => localMap.get(serverEntry.id) || serverEntry),
+              ].sort((a, b) => {
+                const timeA = a?.createdAt ? new Date(a.createdAt).getTime() : 0;
+                const timeB = b?.createdAt ? new Date(b.createdAt).getTime() : 0;
+                return (isNaN(timeB) ? 0 : timeB) - (isNaN(timeA) ? 0 : timeA);
+              });
+
+              entriesRef.current = merged;
+              setEntries(merged);
+              setTotalEntries(merged.length);
+              setHasMore(false);
+            } catch {
+              // Silent catch: user keeps page 1 + manual "Muat Lebih Banyak" button
+            }
+          });
+        }
       } else {
         const list = Array.isArray(data) ? data.filter((row) => !pendingIds.has(row.id)) : [];
+        entriesRef.current = list;
         setEntries(list);
         setTotalEntries(list.length);
         setHasMore(false);
       }
     } catch (err) {
+      if (gen !== fetchGenRef.current || !isMountedRef.current) return;
       console.error('Error fetching quick links:', err);
       setError(err.message || 'Gagal memuat catatan link dari server.');
     } finally {
-      setLoading(false);
+      if (gen === fetchGenRef.current && isMountedRef.current) {
+        setLoading(false);
+      }
     }
-  }, [currentUser]);
+  }, [cancelIdleHydration, currentUser, flushPendingQuickLinkDeletes, scheduleIdleHydration]);
 
   const loadMoreEntries = useCallback(async () => {
     if (!currentUser || loadingMore || !hasMore) return;
+    const gen = fetchGenRef.current;
     try {
       setLoadingMore(true);
       const data = await api.getQuickLinks({
@@ -168,14 +296,15 @@ export default function QuickLinksPage({
         limit: PAGE_SIZE,
         offset: entries.length,
       });
+      if (gen !== fetchGenRef.current || !isMountedRef.current) return;
       const pendingIds = new Set(pendingDeletesRef.current.keys());
       const incoming = Array.isArray(data?.items)
         ? data.items.filter((row) => !pendingIds.has(row.id))
         : [];
-      setEntries((prev) => {
-        const seen = new Set(prev.map((row) => row.id));
-        return [...prev, ...incoming.filter((row) => !seen.has(row.id))];
-      });
+      const seen = new Set(entriesRef.current.map((row) => row.id));
+      const nextEntries = [...entriesRef.current, ...incoming.filter((row) => !seen.has(row.id))];
+      entriesRef.current = nextEntries;
+      setEntries(nextEntries);
       if (typeof data?.total === 'number') {
         setTotalEntries(Math.max(0, data.total - pendingIds.size));
       }
@@ -183,7 +312,9 @@ export default function QuickLinksPage({
     } catch (err) {
       showToast?.(err?.message || 'Gagal memuat catatan lainnya', 'error');
     } finally {
-      setLoadingMore(false);
+      if (isMountedRef.current) {
+        setLoadingMore(false);
+      }
     }
   }, [currentUser, entries.length, hasMore, loadingMore, showToast]);
 
@@ -205,19 +336,15 @@ export default function QuickLinksPage({
 
   useEffect(() => {
     isMountedRef.current = true;
+    window.addEventListener('pagehide', flushPendingQuickLinkDeletes);
     return () => {
       isMountedRef.current = false;
+      window.removeEventListener('pagehide', flushPendingQuickLinkDeletes);
+      cancelIdleHydration();
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      const pendingMap = pendingDeletesRef.current;
-      if (pendingMap.size > 0) {
-        for (const [id, pending] of pendingMap.entries()) {
-          clearTimeout(pending.timerId);
-          api.deleteQuickLink(id).catch(() => {});
-        }
-        pendingMap.clear();
-      }
+      flushPendingQuickLinkDeletes();
     };
-  }, []);
+  }, [cancelIdleHydration, flushPendingQuickLinkDeletes]);
 
   useEffect(() => {
     if (editingId !== null && editInputRef.current) {
@@ -567,16 +694,38 @@ export default function QuickLinksPage({
 
       {/* Empty State */}
       {!showInitialSkeleton && !error && groupedEntries.length === 0 && (
-        <section className="rounded-2xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD5C6] dark:border-[#332B25] p-8 text-center space-y-2">
-          <p className="font-display text-base font-semibold text-[#1E1713] dark:text-[#F4F1EC]">
-            {filterQuery.trim() ? 'Tidak ada catatan yang cocok' : 'Belum ada catatan link'}
-          </p>
-          <p className="text-xs sm:text-sm text-[#5B4D42] dark:text-[#C4B9AE]">
-            {filterQuery.trim()
-              ? 'Coba kata kunci lain atau bersihkan saringan pencarian.'
-              : 'Tempel tautan atau tulis catatan singkat pada kolom di atas untuk mulai menyimpan.'}
-          </p>
-        </section>
+        <div className="space-y-4">
+          <section className="rounded-2xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD5C6] dark:border-[#332B25] p-8 text-center space-y-2">
+            <p className="font-display text-base font-semibold text-[#1E1713] dark:text-[#F4F1EC]">
+              {filterQuery.trim() ? 'Tidak ada catatan yang cocok' : 'Belum ada catatan link'}
+            </p>
+            <p className="text-xs sm:text-sm text-[#5B4D42] dark:text-[#C4B9AE]">
+              {filterQuery.trim()
+                ? 'Coba kata kunci lain atau bersihkan saringan pencarian.'
+                : 'Tempel tautan atau tulis catatan singkat pada kolom di atas untuk mulai menyimpan.'}
+            </p>
+          </section>
+
+          {hasMore && (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={loadMoreEntries}
+                disabled={loadingMore}
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FFFDF9] hover:bg-[#EFE9DF] dark:bg-[#201B18] dark:hover:bg-[#29231F] border border-[#C5B6A2] dark:border-[#463B33] text-xs sm:text-sm font-semibold text-[#1E1713] dark:text-[#F4F1EC] inline-flex items-center gap-2 transition-colors duration-100 cursor-pointer disabled:opacity-55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
+              >
+                {loadingMore ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-[#9B5B22] dark:text-[#E2B574]" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-[#9B5B22] dark:text-[#E2B574]" />
+                )}
+                <span>
+                  Muat Lebih Banyak ({entries.length} / {totalEntries})
+                </span>
+              </button>
+            </div>
+          )}
+        </div>
       )}
 
       {/* Chronologically Grouped Hairline Ledger */}

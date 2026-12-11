@@ -115,11 +115,13 @@ export default function App() {
   const [isAccountSettingsOpen, setIsAccountSettingsOpen] = useState(false);
   const [accountSettingsTab, setAccountSettingsTab] = useState('profile');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [deepLinkedItem, setDeepLinkedItem] = useState(null);
   const [toast, setToast] = useState(EMPTY_TOAST);
 
   const searchInputRef = useRef(null);
   const gChordTimerRef = useRef(null);
   const gChordActiveRef = useRef(false);
+  const closingItemIdRef = useRef(null);
 
   const showToast = useCallback((message, type = 'success', options = null) => {
     setToast({
@@ -140,6 +142,7 @@ export default function App() {
     items,
     totalItems,
     hasMore,
+    serverHasAnyPrivate,
     loading,
     loadingMore,
     error,
@@ -147,6 +150,8 @@ export default function App() {
     loadMoreItems,
     saveItem,
     deleteItem,
+    flushPendingDeletesNow,
+    purgePrivateItemsFromState,
   } = useVaultItems({ showToast });
 
   const handleSortChange = useCallback((nextSort) => {
@@ -170,6 +175,26 @@ export default function App() {
   // Initial Auth & Items Fetch
   useEffect(() => {
     const savedUser = api.getCurrentUser();
+    if (savedUser?.isInitial && savedUser?.role === 'admin') {
+      setCurrentUser(savedUser);
+      startTransition(() => navigate('login', null, { replace: true }));
+      api
+        .getMe()
+        .then((user) => {
+          setCurrentUser(user);
+          if (!(user.isInitial && user.role === 'admin')) {
+            loadItems();
+          }
+        })
+        .catch(() => {
+          api.logout();
+          setCurrentUser(null);
+          purgePrivateItemsFromState();
+          loadItems();
+        });
+      return;
+    }
+
     if (savedUser) {
       setCurrentUser(savedUser);
       api
@@ -177,31 +202,39 @@ export default function App() {
         .then((user) => {
           setCurrentUser(user);
           if (user.isInitial && user.role === 'admin') {
+            purgePrivateItemsFromState();
             startTransition(() => navigate('login', null, { replace: true }));
           }
         })
         .catch(() => {
           api.logout();
           setCurrentUser(null);
+          purgePrivateItemsFromState();
+          loadItems();
         });
     }
     loadItems();
-  }, [loadItems, navigate]);
+  }, [loadItems, navigate, purgePrivateItemsFromState]);
 
   // Listen to 401 session expiry
   useEffect(() => {
     const handleUnauthorized = () => {
       api.logout();
+      purgePrivateItemsFromState();
+      setDeepLinkedItem((prev) => (prev?.isPrivate ? null : prev));
       startTransition(() => {
         setCurrentUser(null);
         setPrivacyFilter('all');
+        if (currentView === 'admin') {
+          navigate('dashboard', null, { replace: true });
+        }
       });
       showToast('Sesi login telah berakhir. Silakan masuk kembali.', 'error');
       loadItems();
     };
     window.addEventListener('vaultra:unauthorized', handleUnauthorized);
     return () => window.removeEventListener('vaultra:unauthorized', handleUnauthorized);
-  }, [loadItems, showToast]);
+  }, [currentView, loadItems, navigate, purgePrivateItemsFromState, showToast]);
 
   const handleNavigateView = useCallback(
     (view) => {
@@ -218,8 +251,13 @@ export default function App() {
 
   const handleNavigateDashboard = useCallback(() => {
     clearActionToast();
+    if (!api.getCurrentUser() && currentUser) {
+      setCurrentUser(null);
+      purgePrivateItemsFromState();
+      loadItems();
+    }
     startTransition(() => navigate('dashboard'));
-  }, [clearActionToast, navigate]);
+  }, [clearActionToast, currentUser, loadItems, navigate, purgePrivateItemsFromState]);
 
   const handleLoginSuccess = (user, meta = null) => {
     startTransition(() => {
@@ -236,7 +274,10 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    flushPendingDeletesNow();
     api.logout();
+    purgePrivateItemsFromState();
+    setDeepLinkedItem((prev) => (prev?.isPrivate ? null : prev));
     startTransition(() => {
       setCurrentUser(null);
       setPrivacyFilter('all');
@@ -261,9 +302,19 @@ export default function App() {
     [currentUser]
   );
 
-  const handleUserUpdated = useCallback((updatedUser) => {
-    if (updatedUser) setCurrentUser(updatedUser);
-  }, []);
+  const handleUserUpdated = useCallback(
+    (updatedUser) => {
+      if (!updatedUser) return;
+      setCurrentUser(updatedUser);
+      setDeepLinkedItem((prev) =>
+        prev && prev.ownerId != null && prev.ownerId === updatedUser.id
+          ? { ...prev, creator: updatedUser.name || updatedUser.username }
+          : prev
+      );
+      loadItems();
+    },
+    [loadItems]
+  );
 
   const handleImportItems = useCallback(
     async (parsedItems, guestCreator = '') => {
@@ -271,26 +322,43 @@ export default function App() {
         return { importedCount: 0, failedCount: 0 };
       }
 
+      const resolvedGuestCreator = String(guestCreator || parsedItems[0]?.creator || '').trim();
+      const batchPayload = parsedItems.map((it) => {
+        const isPrivate = Boolean(currentUser && it.isPrivate);
+        const payload = {
+          title: it.title,
+          url: it.url,
+          isPrivate,
+          sharedWith: isPrivate ? it.sharedWith || null : null,
+          sourceEmail: it.sourceEmail || null,
+        };
+        if (!currentUser) {
+          payload.creator = it.creator || resolvedGuestCreator;
+        }
+        return payload;
+      });
+
       let importedCount = 0;
       let failedCount = 0;
 
-      for (const it of parsedItems) {
-        try {
-          const isPrivate = Boolean(currentUser && it.isPrivate);
-          const payload = {
-            title: it.title,
-            url: it.url,
-            isPrivate,
-            sharedWith: isPrivate ? it.sharedWith || null : null,
-            sourceEmail: it.sourceEmail || null,
-          };
-          if (!currentUser) {
-            payload.creator = it.creator || guestCreator;
+      try {
+        const res = await api.importItems(batchPayload, resolvedGuestCreator);
+        importedCount =
+          typeof res?.importedCount === 'number' ? res.importedCount : batchPayload.length;
+        failedCount = typeof res?.failedCount === 'number' ? res.failedCount : 0;
+      } catch (batchErr) {
+        if (batchErr?.status === 404) {
+          for (const payload of batchPayload) {
+            try {
+              await api.createItem(payload);
+              importedCount += 1;
+            } catch {
+              failedCount += 1;
+            }
           }
-          await api.createItem(payload);
-          importedCount += 1;
-        } catch {
-          failedCount += 1;
+        } else {
+          showToast(batchErr?.message || 'Gagal mengimpor tautan ke brankas', 'error');
+          throw batchErr;
         }
       }
 
@@ -370,25 +438,112 @@ export default function App() {
   const handleSelectItem = useCallback(
     (clickedItem) => {
       if (!clickedItem?.id) return;
+      closingItemIdRef.current = null;
       navigate('dashboard', clickedItem.id);
     },
     [navigate]
   );
 
   const handleCloseDetailModal = useCallback(() => {
+    closingItemIdRef.current = route.itemId;
+    setDeepLinkedItem(null);
     goBackOr('dashboard');
-  }, [goBackOr]);
+  }, [goBackOr, route.itemId]);
 
   const handleStartEdit = (item) => {
+    closingItemIdRef.current = route.itemId;
+    setDeepLinkedItem(null);
     navigate('dashboard', null, { replace: true });
     setEditingItem(item);
     setIsModalOpen(true);
   };
 
-  const selectedItemForPopup = useMemo(() => {
+  const localMatchedItem = useMemo(() => {
     if (route.itemId == null) return null;
     return items.find((it) => it.id === route.itemId) || null;
   }, [items, route.itemId]);
+
+  // Direct /item/:id deep-link fallback when item is outside currently loaded page
+  useEffect(() => {
+    if (route.itemId == null) {
+      closingItemIdRef.current = null;
+      setDeepLinkedItem(null);
+      return;
+    }
+
+    if (closingItemIdRef.current != null && closingItemIdRef.current !== route.itemId) {
+      closingItemIdRef.current = null;
+    }
+
+    if (
+      localMatchedItem ||
+      closingItemIdRef.current === route.itemId ||
+      currentView === 'login' ||
+      (currentUser?.isInitial && currentUser?.role === 'admin')
+    ) {
+      return;
+    }
+
+    if (deepLinkedItem?.id === route.itemId) {
+      return;
+    }
+
+    let cancelled = false;
+    api
+      .getItemById(route.itemId)
+      .then((fetched) => {
+        if (!cancelled && fetched && typeof fetched === 'object') {
+          setDeepLinkedItem(fetched);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setDeepLinkedItem(null);
+        if (err?.status === 403 || err?.status === 404) {
+          showToast(
+            err?.message || 'Tautan tidak ditemukan atau Anda tidak memiliki akses.',
+            'error'
+          );
+          navigate('dashboard', null, { replace: true });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    currentUser,
+    currentView,
+    deepLinkedItem?.id,
+    localMatchedItem,
+    navigate,
+    route.itemId,
+    showToast,
+  ]);
+
+  const selectedItemForPopup =
+    localMatchedItem || (deepLinkedItem?.id === route.itemId ? deepLinkedItem : null);
+
+  const handleSaveItemModal = useCallback(
+    async (formData, id) => {
+      const saved = await saveItem(formData, id);
+      if (saved && id && deepLinkedItem?.id === id) {
+        setDeepLinkedItem(saved);
+      }
+      return saved;
+    },
+    [deepLinkedItem?.id, saveItem]
+  );
+
+  const handleDeleteDetailItem = useCallback(
+    (id) => {
+      closingItemIdRef.current = id;
+      const fallback = selectedItemForPopup?.id === id ? selectedItemForPopup : null;
+      setDeepLinkedItem(null);
+      deleteItem(id, fallback);
+    },
+    [deleteItem, selectedItemForPopup]
+  );
 
   // Global Keyboard Shortcuts ('Ctrl+K', '/', 'n', 'g b', 'g c', '?')
   useEffect(() => {
@@ -523,7 +678,10 @@ export default function App() {
     showToast,
   ]);
 
-  const hasPrivateItems = useMemo(() => items.some((it) => Boolean(it.isPrivate)), [items]);
+  const hasPrivateItems = useMemo(
+    () => Boolean(serverHasAnyPrivate || items.some((it) => Boolean(it.isPrivate))),
+    [items, serverHasAnyPrivate]
+  );
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -786,7 +944,7 @@ export default function App() {
                 setIsModalOpen(false);
                 setEditingItem(null);
               }}
-              onSubmit={saveItem}
+              onSubmit={handleSaveItemModal}
             />
           </Suspense>
         </ErrorBoundary>
@@ -801,7 +959,7 @@ export default function App() {
               currentUser={currentUser}
               onClose={handleCloseDetailModal}
               onEdit={handleStartEdit}
-              onDelete={deleteItem}
+              onDelete={handleDeleteDetailItem}
               onError={(msg) => showToast(msg, 'error')}
             />
           </Suspense>
@@ -824,6 +982,7 @@ export default function App() {
               onClose={() => setIsAccountSettingsOpen(false)}
               currentUser={currentUser}
               items={items}
+              totalItems={totalItems}
               onUserUpdated={handleUserUpdated}
               onImportItems={handleImportItems}
               showToast={showToast}

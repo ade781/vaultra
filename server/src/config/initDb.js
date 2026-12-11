@@ -3,6 +3,18 @@ const prisma = require('../prisma');
 let isInitialized = false;
 let initPromise = null;
 
+async function ensureInitialSeedAdmin() {
+  const adminCount = await prisma.user.count({ where: { role: 'admin' } });
+  if (adminCount === 0) {
+    await prisma.$executeRawUnsafe(`
+      INSERT INTO "User" ("username", "password", "name", "role", "isInitial")
+      VALUES ('admin', '$2b$10$MBwPC9BT/J6T9bJfEfUcNu4.3k5Aegp5ra4Fd7OKbQzyPwgyeOPbS', 'Administrator (Seed)', 'admin', true)
+      ON CONFLICT ("username") DO NOTHING;
+    `);
+    console.log('Automated seed admin created successfully');
+  }
+}
+
 async function ensureTablesExist() {
   if (isInitialized) return;
   if (initPromise) return initPromise;
@@ -33,6 +45,7 @@ async function ensureTablesExist() {
         schemaCheck.hasItemOwnerId &&
         schemaCheck.hasQuickLinkUserId
       ) {
+        await ensureInitialSeedAdmin();
         isInitialized = true;
         return;
       }
@@ -110,15 +123,7 @@ async function ensureTablesExist() {
       }
 
       // 5. Ensure seed admin exists if zero admins exist
-      const adminCount = await prisma.user.count({ where: { role: 'admin' } });
-      if (adminCount === 0) {
-        await prisma.$executeRawUnsafe(`
-          INSERT INTO "User" ("username", "password", "name", "role", "isInitial")
-          VALUES ('admin', '$2b$10$MBwPC9BT/J6T9bJfEfUcNu4.3k5Aegp5ra4Fd7OKbQzyPwgyeOPbS', 'Administrator (Seed)', 'admin', true)
-          ON CONFLICT ("username") DO NOTHING;
-        `);
-        console.log('Automated seed admin created successfully');
-      }
+      await ensureInitialSeedAdmin();
 
       isInitialized = true;
     } catch (err) {
@@ -132,4 +137,4 @@ async function ensureTablesExist() {
   return initPromise;
 }
 
-module.exports = { ensureTablesExist };
+module.exports = { ensureTablesExist, ensureInitialSeedAdmin };

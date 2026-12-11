@@ -18,14 +18,31 @@ import {
 import * as api from '../../services/api';
 import WoodcraftLoader from './WoodcraftLoader';
 import { exportVaultAsJson, parseBackupFile } from '../../utils/vaultBackup';
-import { normalizeAndValidateUrl, formatDisplayUrl } from '../../utils/urlValidation';
+import { normalizeUrlForComparison, formatDisplayUrl } from '../../utils/urlValidation';
 import { WOOD_MEDIA } from '../../utils/woodTextures';
+
+function buildExistingUrlSet(itemList) {
+  const set = new Set();
+  if (!Array.isArray(itemList)) return set;
+  for (const item of itemList) {
+    if (!item?.url) continue;
+    const normalized = normalizeUrlForComparison(item.url);
+    if (normalized) {
+      set.add(normalized);
+    } else {
+      const rawTrimmed = String(item.url).trim();
+      if (rawTrimmed) set.add(rawTrimmed);
+    }
+  }
+  return set;
+}
 
 export default function AccountSettingsModal({
   isOpen,
   onClose,
   currentUser = null,
   items = [],
+  totalItems = null,
   onUserUpdated,
   onImportItems,
   showToast,
@@ -52,6 +69,7 @@ export default function AccountSettingsModal({
   const [importError, setImportError] = useState('');
   const [importSuccess, setImportSuccess] = useState('');
   const [importing, setImporting] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [guestCreator, setGuestCreator] = useState('');
 
   const dialogRef = useRef(null);
@@ -59,20 +77,7 @@ export default function AccountSettingsModal({
   const nameInputRef = useRef(null);
   const fileInputRef = useRef(null);
 
-  const existingUrlSet = useMemo(() => {
-    const set = new Set();
-    if (!Array.isArray(items)) return set;
-    for (const item of items) {
-      if (!item?.url) continue;
-      const rawLower = String(item.url).trim().toLowerCase();
-      if (rawLower) set.add(rawLower);
-      const checked = normalizeAndValidateUrl(item.url);
-      if (checked.valid && checked.value) {
-        set.add(checked.value.toLowerCase());
-      }
-    }
-    return set;
-  }, [items]);
+  const existingUrlSet = useMemo(() => buildExistingUrlSet(items), [items]);
 
   useEffect(() => {
     if (isOpen) {
@@ -115,6 +120,7 @@ export default function AccountSettingsModal({
     setImportError('');
     setImportSuccess('');
     setImporting(false);
+    setExporting(false);
     setGuestCreator('');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -226,12 +232,18 @@ export default function AccountSettingsModal({
     }
   };
 
-  const handleExportJson = () => {
+  const handleExportJson = async () => {
+    if (exporting) return;
     try {
-      exportVaultAsJson(items, currentUser);
-      showToast?.(`Backup ${items.length} tautan berhasil diunduh.`, 'success');
+      setExporting(true);
+      const allItems = await api.getItems().catch(() => items);
+      const completeItems = Array.isArray(allItems) ? allItems : items;
+      exportVaultAsJson(completeItems, currentUser);
+      showToast?.(`Backup ${completeItems.length} tautan berhasil diunduh.`, 'success');
     } catch {
       showToast?.('Gagal mengekspor file backup.', 'error');
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -249,14 +261,22 @@ export default function AccountSettingsModal({
     setImportFileName(file.name);
 
     try {
-      const text = await file.text();
+      const [text, allItems] = await Promise.all([
+        file.text(),
+        api.getItems().catch(() => items),
+      ]);
+      const completeItems = Array.isArray(allItems) ? allItems : items;
+      const completeUrlSet =
+        completeItems === items ? existingUrlSet : buildExistingUrlSet(completeItems);
+
       const parsed = parseBackupFile(text, file.name);
       const newItems = [];
       let duplicateCount = 0;
 
       for (const candidate of parsed.items) {
-        const key = String(candidate.url || '').trim().toLowerCase();
-        if (existingUrlSet.has(key)) {
+        const key =
+          normalizeUrlForComparison(candidate.url) || String(candidate.url || '').trim();
+        if (key && completeUrlSet.has(key)) {
           duplicateCount += 1;
         } else {
           newItems.push(candidate);
@@ -311,8 +331,10 @@ export default function AccountSettingsModal({
 
     try {
       setImporting(true);
-      await onImportItems(preparedItems);
-      setImportSuccess(`${preparedItems.length} tautan berhasil diimpor ke brankas.`);
+      const result = await onImportItems(preparedItems, resolvedGuestName);
+      const importedCount =
+        typeof result?.importedCount === 'number' ? result.importedCount : preparedItems.length;
+      setImportSuccess(`${importedCount} tautan berhasil diimpor ke brankas.`);
       setImportPreview(null);
       setImportFileName('');
       if (fileInputRef.current) {
@@ -325,7 +347,10 @@ export default function AccountSettingsModal({
     }
   };
 
-  const itemCount = Array.isArray(items) ? items.length : 0;
+  const itemCount = Math.max(
+    Array.isArray(items) ? items.length : 0,
+    typeof totalItems === 'number' ? totalItems : 0
+  );
 
   return (
     <div
@@ -523,7 +548,7 @@ export default function AccountSettingsModal({
                   id="account-display-name"
                   ref={nameInputRef}
                   type="text"
-                  maxLength={80}
+                  maxLength={60}
                   required
                   value={name}
                   onChange={(e) => {
@@ -697,11 +722,11 @@ export default function AccountSettingsModal({
                   <button
                     type="button"
                     onClick={handleExportJson}
-                    disabled={itemCount === 0}
+                    disabled={itemCount === 0 || exporting}
                     className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#E7EFF7] hover:bg-[#345C84] text-[#345C84] hover:text-[#FFFFFF] border border-[#C4D6E8] hover:border-[#345C84] dark:bg-[#1A2532] dark:hover:bg-[#7AA7D4] dark:text-[#7AA7D4] dark:hover:text-[#14110F] dark:border-[#2E435A] dark:hover:border-[#7AA7D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Download className="w-4 h-4" />
-                    <span>Unduh Backup (.json)</span>
+                    <span>{exporting ? 'Menyiapkan Backup...' : 'Unduh Backup (.json)'}</span>
                   </button>
                 </div>
               </section>

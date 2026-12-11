@@ -162,12 +162,38 @@ export default function DashboardView({
 
       {/* Empty State */}
       {!showInitialSkeleton && !error && filteredItems.length === 0 && (
-        <EmptyState
-          mode={emptyStateMode}
-          searchQuery={searchQuery}
-          onResetFilter={onResetFilters}
-          onOpenAddModal={() => onOpenAddModal(null)}
-        />
+        <div className="space-y-4">
+          <EmptyState
+            mode={emptyStateMode}
+            searchQuery={searchQuery}
+            onResetFilter={onResetFilters}
+            onOpenAddModal={() => onOpenAddModal(null)}
+          />
+          {hasMore && (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={onLoadMore}
+                disabled={loadingMore}
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FFFDF9] hover:bg-[#EFE9DF] dark:bg-[#201B18] dark:hover:bg-[#29231F] border border-[#C5B6A2] dark:border-[#463B33] text-xs sm:text-sm font-semibold text-[#1E1713] dark:text-[#F4F1EC] inline-flex items-center gap-2 transition-colors duration-100 cursor-pointer disabled:opacity-55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
+              >
+                {loadingMore ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin text-[#9B5B22] dark:text-[#E2B574]" />
+                    <span>Memuat tautan lainnya...</span>
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="w-4 h-4 text-[#9B5B22] dark:text-[#E2B574]" />
+                    <span>
+                      Muat Lebih Banyak ({items.length} / {totalItems})
+                    </span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </div>
       )}
 
       {/* Links Grid or Compact List */}
