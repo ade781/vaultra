@@ -24,6 +24,7 @@ import { copyToClipboardSafe } from '../../utils/clipboardHelper';
 import { getSafeHref } from '../../utils/urlValidation';
 import { getDomainMeta } from '../../utils/linkHelpers';
 import { WOOD_MEDIA, getWoodPlank } from '../../utils/woodTextures';
+import WoodcraftPopupFrame from './WoodcraftPopupFrame';
 
 const MAX_QR_URL_LENGTH = 1800;
 
@@ -74,6 +75,7 @@ export default function ItemDetailModal({
   onEdit,
   onDelete,
   onError,
+  cardStyleNum = '01',
 }) {
   const [copiedKey, setCopiedKey] = useState(null);
   const [showMobileQr, setShowMobileQr] = useState(false);
@@ -197,26 +199,40 @@ export default function ItemDetailModal({
     onClose();
   };
 
+  const closeButtonElement = (
+    <button
+      ref={closeBtnRef}
+      type="button"
+      onClick={onClose}
+      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] dark:hover:bg-[#29231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer relative z-10 shrink-0"
+      aria-label="Tutup jendela detail"
+    >
+      <X className="w-5 h-5" />
+    </button>
+  );
+
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#1E1713]/55 dark:bg-[#0A0806]/78 overflow-y-auto transition-opacity duration-200 ${
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#1F140D]/65 dark:bg-[#0A0503]/78 overflow-y-auto transition-opacity duration-200 ${
         isVisible ? 'opacity-100' : 'opacity-0'
       }`}
-      onClick={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="item-detail-title"
-        className={`w-full max-w-2xl bg-[#FFFDF9] dark:bg-[#201B18] border-t sm:border border-[#DFD5C6] dark:border-[#332B25] shadow-2xl dark:shadow-[inset_0_1px_0_rgba(242,212,166,0.12),0_24px_48px_-12px_rgba(0,0,0,0.85)] overflow-hidden fixed bottom-0 inset-x-0 rounded-t-3xl max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:rounded-3xl sm:max-h-[90vh] flex flex-col transition-[opacity,transform] duration-200 ${
+      <WoodcraftPopupFrame
+        styleNum={cardStyleNum}
+        dialogRef={dialogRef}
+        ariaLabelledBy="item-detail-title"
+        closeButton={closeButtonElement}
+        className={`w-full max-w-2xl fixed bottom-0 inset-x-0 max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:max-h-[90vh] flex flex-col transition-[opacity,transform] duration-200 ${
           isVisible
             ? 'scale-100 opacity-100 translate-y-0'
             : 'scale-[0.98] opacity-0 translate-y-4 sm:translate-y-2'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative px-5 sm:px-6 pt-5 pb-4 bg-[#FAF6EF] dark:bg-[#171311] border-b border-[#DFD5C6] dark:border-[#332B25] flex items-center justify-between gap-3 overflow-hidden shrink-0">
+        <div className="relative px-5 sm:px-6 pr-16 sm:pr-16 pt-5 pb-4 bg-[#FAF6EF] dark:bg-[#171311] border-b border-[#DFD5C6] dark:border-[#332B25] flex items-center justify-between gap-3 overflow-hidden shrink-0">
           <div
             aria-hidden="true"
             className="absolute top-0 left-0 right-0 h-1.5 pointer-events-none opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -254,16 +270,6 @@ export default function ItemDetailModal({
               </span>
             </div>
           </div>
-
-          <button
-            ref={closeBtnRef}
-            type="button"
-            onClick={onClose}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] dark:hover:bg-[#29231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer relative z-10 shrink-0"
-            aria-label="Tutup jendela detail"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
 
         <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain space-y-5 flex-1">
@@ -525,7 +531,7 @@ export default function ItemDetailModal({
             </>
           )}
         </div>
-      </div>
+      </WoodcraftPopupFrame>
     </div>
   );
 }

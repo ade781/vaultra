@@ -12,6 +12,8 @@ import { copyToClipboardSafe } from '../../utils/clipboardHelper';
 import { getSafeHref, formatDisplayUrl } from '../../utils/urlValidation';
 import { getDomainMeta, HighlightText } from '../../utils/linkHelpers';
 import { getWoodPlank } from '../../utils/woodTextures';
+import { WOOD_TEXTURE_CSS_VARS } from '../../utils/cardRotation';
+import WoodcraftCardFrame from './WoodcraftCardFrame';
 
 function parseSharedUsers(raw) {
   if (!raw) return [];
@@ -43,6 +45,7 @@ const ItemCard = React.memo(function ItemCard({
   onNotify = null,
   variant = 'grid',
   searchQuery = '',
+  cardStyleNum = '01',
 }) {
   const [copiedKey, setCopiedKey] = useState(null);
   const copyTimerRef = useRef(null);
@@ -84,7 +87,10 @@ const ItemCard = React.memo(function ItemCard({
 
   if (variant === 'list') {
     return (
-      <article className="group relative flex items-stretch rounded-xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD5C6] dark:border-[#332B25] hover:border-[#9B5B22]/60 dark:hover:border-[#E2B574]/55 focus-within:ring-2 focus-within:ring-[#9B5B22] dark:focus-within:ring-[#E2B574] focus-within:ring-offset-2 focus-within:ring-offset-[#F3EEE6] dark:focus-within:ring-offset-[#14110F] shadow-[0_2px_8px_-3px_rgba(31,20,13,0.06)] dark:shadow-[inset_0_1px_0_rgba(242,212,166,0.12),0_14px_30px_-10px_rgba(0,0,0,0.75)] hover:shadow-[0_6px_18px_-8px_rgba(31,20,13,0.12)] dark:hover:shadow-[inset_0_1px_0_rgba(242,212,166,0.16),0_16px_34px_-10px_rgba(0,0,0,0.82)] transition-[box-shadow,border-color] duration-150 overflow-hidden">
+      <article
+        style={WOOD_TEXTURE_CSS_VARS}
+        className={`vc-list-${cardStyleNum} group relative flex items-stretch rounded-xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD5C6] dark:border-[#332B25] hover:border-[#9B5B22]/60 dark:hover:border-[#E2B574]/55 focus-within:ring-2 focus-within:ring-[#9B5B22] dark:focus-within:ring-[#E2B574] focus-within:ring-offset-2 focus-within:ring-offset-[#F3EEE6] dark:focus-within:ring-offset-[#14110F] shadow-[0_2px_8px_-3px_rgba(31,20,13,0.06)] dark:shadow-[inset_0_1px_0_rgba(242,212,166,0.12),0_14px_30px_-10px_rgba(0,0,0,0.75)] hover:shadow-[0_6px_18px_-8px_rgba(31,20,13,0.12)] dark:hover:shadow-[inset_0_1px_0_rgba(242,212,166,0.16),0_16px_34px_-10px_rgba(0,0,0,0.82)] transition-[box-shadow,border-color] duration-150 overflow-hidden`}
+      >
         <span
           aria-hidden="true"
           className="w-1.5 self-stretch shrink-0 border-r border-black/10 dark:border-[#E2B574]/20"
@@ -182,9 +188,9 @@ const ItemCard = React.memo(function ItemCard({
   }
 
   return (
-    <article className="group relative flex flex-col justify-between rounded-2xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD5C6] dark:border-[#332B25] hover:border-[#9B5B22]/60 dark:hover:border-[#E2B574]/55 focus-within:ring-2 focus-within:ring-[#9B5B22] dark:focus-within:ring-[#E2B574] focus-within:ring-offset-2 focus-within:ring-offset-[#F3EEE6] dark:focus-within:ring-offset-[#14110F] focus-within:border-[#9B5B22] dark:focus-within:border-[#E2B574] shadow-[0_2px_10px_-3px_rgba(31,20,13,0.06)] dark:shadow-[inset_0_1px_0_rgba(242,212,166,0.12),0_14px_30px_-10px_rgba(0,0,0,0.75)] hover:shadow-[0_10px_24px_-10px_rgba(31,20,13,0.14)] dark:hover:shadow-[inset_0_1px_0_rgba(242,212,166,0.16),0_16px_34px_-10px_rgba(0,0,0,0.82)] hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 overflow-hidden">
+    <WoodcraftCardFrame styleNum={cardStyleNum}>
       {/* Card Body */}
-      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
+      <div className="group relative p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
         <div>
           <div className="flex items-start justify-between gap-2.5">
             <div className="flex items-stretch gap-2.5 min-w-0">
@@ -303,7 +309,7 @@ const ItemCard = React.memo(function ItemCard({
           </div>
         </div>
       </div>
-    </article>
+    </WoodcraftCardFrame>
   );
 });
 

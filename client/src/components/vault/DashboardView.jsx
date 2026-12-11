@@ -30,6 +30,7 @@ export default function DashboardView({
   onOpenAddModal,
   onSelectItem,
   onNotify,
+  cardStyleNum = '01',
 }) {
   const showInitialSkeleton = loading && items.length === 0;
   const isRefreshing = loading && items.length > 0;
@@ -214,6 +215,7 @@ export default function DashboardView({
                 searchQuery={searchQuery}
                 onNotify={onNotify}
                 onClick={onSelectItem}
+                cardStyleNum={cardStyleNum}
               />
             ))}
           </div>

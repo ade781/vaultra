@@ -28,6 +28,7 @@ import {
 } from './utils/linkHelpers';
 import { copyToClipboardSafe } from './utils/clipboardHelper';
 import { WOOD_MEDIA } from './utils/woodTextures';
+import { getCardStyleForBucket } from './utils/cardRotation';
 import lazyWithRetry from './utils/lazyWithRetry';
 
 const LoginPage = lazyWithRetry(() => import('./components/auth/LoginPage'), 'LoginPage');
@@ -89,7 +90,11 @@ export default function App() {
   const { route, navigate, goBackOr } = useAppRoute();
   const currentView = route.view;
   const { theme, toggleTheme } = useTheme();
-  const { backdrops } = useWoodBackdrop();
+  const { minuteBucket, backdrops } = useWoodBackdrop();
+  const activeCardStyle = useMemo(
+    () => getCardStyleForBucket(minuteBucket),
+    [minuteBucket]
+  );
 
   const [currentUser, setCurrentUser] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -842,6 +847,7 @@ export default function App() {
               onOpenAddModal={handleOpenAddModal}
               onSelectItem={handleSelectItem}
               onNotify={showToast}
+              cardStyleNum={activeCardStyle.num}
             />
           )}
 
@@ -944,6 +950,7 @@ export default function App() {
               onEdit={handleStartEdit}
               onDelete={handleDeleteDetailItem}
               onError={(msg) => showToast(msg, 'error')}
+              cardStyleNum={activeCardStyle.num}
             />
           </Suspense>
         </ErrorBoundary>

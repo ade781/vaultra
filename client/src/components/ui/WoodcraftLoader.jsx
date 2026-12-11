@@ -227,17 +227,14 @@ export default function WoodcraftLoader({
           />
         </div>
 
-        {/* Loading Copy & Active Minute Woodcraft Caption */}
-        <div className="space-y-1 min-w-0">
+        {/* Loading Copy */}
+        <div className="min-w-0">
           <p
             className={`font-semibold text-[#1E1713] dark:text-[#F4F1EC] leading-snug ${
               isCompact ? 'text-xs' : 'text-sm'
             }`}
           >
             {label}
-          </p>
-          <p className="font-mono text-[11px] text-[#746457] dark:text-[#968B81] truncate">
-            #{activeEntry.num} · {activeEntry.title}
           </p>
         </div>
       </div>

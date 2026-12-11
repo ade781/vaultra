@@ -74,6 +74,21 @@ async function run() {
   assert.equal(surfaceNextMinute.dashboardDark, (surfaceAtBucket0.dashboardDark + 1) % 52);
   assert.equal(surfaceNextMinute.dashboardLight, (surfaceAtBucket0.dashboardLight + 1) % 3);
 
+  // 2c. 1-minute Woodcraft Card & Popup style rotation (10 models: 01..10)
+  for (let step = 0; step < 25; step += 1) {
+    const startOfMinute = baseAlignedEpoch + step * 60_000;
+    const endOfMinute = startOfMinute + 59_999;
+    const startBucket = getServerMinuteBucket(startOfMinute);
+    const endBucket = getServerMinuteBucket(endOfMinute);
+    assert.equal(startBucket, endBucket);
+
+    const cardIdx = ((startBucket % 10) + 10) % 10;
+    const expectedIdx = step % 10;
+    assert.equal(cardIdx, expectedIdx);
+    const cardStyleNum = String(cardIdx + 1).padStart(2, '0');
+    assert.equal(cardStyleNum, String(expectedIdx + 1).padStart(2, '0'));
+  }
+
   // 3. Positive and negative server offsets
   __resetServerTimeForTests();
   let notifications = 0;
