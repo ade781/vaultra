@@ -1,12 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { API_BASE_URL } from '../../services/api';
+import { LOADER_CATALOG } from '../../woodcraft/loaderCatalog.js';
 import {
-  LOADER_CATALOG,
-  getActiveLoaderIndex,
+  getServerMinuteBucket,
   getMsUntilNextServerMinute,
-  ensureServerTimeSync,
-  subscribeServerTime,
-} from '../../utils/serverTime';
+} from '../../woodcraft/clock.js';
+import { createBucketStore } from '../../woodcraft/scheduler.js';
 
 const SIZE_MAP = {
   sm: 88,
@@ -47,58 +45,17 @@ function cloneLottieJson(data) {
   return JSON.parse(JSON.stringify(data));
 }
 
+const loaderCatalogStore = createBucketStore({
+  getBucket: getServerMinuteBucket,
+  getMsUntilNext: getMsUntilNextServerMinute,
+  buildState: (bucket) => {
+    const idx = ((bucket % LOADER_CATALOG.length) + LOADER_CATALOG.length) % LOADER_CATALOG.length;
+    return LOADER_CATALOG[idx] || LOADER_CATALOG[0];
+  },
+});
+
 export function useServerMinuteLoader() {
-  const [activeIndex, setActiveIndex] = useState(() => getActiveLoaderIndex());
-
-  useEffect(() => {
-    let timerId = null;
-    let isMounted = true;
-
-    const syncAndSchedule = () => {
-      if (!isMounted) return;
-      if (timerId !== null) {
-        clearTimeout(timerId);
-        timerId = null;
-      }
-
-      const nextIdx = getActiveLoaderIndex();
-      setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx));
-
-      const delayMs = getMsUntilNextServerMinute();
-      timerId = setTimeout(syncAndSchedule, delayMs);
-    };
-
-    ensureServerTimeSync(API_BASE_URL).then(() => {
-      syncAndSchedule();
-    });
-
-    syncAndSchedule();
-
-    const unsubscribe = subscribeServerTime(() => {
-      syncAndSchedule();
-    });
-
-    const handleVisibilityChange = () => {
-      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
-        syncAndSchedule();
-      }
-    };
-
-    if (typeof document !== 'undefined') {
-      document.addEventListener('visibilitychange', handleVisibilityChange);
-    }
-
-    return () => {
-      isMounted = false;
-      if (timerId !== null) clearTimeout(timerId);
-      unsubscribe();
-      if (typeof document !== 'undefined') {
-        document.removeEventListener('visibilitychange', handleVisibilityChange);
-      }
-    };
-  }, []);
-
-  return LOADER_CATALOG[activeIndex] || LOADER_CATALOG[0];
+  return loaderCatalogStore.useStore();
 }
 
 export default function WoodcraftLoader({

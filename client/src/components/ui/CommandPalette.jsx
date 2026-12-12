@@ -18,6 +18,7 @@ import {
 import { getDomainMeta, HighlightText } from '../../utils/linkHelpers';
 import { formatDisplayUrl } from '../../utils/urlValidation';
 import { copyToClipboardSafe } from '../../utils/clipboardHelper';
+import { useModalBehavior } from '../../hooks/useModalBehavior';
 import { WOOD_MEDIA } from '../../utils/woodTextures';
 
 const MAX_LINK_RESULTS = 8;
@@ -41,9 +42,12 @@ export default function CommandPalette({
   const [activeIndex, setActiveIndex] = useState(0);
   const [copiedId, setCopiedId] = useState(null);
 
+  const dialogRef = useRef(null);
   const inputRef = useRef(null);
   const listRef = useRef(null);
   const copyTimerRef = useRef(null);
+
+  useModalBehavior({ isOpen, onClose, containerRef: dialogRef });
 
   useEffect(() => {
     return () => {
@@ -57,16 +61,12 @@ export default function CommandPalette({
     setActiveIndex(0);
     setCopiedId(null);
 
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     const frame = requestAnimationFrame(() => {
       inputRef.current?.focus();
     });
 
     return () => {
       cancelAnimationFrame(frame);
-      document.body.style.overflow = originalOverflow;
     };
   }, [isOpen]);
 
@@ -227,12 +227,6 @@ export default function CommandPalette({
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose?.();
-        return;
-      }
-
       if (flatEntries.length === 0) return;
 
       if (e.key === 'ArrowDown') {
@@ -280,6 +274,7 @@ export default function CommandPalette({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Command Palette Vaultra"

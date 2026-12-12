@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
+const adminUserController = require('../controllers/adminUserController');
 const {
   requireAuth,
   requireAuthAllowInitial,
@@ -23,8 +24,8 @@ router.post(
 );
 
 // Admin User Management
-router.post('/users', writeRateLimit, requireAuth, requireAdmin, authController.createUserByAdmin);
-router.patch('/users/:id/password', writeRateLimit, requireAuth, requireAdmin, authController.resetUserPasswordByAdmin);
-router.delete('/users/:id', writeRateLimit, requireAuth, requireAdmin, authController.deleteUserByAdmin);
+router.post('/users', writeRateLimit, requireAuth, requireAdmin, adminUserController.createUserByAdmin);
+router.patch('/users/:id/password', writeRateLimit, requireAuth, requireAdmin, adminUserController.resetUserPasswordByAdmin);
+router.delete('/users/:id', writeRateLimit, requireAuth, requireAdmin, adminUserController.deleteUserByAdmin);
 
 module.exports = router;

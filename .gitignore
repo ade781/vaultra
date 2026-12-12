@@ -40,8 +40,5 @@ coverage/
 # Vercel
 .vercel/
 
-.vercel
-
-
 # Local experimental playground
 masak/

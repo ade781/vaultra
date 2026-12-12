@@ -425,7 +425,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
               aria-hidden="true"
               className="absolute top-0 left-0 right-0 h-2 border-b border-[#E2B574]/35"
               style={{
-                backgroundImage: `linear-gradient(90deg, rgba(38, 24, 15, 0.55), rgba(20, 12, 7, 0.72)), url(${WOOD_MEDIA.atelierBanner})`,
+                backgroundImage: `linear-gradient(90deg, rgba(38, 24, 15, 0.55), rgba(20, 12, 7, 0.72)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
               }}

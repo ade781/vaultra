@@ -8,94 +8,15 @@ const {
   parseSharedWithList,
   normalizeSharedWith,
 } = require('../utils/validators');
+const {
+  isItemOwner,
+  isItemSharedWith,
+  buildVisibilityWhere,
+  buildPrivateOnlyWhere,
+  sanitizeAndVerifySharedWith,
+} = require('../services/itemAccess');
 
 const MAX_IMPORT_ITEMS = 100;
-
-function isItemOwner(item, authUser) {
-  if (!authUser || !item) return false;
-  // Primary: stable numeric ownerId check (strictly immune to display name or username spoofing)
-  if (item.ownerId != null) {
-    return authUser.id != null && item.ownerId === authUser.id;
-  }
-  // Legacy fallback ONLY when ownerId is null: match immutable username ONLY (never display name!)
-  if (typeof item.creator !== 'string') return false;
-  const normalizedCreator = item.creator.trim().toLowerCase();
-  if (!normalizedCreator) return false;
-
-  const username = typeof authUser.username === 'string' ? authUser.username.trim().toLowerCase() : '';
-  return Boolean(username) && normalizedCreator === username;
-}
-
-function isItemSharedWith(item, authUser) {
-  if (!authUser || !item || !item.sharedWith) return false;
-  const username = typeof authUser.username === 'string' ? authUser.username.trim().toLowerCase() : '';
-  if (!username) return false;
-  return parseSharedWithList(item.sharedWith).includes(username);
-}
-
-function buildPrivateConditions(authUser) {
-  if (!authUser) return [];
-  const cleanUsername = typeof authUser.username === 'string' ? authUser.username.trim() : '';
-  const privateConditions = [];
-
-  if (authUser.id != null) {
-    privateConditions.push({ ownerId: authUser.id });
-  }
-  if (cleanUsername) {
-    privateConditions.push({
-      ownerId: null,
-      creator: { equals: cleanUsername, mode: 'insensitive' },
-    });
-    privateConditions.push(
-      { sharedWith: { equals: cleanUsername, mode: 'insensitive' } },
-      { sharedWith: { startsWith: `${cleanUsername},`, mode: 'insensitive' } },
-      { sharedWith: { endsWith: `,${cleanUsername}`, mode: 'insensitive' } },
-      { sharedWith: { contains: `,${cleanUsername},`, mode: 'insensitive' } }
-    );
-  }
-
-  return privateConditions;
-}
-
-function buildVisibilityWhere(authUser) {
-  if (!authUser) return { isPrivate: false };
-  if (authUser.role === 'admin') return {};
-
-  const privateConditions = buildPrivateConditions(authUser);
-
-  return privateConditions.length > 0
-    ? {
-        OR: [{ isPrivate: false }, { isPrivate: true, OR: privateConditions }],
-      }
-    : { isPrivate: false };
-}
-
-function buildPrivateOnlyWhere(authUser) {
-  if (!authUser) return null;
-  if (authUser.role === 'admin') return { isPrivate: true };
-  const privateConditions = buildPrivateConditions(authUser);
-  if (privateConditions.length === 0) return null;
-  return { isPrivate: true, OR: privateConditions };
-}
-
-async function sanitizeAndVerifySharedWith(rawSharedWith, ownerUsername) {
-  const candidates = parseSharedWithList(rawSharedWith, { excludeUsername: ownerUsername });
-  if (candidates.length === 0) return null;
-
-  const existingUsers = await prisma.user.findMany({
-    where: {
-      username: { in: candidates },
-      isInitial: false,
-    },
-    select: { username: true },
-  });
-
-  const existingSet = new Set(
-    existingUsers.map((u) => String(u.username || '').trim().toLowerCase())
-  );
-  const validList = candidates.filter((uname) => existingSet.has(uname));
-  return normalizeSharedWith(validList, { excludeUsername: ownerUsername });
-}
 
 async function getItems(req, res, next) {
   try {

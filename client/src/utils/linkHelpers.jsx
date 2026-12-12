@@ -19,6 +19,15 @@ import { parseUrlSafe } from './urlValidation';
 
 export { parseUrlSafe };
 
+export function parseSharedUsers(raw) {
+  if (!raw) return [];
+  const list = String(raw)
+    .split(',')
+    .map((s) => s.trim().toLowerCase().replace(/^@+/, ''))
+    .filter(Boolean);
+  return Array.from(new Set(list));
+}
+
 const DOMAIN_TONES = {
   amber:
     'bg-[#F5EAD9] text-[#A8651E] border-[#E4CEAE] dark:bg-[#2B2318] dark:text-[#E2B574] dark:border-[#4A3A24]',

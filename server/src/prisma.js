@@ -1,7 +1,4 @@
-const path = require('path');
-const dotenv = require('dotenv');
-
-let envLoaded = false;
+const { loadEnv } = require('./config/loadEnv');
 
 function getRawDatabaseUrl() {
   const raw =
@@ -12,19 +9,10 @@ function getRawDatabaseUrl() {
   return typeof raw === 'string' ? raw.trim() : '';
 }
 
-function loadEnvIfNeeded() {
-  if (envLoaded || process.env.VERCEL || getRawDatabaseUrl()) {
-    return;
-  }
-  envLoaded = true;
-  const nodeEnv = process.env.NODE_ENV || 'development';
-  dotenv.config({ path: path.resolve(__dirname, '../.env') });
-  dotenv.config({ path: path.resolve(__dirname, `../.env.${nodeEnv}`) });
-  dotenv.config();
-}
-
 function getDatabaseUrl() {
-  loadEnvIfNeeded();
+  if (!getRawDatabaseUrl()) {
+    loadEnv();
+  }
   const url = getRawDatabaseUrl();
   if (url && !process.env.DATABASE_URL) {
     process.env.DATABASE_URL = url;

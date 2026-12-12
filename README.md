@@ -59,7 +59,9 @@ vaultra/
 │   │   │   └── vault/               # DashboardView, ItemCard, ItemModal, ItemDetailModal, ViewControls, EmptyState
 │   │   ├── hooks/                   # useAppRoute, useTheme, useVaultItems
 │   │   ├── services/                # api.js (Axios + JWT interceptor)
+│   │   ├── styles/woodcraft/        # Modular CSS tokens & tema Woodcraft Atelier
 │   │   ├── utils/                   # urlValidation, linkHelpers, clipboardHelper, woodTextures
+│   │   ├── woodcraft/               # Komponen & utilitas estetika Woodcraft
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
@@ -76,7 +78,7 @@ vaultra/
 │   │   ├── utils/validators.js      # Validasi ID, URL, username, password, pagination
 │   │   ├── prisma.js
 │   │   └── server.js
-│   ├── tests/validators.test.js     # Unit test validator & keamanan JWT (tanpa DB)
+│   ├── tests/                       # Unit test (validators.test.js, logicAuditFixes.test.js, serverTimeRotation.test.js)
 │   ├── test-api.js                  # Integration test terisolasi & self-cleaning
 │   └── package.json
 ├── DESIGN.md                        # Spesifikasi sistem desain Woodcraft Atelier

@@ -3,10 +3,6 @@ import woodCedar from '../assets/wood/wood-cedar.webp';
 import woodOak from '../assets/wood/wood-oak.webp';
 import woodMaple from '../assets/wood/wood-maple.webp';
 import woodSmoked from '../assets/wood/wood-smoked.webp';
-import bgDashboardWalnut from '../assets/wood/bg-dashboard-walnut.webp';
-import bgArchiveStudy from '../assets/wood/bg-archive-study.webp';
-import bgLightDashboard from '../assets/wood/bg-light-dashboard.webp';
-import bgLightArchive from '../assets/wood/bg-light-archive.webp';
 import woodBannerHoneyOak from '../assets/wood/wood-banner-honey-oak.webp';
 import woodBannerWalnutSeamless from '../assets/wood/wood-banner-walnut-seamless.webp';
 import bgSidebarLight from '../assets/wood/bg-sidebar-light.webp';
@@ -15,17 +11,11 @@ import bgNavbarLight from '../assets/wood/bg-navbar-light.webp';
 import bgNavbarDark from '../assets/wood/bg-navbar-dark.webp';
 
 export const WOOD_MEDIA = {
-  // Aliased to walnutSeamlessBanner so LoginPage moulding strip keeps a valid texture without bundling the removed atelierBanner file
-  atelierBanner: woodBannerWalnutSeamless,
   grainWalnut: woodGrainWalnut,
   cedar: woodCedar,
   oak: woodOak,
   maple: woodMaple,
   smoked: woodSmoked,
-  dashboardWalnut: bgDashboardWalnut,
-  archiveStudy: bgArchiveStudy,
-  lightDashboard: bgLightDashboard,
-  lightArchive: bgLightArchive,
   honeyOakBanner: woodBannerHoneyOak,
   walnutSeamlessBanner: woodBannerWalnutSeamless,
   sidebarLight: bgSidebarLight,

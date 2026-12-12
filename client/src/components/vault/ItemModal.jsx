@@ -11,18 +11,11 @@ import {
 import VaultraLogo from '../ui/VaultraLogo';
 import * as api from '../../services/api';
 import { normalizeAndValidateUrl } from '../../utils/urlValidation';
+import { parseSharedUsers } from '../../utils/linkHelpers';
+import { useModalBehavior } from '../../hooks/useModalBehavior';
 import { WOOD_MEDIA } from '../../utils/woodTextures';
 
 const MAX_SHARED_USERS = 10;
-
-function parseSharedUsers(raw) {
-  if (!raw) return [];
-  const list = String(raw)
-    .split(',')
-    .map((s) => s.trim().toLowerCase().replace(/^@+/, ''))
-    .filter(Boolean);
-  return Array.from(new Set(list));
-}
 
 export default function ItemModal({
   isOpen,
@@ -58,14 +51,7 @@ export default function ItemModal({
     setIsVisible(false);
   }, [isOpen]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [isOpen]);
+  useModalBehavior({ isOpen, onClose, containerRef: dialogRef });
 
   useEffect(() => {
     let isMounted = true;
@@ -125,39 +111,6 @@ export default function ItemModal({
     const timer = setTimeout(() => inputRef.current?.focus(), 60);
     return () => clearTimeout(timer);
   }, [isOpen, initialData, currentUser]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        onClose();
-        return;
-      }
-
-      if (e.key === 'Tab') {
-        const focusableElements = dialogRef.current?.querySelectorAll(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        );
-        if (!focusableElements || focusableElements.length === 0) return;
-        const firstElement = focusableElements[0];
-        const lastElement = focusableElements[focusableElements.length - 1];
-
-        if (e.shiftKey) {
-          if (document.activeElement === firstElement) {
-            lastElement.focus();
-            e.preventDefault();
-          }
-        } else if (document.activeElement === lastElement) {
-          firstElement.focus();
-          e.preventDefault();
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 

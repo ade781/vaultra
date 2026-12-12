@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { X, Keyboard } from 'lucide-react';
+import { useModalBehavior } from '../../hooks/useModalBehavior';
 import { WOOD_MEDIA } from '../../utils/woodTextures';
 
 const SHORTCUTS = [
@@ -14,13 +15,16 @@ const SHORTCUTS = [
 ];
 
 export default function ShortcutsModal({ isOpen, onClose }) {
+  const dialogRef = useRef(null);
   const closeBtnRef = useRef(null);
+
+  useModalBehavior({ isOpen, onClose, containerRef: dialogRef });
 
   useEffect(() => {
     if (!isOpen) return;
     const frame = requestAnimationFrame(() => closeBtnRef.current?.focus());
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' || e.key === '?') {
+      if (e.key === '?') {
         e.preventDefault();
         onClose();
       }
@@ -40,6 +44,7 @@ export default function ShortcutsModal({ isOpen, onClose }) {
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="shortcuts-modal-title"

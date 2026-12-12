@@ -1,0 +1,248 @@
+/* ==========================================================================
+   VAULTRA WOODCRAFT CARDS & POPUPS (10-MODEL SYSTEM)
+   Dark Mode: Rich Walnut, Smoked Oak, Cedar, Burmese Teak & Brass
+   Mode Siang: 10 Distinct Light Wood Species Palettes
+   ========================================================================== */
+
+:root {
+  --vc-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Shared Focus-Within Ring & Base Flex Layout for All 10 Card Models */
+.vc-card-01,
+.vc-card-02,
+.vc-card-03,
+.vc-card-04,
+.vc-card-05,
+.vc-card-06,
+.vc-card-07,
+.vc-card-08,
+.vc-card-09,
+.vc-card-10 {
+  height: 100%;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.vc-card-01:focus-within,
+.vc-card-02:focus-within,
+.vc-card-03:focus-within,
+.vc-card-04:focus-within,
+.vc-card-05:focus-within,
+.vc-card-06:focus-within,
+.vc-card-07:focus-within,
+.vc-card-08:focus-within,
+.vc-card-09:focus-within,
+.vc-card-10:focus-within,
+.vc-list-01:focus-within,
+.vc-list-02:focus-within,
+.vc-list-03:focus-within,
+.vc-list-04:focus-within,
+.vc-list-05:focus-within,
+.vc-list-06:focus-within,
+.vc-list-07:focus-within,
+.vc-list-08:focus-within,
+.vc-list-09:focus-within,
+.vc-list-10:focus-within {
+  outline: 2px solid #E2B574;
+  outline-offset: 2px;
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-01:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-02:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-03:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-04:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-05:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-06:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-07:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-08:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-09:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-10:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-01:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-02:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-03:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-04:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-05:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-06:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-07:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-08:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-09:focus-within,
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-10:focus-within {
+  outline: 2px solid #9B5B22;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   COMPACT LIST-MODE SUBTLE SPECIES ACCENTS (.vc-list-01 .. .vc-list-10)
+   ========================================================================== */
+.vc-list-01,
+.vc-list-02,
+.vc-list-03,
+.vc-list-04,
+.vc-list-05,
+.vc-list-06,
+.vc-list-07,
+.vc-list-08,
+.vc-list-09,
+.vc-list-10 {
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+/* Dark Mode List Accents */
+.vc-list-01 { border-left: 4px solid #c69147; }
+.vc-list-02 { border-left: 4px solid #c9a26b; }
+.vc-list-03 { border-left: 4px solid #cda672; }
+.vc-list-04 { border-left: 4px solid #d9a85d; }
+.vc-list-05 { border-left: 4px solid #b9863d; }
+.vc-list-06 { border-left: 4px solid #a87446; }
+.vc-list-07 { border-left: 4px solid #efc883; }
+.vc-list-08 { border-left: 4px solid #8d613b; }
+.vc-list-09 { border-left: 4px solid #d4a359; }
+.vc-list-10 { border-left: 4px solid #c67643; }
+
+/* Mode Siang List Species Accents */
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-01 {
+  border-left: 4px solid #b86234;
+  background-color: #fbf5eb;
+}
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-02 {
+  border-left: 4px solid #3b6e52;
+  background-color: #fcf9f2;
+}
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-03 {
+  border-left: 4px solid #9e4731;
+  background-color: #fdfaf5;
+}
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-04 {
+  border-left: 4px solid #6e3124;
+  background-color: #fbf3e2;
+}
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-05 {
+  border-left: 4px solid #2f577d;
+  background-color: #ffffff;
+}
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-06 {
+  border-left: 4px solid #b55433;
+  background-color: #fdfaf4;
+}
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-07 {
+  border-left: 4px solid #5c6b3c;
+  background-color: #fcf9f3;
+}
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-08 {
+  border-left: 4px solid #4e3422;
+  background-color: #faf6ef;
+}
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-09 {
+  border-left: 4px solid #6b486b;
+  background-color: #fffefb;
+}
+:is(html:not(.dark), html[data-theme="light"]) .vc-list-10 {
+  border-left: 4px solid #26446b;
+  background-color: #fbf5e8;
+}
+
+/* ==========================================================================
+   REDUCED MOTION SUPPORT (ALL 10 MODELS)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .vc-c01-lip,
+  .vc-c01-face,
+  .vc-c01-pull,
+  .vc-c01-plate::after,
+  .vc-card-02,
+  .vc-c02-lattice-svg,
+  .vc-c02-glow,
+  .vc-card-03,
+  .vc-c03-rail,
+  .vc-c03-glint,
+  .vc-card-04,
+  .vc-c04-rosette-svg,
+  .vc-c04-purfling,
+  .vc-c04-bridge,
+  .vc-c05-board,
+  .vc-c05-clamp,
+  .vc-c05-sheet,
+  .vc-card-06,
+  .vc-06-slats,
+  .vc-06-grip,
+  .vc-card-07,
+  .vc-07-bowtie,
+  .vc-07-sheen,
+  .vc-card-08,
+  .vc-08-peg,
+  .vc-08-lintel::after,
+  .vc-card-09,
+  .vc-09-band::after,
+  .vc-card-10,
+  .vc-10-nail,
+  .vc-10-stamp {
+    transition: none !important;
+  }
+
+  .vc-card-01:hover .vc-c01-face,
+  .vc-card-01:hover .vc-c01-lip,
+  .vc-card-01:hover .vc-c01-pull,
+  .vc-card-01:hover .vc-c01-plate::after,
+  .vc-card-02:hover,
+  .vc-card-02:hover .vc-c02-lattice-svg,
+  .vc-card-03:hover,
+  .vc-card-03:hover .vc-c03-rail-left,
+  .vc-card-03:hover .vc-c03-rail-right,
+  .vc-card-03:hover .vc-c03-glint,
+  .vc-card-04:hover,
+  .vc-card-04:hover .vc-c04-rosette-svg,
+  .vc-card-04:hover .vc-c04-bridge,
+  .vc-card-05:hover .vc-c05-board,
+  .vc-card-05:hover .vc-c05-sheet,
+  .vc-card-06:hover,
+  .vc-card-06:hover .vc-06-slats,
+  .vc-card-06:hover .vc-06-grip,
+  .vc-card-07:hover,
+  .vc-card-07:hover .vc-07-bowtie,
+  .vc-card-07:hover .vc-07-sheen,
+  .vc-card-08:hover,
+  .vc-card-08:hover .vc-08-peg,
+  .vc-card-08:hover .vc-08-lintel::after,
+  .vc-card-09:hover,
+  .vc-card-09:hover .vc-09-band::after,
+  .vc-card-10:hover,
+  .vc-card-10:hover .vc-10-nail {
+    transform: none !important;
+  }
+
+  .vc-card-05:hover .vc-c05-clamp {
+    transform: translateX(-50%) !important;
+  }
+
+  .vc-card-10:hover .vc-10-stamp {
+    transform: rotate(-2deg) !important;
+  }
+
+  .vc-card-01:hover .vc-c01-plate::after,
+  .vc-card-02:hover .vc-c02-glow,
+  .vc-card-03:hover .vc-c03-glint,
+  .vc-card-07:hover .vc-07-sheen,
+  .vc-card-08:hover .vc-08-lintel::after,
+  .vc-card-09:hover .vc-09-band::after {
+    opacity: 0 !important;
+  }
+
+  .vc-card-10:hover .vc-10-nail {
+    filter: none !important;
+  }
+
+  .vc-pop-01,
+  .vc-pop-02,
+  .vc-pop-03,
+  .vc-pop-04,
+  .vc-pop-05,
+  .vc-pop-06,
+  .vc-pop-06-slats,
+  .vc-pop-07,
+  .vc-pop-08,
+  .vc-pop-09,
+  .vc-pop-10 {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,388 @@
+/* ==========================================================================
+   MODEL 04: LUTHIER SOUNDBOARD
+   Dark: Cedar Soundboard & Ebony Bridge | Light: Golden Sitka Spruce & Rosewood
+   ========================================================================== */
+.vc-card-04 {
+  --c04-rosette-outer: #d9a85d;
+  --c04-rosette-mid: #8f562b;
+  --c04-rosette-inner: #f2cf91;
+  --c04-rosette-core: #120b07;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  color: #f6efe4;
+  background-color: #281a12;
+  background-image:
+    linear-gradient(155deg, rgba(61, 37, 23, 0.78) 0%, rgba(30, 18, 12, 0.9) 100%),
+    var(--vc-tex-cedar);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(217, 168, 93, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 174, 0.2),
+    0 15px 30px rgba(0, 0, 0, 0.48);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.vc-c04-purfling {
+  position: absolute;
+  inset: 5px;
+  border-radius: 10px;
+  border: 1px solid rgba(226, 181, 116, 0.56);
+  box-shadow:
+    inset 0 0 0 2px rgba(17, 10, 6, 0.85),
+    inset 0 0 0 3px rgba(182, 110, 61, 0.42);
+  opacity: 0.74;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vc-c04-board {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 15px 9px;
+}
+
+.vc-c04-rosette-wrap {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  width: 52px;
+  height: 52px;
+  opacity: 0.34;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.vc-c04-rosette-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.vc-c04-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.vc-c04-bridge {
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+  margin: 0 12px 7px;
+  padding: 3px 12px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #1b1512 0%, #0e0a08 100%);
+  border: 1px solid rgba(226, 181, 116, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 174, 0.14),
+    0 4px 8px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.vc-c04-saddle {
+  width: 44%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(242, 226, 196, 0.3), #f5e6cb 50%, rgba(242, 226, 196, 0.3));
+}
+
+.vc-c04-pins {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.vc-c04-pin {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fff2cf 0%, #d4a359 55%, #6e481a 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+.vc-card-04:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 174, 0.28),
+    0 22px 36px rgba(0, 0, 0, 0.56);
+}
+
+.vc-card-04:hover .vc-c04-rosette-svg {
+  transform: rotate(28deg) scale(1.08);
+}
+
+.vc-card-04:hover .vc-c04-purfling {
+  opacity: 1;
+}
+
+.vc-card-04:hover .vc-c04-bridge {
+  transform: translateY(-2px);
+}
+
+/* Mode Siang 04: Golden Sitka Spruce & Indian Rosewood */
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-04 {
+  --c04-rosette-outer: #b8732a;
+  --c04-rosette-mid: #6e3124;
+  --c04-rosette-inner: #d99a44;
+  --c04-rosette-core: #4a2018;
+  color: #261710;
+  background-color: #f6e4c1;
+  background-image:
+    linear-gradient(155deg, rgba(251, 240, 217, 0.88) 0%, rgba(241, 219, 177, 0.9) 100%),
+    var(--vc-tex-cedar);
+  border-color: #cca061;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 244, 0.9),
+    0 12px 26px rgba(108, 64, 22, 0.14);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-04:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 244, 0.95),
+    0 18px 32px rgba(108, 64, 22, 0.2);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-04 .vc-c04-purfling {
+  border-color: rgba(184, 115, 42, 0.72);
+  box-shadow:
+    inset 0 0 0 2px rgba(92, 40, 32, 0.52),
+    inset 0 0 0 3px rgba(217, 154, 68, 0.62);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-04 .vc-c04-rosette-wrap {
+  opacity: 0.26;
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-04 .vc-c04-bridge {
+  background: linear-gradient(180deg, #5c2820 0%, #3e1914 100%);
+  border-color: rgba(217, 154, 68, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 184, 0.24),
+    0 5px 10px rgba(74, 26, 18, 0.28);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-04 .vc-c04-pin {
+  background: radial-gradient(circle at 35% 32%, #fffdf5 0%, #f7e6c4 58%, #b3894b 100%);
+}
+
+/* Popup 04: Acoustic Instrument Case */
+@keyframes vcPopIn04 {
+  from {
+    opacity: 0;
+    transform: scale(0.91);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.vc-pop-04 {
+  --p04-rosette-outer: #d9a85d;
+  --p04-rosette-mid: #8f562b;
+  --p04-rosette-inner: #f2cf91;
+  --p04-rosette-core: #120b07;
+  width: 100%;
+  max-width: 600px;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  color: #f6efe4;
+  background-color: #241610;
+  background-image:
+    radial-gradient(circle at 86% 14%, rgba(217, 168, 93, 0.16), transparent 44%),
+    linear-gradient(155deg, rgba(58, 34, 21, 0.8) 0%, rgba(25, 14, 9, 0.94) 100%),
+    var(--vc-tex-cedar);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(217, 168, 93, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 174, 0.24),
+    0 28px 60px rgba(0, 0, 0, 0.68);
+  animation: vcPopIn04 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vc-p04-purfling {
+  position: absolute;
+  inset: 6px;
+  border-radius: 15px;
+  border: 1px solid rgba(226, 181, 116, 0.62);
+  box-shadow:
+    inset 0 0 0 2px rgba(17, 10, 6, 0.86),
+    inset 0 0 0 3px rgba(182, 110, 61, 0.48);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.vc-p04-board {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px 16px;
+}
+
+.vc-p04-rosette-wrap {
+  position: absolute;
+  top: -16px;
+  right: -12px;
+  width: 132px;
+  height: 132px;
+  opacity: 0.32;
+  pointer-events: none;
+  z-index: 0;
+  filter: drop-shadow(0 0 16px rgba(217, 168, 93, 0.26));
+}
+
+.vc-p04-rosette-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vc-p04-topbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(217, 168, 93, 0.22);
+  flex-shrink: 0;
+}
+
+.vc-p04-kicker {
+  font-family: var(--vc-font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e6ba73;
+}
+
+.vc-p04-content {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.vc-p04-bridge {
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+  margin: 0 18px 16px;
+  padding: 9px 18px 8px;
+  border-radius: 8px 8px 11px 11px;
+  background: linear-gradient(180deg, #1b1512 0%, #0d0907 100%);
+  border: 1px solid rgba(226, 181, 116, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 174, 0.16),
+    0 6px 12px rgba(0, 0, 0, 0.54);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.vc-p04-saddle {
+  width: 82%;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(242, 226, 196, 0.28), #f7ead1 50%, rgba(242, 226, 196, 0.28));
+}
+
+.vc-p04-pins {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+
+.vc-p04-pin {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fff2cf 0%, #d4a359 55%, #6e481a 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.68);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-pop-04 {
+  --p04-rosette-outer: #b8732a;
+  --p04-rosette-mid: #6e3124;
+  --p04-rosette-inner: #d99a44;
+  --p04-rosette-core: #4a2018;
+  color: #261710;
+  background-color: #f6e4c1;
+  background-image:
+    radial-gradient(circle at 86% 14%, rgba(217, 154, 68, 0.24), transparent 46%),
+    linear-gradient(155deg, rgba(251, 240, 217, 0.9) 0%, rgba(241, 219, 177, 0.92) 100%),
+    var(--vc-tex-cedar);
+  border-color: #cca061;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 244, 0.92),
+    0 24px 52px rgba(108, 64, 22, 0.24);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-pop-04 .vc-p04-purfling {
+  border-color: rgba(184, 115, 42, 0.74);
+  box-shadow:
+    inset 0 0 0 2px rgba(92, 40, 32, 0.52),
+    inset 0 0 0 3px rgba(217, 154, 68, 0.62);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-pop-04 .vc-p04-rosette-wrap {
+  opacity: 0.24;
+  filter: drop-shadow(0 0 12px rgba(184, 115, 42, 0.22));
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-pop-04 .vc-p04-topbar {
+  border-bottom-color: rgba(140, 82, 34, 0.2);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-pop-04 .vc-p04-kicker {
+  color: #6b2e22;
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-pop-04 .vc-p04-bridge {
+  background: linear-gradient(180deg, #5c2820 0%, #3e1914 100%);
+  border-color: rgba(217, 154, 68, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 184, 0.24),
+    0 5px 12px rgba(74, 26, 18, 0.28);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-pop-04 .vc-p04-pin {
+  background: radial-gradient(circle at 35% 32%, #fffdf5 0%, #f7e6c4 58%, #b3894b 100%);
+}
+

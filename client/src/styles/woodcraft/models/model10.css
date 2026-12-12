@@ -1,0 +1,333 @@
+/* ==========================================================================
+   MODEL 10: STAMPED TIMBER CRATE
+   Dark: Cedar Batten Frame & Pyrography | Light: Natural Pine & Indigo Stencil
+   ========================================================================== */
+.vc-card-10 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  padding: 6px;
+  background-color: #382517;
+  background-image:
+    linear-gradient(135deg, rgba(84, 57, 35, 0.78), rgba(45, 29, 17, 0.88)),
+    var(--vc-tex-cedar);
+  background-size: cover;
+  border: 1px solid #5f422a;
+  color: #f4efe8;
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 224, 180, 0.22),
+    inset 0 -2px 0 rgba(14, 9, 5, 0.55);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.vc-card-10:hover {
+  transform: translateY(-4px);
+  border-color: #8b623c;
+  box-shadow:
+    0 20px 38px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 232, 198, 0.28);
+}
+
+.vc-10-nail {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  z-index: 3;
+  background: radial-gradient(circle at 32% 30%, #9b9288 0%, #443e38 56%, #181412 100%);
+  border: 1px solid #120e0c;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.7),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32);
+  will-change: transform;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 220ms ease;
+}
+
+.vc-10-tl { top: 3px; left: 3px; }
+.vc-10-tr { top: 3px; right: 3px; }
+.vc-10-bl { bottom: 3px; left: 3px; }
+.vc-10-br { bottom: 3px; right: 3px; }
+
+.vc-card-10:hover .vc-10-nail {
+  transform: scale(1.22);
+  filter: brightness(1.45);
+}
+
+.vc-10-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  background-color: #1a1410;
+  border: 1px solid #2e2118;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.56);
+  overflow: hidden;
+}
+
+.vc-10-header {
+  padding: 4px 11px;
+  border-bottom: 1px dashed rgba(226, 181, 116, 0.26);
+  background-color: rgba(34, 24, 17, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.vc-10-stencil {
+  font-family: var(--vc-font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d6aa6b;
+}
+
+.vc-10-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1.5px solid #c67643;
+  background-color: rgba(198, 118, 67, 0.12);
+  color: #e29562;
+  font-family: var(--vc-font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  transform-origin: center center;
+  will-change: transform;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vc-card-10:hover .vc-10-stamp {
+  transform: rotate(-6deg) scale(1.1);
+}
+
+.vc-10-body {
+  padding: 10px 12px 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Mode Siang 10: Natural Pine & Indigo Freight Stencil */
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-10 {
+  background-color: #d8b582;
+  background-image:
+    linear-gradient(135deg, rgba(231, 203, 157, 0.88), rgba(207, 169, 114, 0.92)),
+    var(--vc-tex-maple);
+  border-color: #b78f58;
+  color: #1f1b16;
+  box-shadow:
+    0 10px 24px rgba(102, 74, 38, 0.14),
+    inset 0 1px 0 rgba(255, 248, 234, 0.82),
+    inset 0 -2px 0 rgba(145, 108, 60, 0.35);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-10:hover {
+  border-color: #26446b;
+  box-shadow:
+    0 16px 32px rgba(38, 68, 107, 0.16),
+    inset 0 1px 0 rgba(255, 250, 238, 0.9);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-10 .vc-10-nail {
+  background: radial-gradient(circle at 32% 30%, #c6c0b8 0%, #635c55 56%, #2f2a26 100%);
+  border-color: #4a4036;
+  box-shadow:
+    0 1px 2px rgba(72, 50, 26, 0.38),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-10 .vc-10-panel {
+  background-color: #fbf5e8;
+  border-color: #cfb48a;
+  box-shadow: inset 0 2px 6px rgba(132, 96, 52, 0.14);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-10 .vc-10-header {
+  background-color: #f3ead6;
+  border-bottom-color: rgba(38, 68, 107, 0.24);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-10 .vc-10-stencil {
+  color: #26446b;
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-card-10 .vc-10-stamp {
+  border-color: #b84326;
+  background-color: rgba(184, 67, 38, 0.09);
+  color: #b84326;
+}
+
+/* Popup 10: Freight Manifest Crate */
+@keyframes vcPopIn10 {
+  0% {
+    opacity: 0;
+    transform: scale(1.04) translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.vc-pop-10 {
+  width: 100%;
+  max-width: 600px;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border-radius: 12px;
+  padding: 12px;
+  background-color: #382517;
+  background-image:
+    linear-gradient(135deg, rgba(84, 57, 35, 0.8), rgba(45, 29, 17, 0.9)),
+    var(--vc-tex-cedar);
+  background-size: cover;
+  border: 1px solid #6b4b2f;
+  color: #f4efe8;
+  box-shadow:
+    0 26px 56px rgba(0, 0, 0, 0.66),
+    inset 0 1px 0 rgba(255, 224, 180, 0.24),
+    inset 0 -2px 0 rgba(14, 9, 5, 0.6);
+  animation: vcPopIn10 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vc-pop-10-nail {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  z-index: 3;
+  background: radial-gradient(circle at 32% 30%, #9b9288 0%, #443e38 56%, #181412 100%);
+  border: 1px solid #120e0c;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.72),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32);
+}
+
+.vc-pop-10-tl { top: 4px; left: 4px; }
+.vc-pop-10-tr { top: 4px; right: 4px; }
+.vc-pop-10-bl { bottom: 4px; left: 4px; }
+.vc-pop-10-br { bottom: 4px; right: 4px; }
+
+.vc-pop-10-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 7px;
+  background-color: #1a1410;
+  border: 1px solid #312319;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.vc-pop-10-header {
+  padding: 10px 16px;
+  border-bottom: 1px dashed rgba(226, 181, 116, 0.28);
+  background-color: rgba(34, 24, 17, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.vc-pop-10-stencil {
+  font-family: var(--vc-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d6aa6b;
+}
+
+.vc-pop-10-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vc-pop-10-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1.5px solid #c67643;
+  background-color: rgba(198, 118, 67, 0.14);
+  color: #e49a68;
+  font-family: var(--vc-font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+
+.vc-pop-10-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 20px 20px;
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-pop-10 {
+  background-color: #d8b582;
+  background-image:
+    linear-gradient(135deg, rgba(231, 203, 157, 0.9), rgba(207, 169, 114, 0.94)),
+    var(--vc-tex-maple);
+  border-color: #b78f58;
+  color: #1f1b16;
+  box-shadow:
+    0 24px 52px rgba(88, 62, 30, 0.24),
+    inset 0 1px 0 rgba(255, 248, 234, 0.85),
+    inset 0 -2px 0 rgba(145, 108, 60, 0.38);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-pop-10 .vc-pop-10-nail {
+  background: radial-gradient(circle at 32% 30%, #c6c0b8 0%, #635c55 56%, #2f2a26 100%);
+  border-color: #4a4036;
+  box-shadow:
+    0 1px 2px rgba(72, 50, 26, 0.38),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-pop-10 .vc-pop-10-panel {
+  background-color: #fbf5e8;
+  border-color: #cfb48a;
+  box-shadow: inset 0 2px 8px rgba(132, 96, 52, 0.16);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-pop-10 .vc-pop-10-header {
+  background-color: #f3ead6;
+  border-bottom-color: rgba(38, 68, 107, 0.26);
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-pop-10 .vc-pop-10-stencil {
+  color: #26446b;
+}
+
+:is(html:not(.dark), html[data-theme="light"]) .vc-pop-10 .vc-pop-10-stamp {
+  border-color: #b84326;
+  background-color: rgba(184, 67, 38, 0.1);
+  color: #b84326;
+}
+

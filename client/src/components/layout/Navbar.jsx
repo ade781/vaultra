@@ -14,89 +14,12 @@ import CrossFadeWoodLayer from '../ui/CrossFadeWoodLayer';
 import { WOOD_MEDIA } from '../../utils/woodTextures';
 import { useWoodBackdrop } from '../../hooks/useWoodBackdrop';
 import { useChromeVariant } from '../../hooks/useChromeVariant';
+import { NAVBAR_VARIANT_STYLES } from './variants/navbarVariants';
 
 const VIEW_META = {
   dashboard: { title: 'Beranda Brankas', code: '01', icon: LayoutGrid },
   quicklinks: { title: 'Catatan Link', code: '02', icon: BookmarkPlus },
   admin: { title: 'Kelola Pengguna', code: '03', icon: Users },
-};
-
-const NAVBAR_VARIANT_STYLES = {
-  atelier: {
-    wrapper: 'sticky top-0 z-30',
-    header:
-      'relative overflow-hidden bg-[#F7F2EA] dark:bg-[#171311] border-b border-[#DFD3C3] dark:border-[#332B25]',
-    inner: 'max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2',
-    iconBox:
-      'w-8 h-8 rounded-lg bg-[#EFE8DC] dark:bg-[#221D19] border border-[#DFD3C3] dark:border-[#332B25] flex items-center justify-center shrink-0',
-    actionBtn:
-      'rounded-xl bg-[#EFE8DC] hover:bg-[#E4D9C8] border border-[#C5B49F] text-[#5B4B3E] hover:text-[#1E1713] dark:bg-[#221D19] dark:hover:bg-[#29231F] dark:border-[#332B25] dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC]',
-    ctaBtn:
-      'rounded-xl bg-[#9B5B22] hover:bg-[#844B1A] text-[#FFFFFF] border border-[#844B1A]/60 dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#171311] dark:border-[#F2D5A3]/70 shadow-sm',
-    showBottomTrim: true,
-    showDoubleRule: false,
-    showZenLine: false,
-  },
-  floating: {
-    wrapper: 'sticky top-0 z-30 px-2.5 sm:px-5 pt-2',
-    header:
-      'relative overflow-hidden max-w-6xl mx-auto rounded-2xl bg-[#FFFDF9] dark:bg-[#1D130D] border-[1.5px] border-[#C5AF91] dark:border-[#6E5137] shadow-[0_3px_0_#C8B49A,0_10px_24px_rgba(31,20,13,0.08)] dark:shadow-[inset_0_1px_0_rgba(226,181,116,0.32),0_14px_30px_rgba(0,0,0,0.48)]',
-    inner: 'px-3 sm:px-5 h-14 flex items-center justify-between gap-2',
-    iconBox:
-      'w-8 h-8 rounded-full bg-[#EFE6D8] dark:bg-[#2B1C13] border border-[#C8B49A] dark:border-[#6E5137] flex items-center justify-center shrink-0',
-    actionBtn:
-      'rounded-full bg-[#F7F2EA] hover:bg-[#EFE6D8] border border-[#C8B49A] text-[#5A4332] hover:text-[#1F140D] dark:bg-[#261810] dark:hover:bg-[#312016] dark:border-[#5A4332] dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0]',
-    ctaBtn:
-      'rounded-full bg-[#1F140D] hover:bg-[#332116] text-[#F7F2EA] border border-[#1F140D] dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#160E09] dark:border-[#F0CC92]',
-    showBottomTrim: false,
-    showDoubleRule: false,
-    showZenLine: false,
-  },
-  swiss: {
-    wrapper: 'sticky top-0 z-30',
-    header:
-      'relative overflow-hidden bg-[#F7F2EA] dark:bg-[#160E09] border-b-2 border-[#1F140D] dark:border-[#5A4332]',
-    inner: 'max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2',
-    iconBox:
-      'w-8 h-8 rounded-none bg-[#FFFDF9] dark:bg-[#21150E] border border-[#1F140D]/40 dark:border-[#8E7458]/60 flex items-center justify-center shrink-0',
-    actionBtn:
-      'rounded-none bg-[#FFFDF9] hover:bg-[#EFE6D8] border border-[#1F140D]/35 text-[#1F140D] dark:bg-[#21150E] dark:hover:bg-[#2B1C13] dark:border-[#5A4332] dark:text-[#F5EDE0]',
-    ctaBtn:
-      'rounded-none bg-[#8C5A1E] hover:bg-[#734816] text-[#FFFDF9] border border-[#613C11] dark:bg-[#8C5A1E] dark:hover:bg-[#A16A26] dark:text-[#FAF4EA] dark:border-[#E2B574] font-mono uppercase tracking-wider text-xs',
-    showBottomTrim: false,
-    showDoubleRule: false,
-    showZenLine: false,
-  },
-  archival: {
-    wrapper: 'sticky top-0 z-30',
-    header:
-      'relative overflow-hidden bg-[#EFE6D8] dark:bg-[#1B120C] border-b-[3px] border-double border-[#B89D7D] dark:border-[#8C5A1E]',
-    inner: 'max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2',
-    iconBox:
-      'w-8 h-8 rounded-md bg-[#FFFDF9] dark:bg-[#2B1C13] border border-[#C8B49A] dark:border-[#E2B574]/60 shadow-[0_2px_0_#C8B49A] dark:shadow-[0_2px_0_#0D0704] flex items-center justify-center shrink-0',
-    actionBtn:
-      'rounded-lg bg-[#FFFDF9] hover:bg-[#F7F2EA] border border-[#C8B49A] shadow-[0_2px_0_#C8B49A] active:translate-y-[1px] text-[#1F140D] dark:bg-[#261810] dark:hover:bg-[#312016] dark:border-[#5A4332] dark:shadow-[0_2px_0_#0D0704] dark:text-[#E2B574]',
-    ctaBtn:
-      'rounded-lg bg-[#8C5A1E] hover:bg-[#764B18] text-[#FFFDF9] border border-[#6B4314] shadow-[0_2px_0_#5C380F] dark:bg-[#E2B574] dark:hover:bg-[#ECC68E] dark:text-[#160E09] dark:border-[#F2D5A3]',
-    showBottomTrim: false,
-    showDoubleRule: true,
-    showZenLine: false,
-  },
-  zen: {
-    wrapper: 'sticky top-0 z-30',
-    header:
-      'relative overflow-hidden bg-[#FAF6F0] dark:bg-[#140C08] border-b border-[#E5D9C8] dark:border-[#3D281B]',
-    inner: 'max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2',
-    iconBox:
-      'w-8 h-8 rounded-[4px] bg-transparent border-[1.5px] border-[#8C5A1E] dark:border-[#E2B574] flex items-center justify-center shrink-0',
-    actionBtn:
-      'rounded-[4px] bg-transparent hover:bg-[#EFE6D8]/70 border border-[#C8B49A] text-[#5A4332] hover:text-[#1F140D] dark:hover:bg-[#24170F] dark:border-[#432D1F] dark:text-[#D6C3AE] dark:hover:text-[#F5EDE0]',
-    ctaBtn:
-      'rounded-[4px] bg-transparent hover:bg-[#8C5A1E] text-[#8C5A1E] hover:text-[#FFFDF9] border-[1.5px] border-[#8C5A1E] dark:text-[#E2B574] dark:border-[#E2B574] dark:hover:bg-[#E2B574] dark:hover:text-[#140C08]',
-    showBottomTrim: false,
-    showDoubleRule: false,
-    showZenLine: true,
-  },
 };
 
 export default function Navbar({
@@ -117,7 +40,6 @@ export default function Navbar({
   return (
     <div className={style.wrapper} data-chrome-variant={variantId}>
       <header className={style.header}>
-        {/* Panoramic Horizontal Woodcraft Beam Backdrop (Light & Dark, 1-min synchronized rotation) */}
         <CrossFadeWoodLayer
           imageUrl={backdrops.chromeLight}
           overlayGradient="linear-gradient(90deg, rgba(247, 242, 234, 0.42) 0%, rgba(244, 237, 226, 0.30) 50%, rgba(247, 242, 234, 0.42) 100%)"
@@ -130,7 +52,6 @@ export default function Navbar({
         />
 
         <div className={`relative z-10 ${style.inner}`}>
-          {/* Left: Mobile Drawer Toggle + Clean Active Page Context */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
@@ -157,15 +78,15 @@ export default function Navbar({
               <div className={style.iconBox}>
                 <SectionIcon className="w-4 h-4 text-[#9B5B22] dark:text-[#E2B574]" />
               </div>
-              {variantId === 'swiss' || variantId === 'archival' ? (
+              {style.showSectionCode && (
                 <span className="font-mono text-[11px] font-semibold text-[#8C5A1E] dark:text-[#E2B574] tracking-wider">
                   {meta.code} /
                 </span>
-              ) : null}
+              )}
               <span className="font-display text-sm lg:text-base font-bold tracking-tight text-[#1E1713] dark:text-[#F4F1EC] truncate">
                 {meta.title}
               </span>
-              {variantId === 'zen' && (
+              {style.showAtelierTag && (
                 <span className="hidden lg:inline-block font-mono text-[10px] uppercase tracking-[0.16em] text-[#746457] dark:text-[#968B81] pl-2 border-l border-[#D4C4AE] dark:border-[#432D1F]">
                   Vaultra Atelier
                 </span>
@@ -173,7 +94,6 @@ export default function Navbar({
             </div>
           </div>
 
-          {/* Right: Command Palette, Theme Toggle & Contextual Primary CTA */}
           <div className="flex items-center gap-2 shrink-0">
             {onOpenCommandPalette && (
               <button
@@ -230,7 +150,6 @@ export default function Navbar({
           </div>
         </div>
 
-        {/* Variant-specific decorative bottom accents */}
         {style.showBottomTrim && (
           <div
             aria-hidden="true"

@@ -10,19 +10,10 @@ import {
 } from 'lucide-react';
 import { copyToClipboardSafe } from '../../utils/clipboardHelper';
 import { getSafeHref, formatDisplayUrl } from '../../utils/urlValidation';
-import { getDomainMeta, HighlightText } from '../../utils/linkHelpers';
+import { getDomainMeta, HighlightText, parseSharedUsers } from '../../utils/linkHelpers';
 import { getWoodPlank } from '../../utils/woodTextures';
 import { WOOD_TEXTURE_CSS_VARS } from '../../utils/cardRotation';
 import WoodcraftCardFrame from './WoodcraftCardFrame';
-
-function parseSharedUsers(raw) {
-  if (!raw) return [];
-  const list = String(raw)
-    .split(',')
-    .map((s) => s.trim().toLowerCase().replace(/^@+/, ''))
-    .filter(Boolean);
-  return Array.from(new Set(list));
-}
 
 function formatCompactDate(dateString) {
   if (!dateString) return '-';

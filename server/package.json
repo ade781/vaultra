@@ -5,8 +5,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "node tests/validators.test.js && node test-api.js",
-    "test:unit": "node tests/validators.test.js",
+    "test": "npm run test:unit && node test-api.js",
+    "test:unit": "node tests/validators.test.js && node tests/logicAuditFixes.test.js && node tests/serverTimeRotation.test.js",
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
     "db:seed": "node prisma/seed.js",

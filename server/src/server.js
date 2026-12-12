@@ -1,15 +1,8 @@
-const path = require('path');
 const express = require('express');
 const cors = require('cors');
-const dotenv = require('dotenv');
+const { loadEnv } = require('./config/loadEnv');
 
-// Load local environment files only outside Vercel runtime (consistent order with api/index.js)
-if (!process.env.VERCEL) {
-  const nodeEnv = process.env.NODE_ENV || 'development';
-  dotenv.config({ path: path.resolve(__dirname, `../.env.${nodeEnv}`) });
-  dotenv.config({ path: path.resolve(__dirname, '../.env') });
-  dotenv.config();
-}
+loadEnv();
 
 const prisma = require('./prisma');
 const itemRoutes = require('./routes/itemRoutes');
