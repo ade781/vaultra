@@ -97,7 +97,13 @@ function stopEngine() {
  * Re-renders at most once every 5 minutes (zero impact on form typing INP).
  */
 export function useChromeVariant() {
-  const [state, setState] = useState(currentChromeState);
+  const [state, setState] = useState(() => {
+    const liveBucket = getServerFiveMinuteBucket();
+    if (currentChromeState.fiveMinuteBucket !== liveBucket) {
+      currentChromeState = buildStateForBucket(liveBucket);
+    }
+    return currentChromeState;
+  });
 
   useEffect(() => {
     listeners.add(setState);

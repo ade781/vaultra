@@ -127,7 +127,17 @@ function stopEngine() {
  * Re-renders at most once per server minute boundary (zero impact on form INP).
  */
 export function useWoodBackdrop() {
-  const [state, setState] = useState(currentState);
+  const [state, setState] = useState(() => {
+    const liveBucket = getServerMinuteBucket();
+    if (currentState.minuteBucket !== liveBucket) {
+      lastLoadedBucket = liveBucket;
+      currentState = {
+        minuteBucket: liveBucket,
+        backdrops: getBackdropsForBucketSync(liveBucket),
+      };
+    }
+    return currentState;
+  });
 
   useEffect(() => {
     stateListeners.add(setState);

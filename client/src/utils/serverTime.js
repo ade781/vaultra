@@ -4,6 +4,8 @@ const MINUTE_MS = 60_000;
 const FIVE_MINUTES_MS = 5 * MINUTE_MS;
 const MIN_VALID_EPOCH_MS = 946_684_800_000; // 2000-01-01T00:00:00Z sanity floor
 const SIGNIFICANT_DRIFT_MS = 1_000;
+const OFFSET_STORAGE_KEY = 'vaultra_server_offset_v1';
+const OFFSET_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 export const CHROME_VARIANTS = [
   { id: 'atelier', label: 'Atelier Classic' },
@@ -13,7 +15,35 @@ export const CHROME_VARIANTS = [
   { id: 'zen', label: 'Zen Kumiko & Shoji' },
 ];
 
-let serverOffsetMs = 0;
+function readPersistedOffsetMs(nowMs = Date.now()) {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return 0;
+    const raw = window.localStorage.getItem(OFFSET_STORAGE_KEY);
+    if (!raw) return 0;
+    const parsed = JSON.parse(raw);
+    const offset = Number(parsed?.offsetMs);
+    const savedAt = Number(parsed?.savedAt);
+    if (!Number.isFinite(offset) || !Number.isFinite(savedAt)) return 0;
+    if (Math.abs(nowMs - savedAt) > OFFSET_MAX_AGE_MS) return 0;
+    return Math.round(offset);
+  } catch {
+    return 0;
+  }
+}
+
+function persistOffsetMs(offsetMs, nowMs = Date.now()) {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    window.localStorage.setItem(
+      OFFSET_STORAGE_KEY,
+      JSON.stringify({ offsetMs: Math.round(offsetMs), savedAt: nowMs })
+    );
+  } catch {
+    // Ignore storage quota or private-mode restrictions
+  }
+}
+
+let serverOffsetMs = readPersistedOffsetMs();
 let hasSynced = false;
 let inFlightSync = null;
 const subscribers = new Set();
@@ -234,6 +264,7 @@ export function updateServerTimeFromEpoch(epochMs, clientNowMs = Date.now()) {
 
   serverOffsetMs = newOffset;
   hasSynced = true;
+  persistOffsetMs(newOffset, clientNowMs);
 
   if (
     !wasSynced ||
@@ -312,4 +343,11 @@ export function __resetServerTimeForTests() {
   hasSynced = false;
   inFlightSync = null;
   subscribers.clear();
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(OFFSET_STORAGE_KEY);
+    }
+  } catch {
+    // ignore
+  }
 }

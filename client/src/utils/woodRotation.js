@@ -113,8 +113,16 @@ export function getBackdropsForBucketSync(minuteBucket) {
 export async function loadBackdropsForBucket(minuteBucket) {
   const result = getBackdropsForBucketSync(minuteBucket);
 
-  // Preload unique URLs for this bucket so cross-fade never flashes blank
-  const uniqueUrls = Array.from(new Set(Object.values(result).filter(Boolean)));
+  // Preload only the currently active theme's WebP URLs (cuts bandwidth in half per minute)
+  const isDarkTheme =
+    typeof document !== 'undefined' &&
+    document.documentElement.classList.contains('dark');
+
+  const urlsToPreload = isDarkTheme
+    ? [result.dashboardDark, result.chromeDark, result.loginDark]
+    : [result.dashboardLight, result.chromeLight];
+
+  const uniqueUrls = Array.from(new Set(urlsToPreload.filter(Boolean)));
   await Promise.all(uniqueUrls.map((url) => preloadImageUrl(url)));
 
   return result;
