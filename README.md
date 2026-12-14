@@ -29,7 +29,7 @@ Aplikasi dirancang dengan target performa ketat: responsivitas input instan (`< 
   - Hapus optimistik dengan toast **Urungkan** 5 detik dan modal detail ber-**QR Code** (`qrcode.react`) yang dibungkus `ErrorBoundary`.
 - **Catatan Link (`/catatan`)**
   - Kolom catat cepat satu baris dengan tombol **Tempel**, pengelompokan kronologis (Hari Ini, Kemarin, Sebelumnya), edit inline, dan undo hapus 5 detik.
-  - **Terisolasi per akun**: wajib login sehingga catatan pribadi tidak bisa dilihat atau diubah pengguna lain.
+  - **Publik + Opsi Privat**: tamu tanpa login dapat melihat dan menambahkan catatan publik; pengguna yang login dapat memilih catatan **Publik** atau **Privat** (terisolasi per akun), serta mengedit/menghapus catatan miliknya (admin dapat memoderasi catatan publik).
   - Aksi 1-klik **"Ke Brankas"** untuk mempromosikan catatan berisi URL langsung ke Brankas Utama.
 - **Halaman Masuk Interaktif (`/masuk`)**
   - Lampu meja/gantung **`AtelierLamp`** & tali saklar fisika **`PullCord`** dengan pencahayaan *distance-based inverse-square light falloff* (paling hangat/terang di dekat bohlam lalu meluruh semakin redup menuju gelap).

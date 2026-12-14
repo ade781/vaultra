@@ -41,9 +41,11 @@ model QuickLink {
   id        Int      @id @default(autoincrement())
   content   String   @db.Text
   userId    Int?
+  isPrivate Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([createdAt(sort: Desc)])
   @@index([userId])
+  @@index([isPrivate])
 }

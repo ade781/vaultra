@@ -17,6 +17,12 @@ const {
 } = require('../src/controllers/itemController');
 
 const {
+  buildQuickLinkVisibilityWhere,
+  canManageQuickLink,
+  createQuickLink,
+} = require('../src/controllers/quickLinkController');
+
+const {
   extractClientIp,
   createRateLimiter,
 } = require('../src/middlewares/rateLimit');
@@ -371,6 +377,9 @@ async function run() {
           return { count: data.length };
         },
       },
+      quickLink: {
+        create: async ({ data }) => ({ id: 501, ...data }),
+      },
     };
 
     // 6a. Live user resolution returns fresh DB name (not stale JWT name)
@@ -466,6 +475,83 @@ async function run() {
     assert.equal(createdBatchRows[0].url, 'https://drive.google.com/file/d/1AbCdEf');
     // Self (@rina), nonexistent (@ghost_nonexistent), and initial seed (@admin) are all excluded; only @budi remains
     assert.equal(createdBatchRows[0].sharedWith, 'budi');
+
+    // =========================================================================
+    // 7. QuickLink Public vs Private Visibility & Authorization Matrix
+    // =========================================================================
+    const qlAdmin = { id: 1, username: 'admin_real', role: 'admin', isInitial: false };
+    const qlUserA = { id: 10, username: 'budi', role: 'user', isInitial: false };
+    const qlUserB = { id: 20, username: 'siti', role: 'user', isInitial: false };
+
+    const guestPublicNote = { id: 1, content: 'Catatan publik tamu', userId: null, isPrivate: false };
+    const userAPublicNote = { id: 2, content: 'Catatan publik Budi', userId: 10, isPrivate: false };
+    const userAPrivateNote = { id: 3, content: 'Catatan privat Budi', userId: 10, isPrivate: true };
+    const legacyAdminNote = { id: 4, content: 'Catatan legacy', userId: null, isPrivate: true };
+
+    const qlWhereGuest = buildQuickLinkVisibilityWhere(null);
+    const qlWhereUserA = buildQuickLinkVisibilityWhere(qlUserA);
+    const qlWhereUserB = buildQuickLinkVisibilityWhere(qlUserB);
+    const qlWhereAdmin = buildQuickLinkVisibilityWhere(qlAdmin);
+
+    // Guest sees public notes only
+    assert.equal(matchesPrismaWhere(guestPublicNote, qlWhereGuest), true);
+    assert.equal(matchesPrismaWhere(userAPublicNote, qlWhereGuest), true);
+    assert.equal(matchesPrismaWhere(userAPrivateNote, qlWhereGuest), false);
+    assert.equal(matchesPrismaWhere(legacyAdminNote, qlWhereGuest), false);
+
+    // User A sees public notes + own private notes (never legacy admin-only private notes)
+    assert.equal(matchesPrismaWhere(guestPublicNote, qlWhereUserA), true);
+    assert.equal(matchesPrismaWhere(userAPublicNote, qlWhereUserA), true);
+    assert.equal(matchesPrismaWhere(userAPrivateNote, qlWhereUserA), true);
+    assert.equal(matchesPrismaWhere(legacyAdminNote, qlWhereUserA), false);
+
+    // User B sees public notes only, NEVER User A's private note
+    assert.equal(matchesPrismaWhere(guestPublicNote, qlWhereUserB), true);
+    assert.equal(matchesPrismaWhere(userAPublicNote, qlWhereUserB), true);
+    assert.equal(matchesPrismaWhere(userAPrivateNote, qlWhereUserB), false);
+    assert.equal(matchesPrismaWhere(legacyAdminNote, qlWhereUserB), false);
+
+    // Admin sees public notes + legacy userId=null rows, NOT other users' private notes
+    assert.equal(matchesPrismaWhere(guestPublicNote, qlWhereAdmin), true);
+    assert.equal(matchesPrismaWhere(userAPublicNote, qlWhereAdmin), true);
+    assert.equal(matchesPrismaWhere(legacyAdminNote, qlWhereAdmin), true);
+    assert.equal(matchesPrismaWhere(userAPrivateNote, qlWhereAdmin), false);
+
+    // Management permissions (edit/delete)
+    assert.equal(canManageQuickLink(guestPublicNote, null), false);
+    assert.equal(canManageQuickLink(guestPublicNote, qlUserA), false);
+    assert.equal(canManageQuickLink(guestPublicNote, qlAdmin), true);
+    assert.equal(canManageQuickLink(userAPublicNote, qlUserA), true);
+    assert.equal(canManageQuickLink(userAPublicNote, qlUserB), false);
+    assert.equal(canManageQuickLink(userAPublicNote, qlAdmin), true);
+    assert.equal(canManageQuickLink(userAPrivateNote, qlUserA), true);
+    assert.equal(canManageQuickLink(userAPrivateNote, qlUserB), false);
+    assert.equal(canManageQuickLink(userAPrivateNote, qlAdmin), false);
+    assert.equal(canManageQuickLink(legacyAdminNote, qlAdmin), true);
+    assert.equal(canManageQuickLink(legacyAdminNote, qlUserA), false);
+
+    // createQuickLink: guest can create public note, rejected with 401 when requesting isPrivate=true
+    const guestPrivateRes = mockRes();
+    await createQuickLink(
+      { user: null, body: { content: 'Rahasia tamu', isPrivate: true } },
+      guestPrivateRes,
+      (err) => {
+        throw err;
+      }
+    );
+    assert.equal(guestPrivateRes.statusCode, 401);
+
+    const guestPublicRes = mockRes();
+    await createQuickLink(
+      { user: null, body: { content: 'Catatan publik dari tamu' } },
+      guestPublicRes,
+      (err) => {
+        throw err;
+      }
+    );
+    assert.equal(guestPublicRes.statusCode, 201);
+    assert.equal(guestPublicRes.body.userId, null);
+    assert.equal(guestPublicRes.body.isPrivate, false);
   } finally {
     globalThis.__vaultraPrisma = origGlobalPrisma;
     if (origDbUrl === undefined) delete process.env.DATABASE_URL;

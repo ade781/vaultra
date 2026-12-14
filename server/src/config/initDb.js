@@ -34,7 +34,11 @@ async function ensureTablesExist() {
           EXISTS (
             SELECT 1 FROM information_schema.columns
             WHERE table_schema = 'public' AND table_name = 'QuickLink' AND column_name = 'userId'
-          ) AS "hasQuickLinkUserId";
+          ) AS "hasQuickLinkUserId",
+          EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = 'QuickLink' AND column_name = 'isPrivate'
+          ) AS "hasQuickLinkIsPrivate";
       `);
 
       if (
@@ -43,7 +47,8 @@ async function ensureTablesExist() {
         schemaCheck.itemTable &&
         schemaCheck.quickLinkTable &&
         schemaCheck.hasItemOwnerId &&
-        schemaCheck.hasQuickLinkUserId
+        schemaCheck.hasQuickLinkUserId &&
+        schemaCheck.hasQuickLinkIsPrivate
       ) {
         await ensureInitialSeedAdmin();
         isInitialized = true;
@@ -87,21 +92,30 @@ async function ensureTablesExist() {
         `);
       }
 
-      // 3. Create QuickLink table (with userId)
+      // 3. Create QuickLink table (with userId & fail-closed isPrivate default)
       if (!schemaCheck || !schemaCheck.quickLinkTable) {
         await prisma.$executeRawUnsafe(`
           CREATE TABLE IF NOT EXISTS "QuickLink" (
             "id" SERIAL PRIMARY KEY,
             "content" TEXT NOT NULL,
             "userId" INTEGER,
+            "isPrivate" BOOLEAN NOT NULL DEFAULT true,
             "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
             "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
           );
         `);
-      } else if (!schemaCheck.hasQuickLinkUserId) {
-        await prisma.$executeRawUnsafe(`
-          ALTER TABLE "QuickLink" ADD COLUMN IF NOT EXISTS "userId" INTEGER;
-        `);
+      } else {
+        if (!schemaCheck.hasQuickLinkUserId) {
+          await prisma.$executeRawUnsafe(`
+            ALTER TABLE "QuickLink" ADD COLUMN IF NOT EXISTS "userId" INTEGER;
+          `);
+        }
+        if (!schemaCheck.hasQuickLinkIsPrivate) {
+          // Default true so pre-existing account notes never leak publicly on upgrade
+          await prisma.$executeRawUnsafe(`
+            ALTER TABLE "QuickLink" ADD COLUMN IF NOT EXISTS "isPrivate" BOOLEAN NOT NULL DEFAULT true;
+          `);
+        }
       }
 
       // 4. Create indexes (best-effort)
@@ -112,6 +126,7 @@ async function ensureTablesExist() {
         `CREATE INDEX IF NOT EXISTS idx_user_role ON "User"("role");`,
         `CREATE INDEX IF NOT EXISTS idx_quick_link_created_at ON "QuickLink"("createdAt" DESC);`,
         `CREATE INDEX IF NOT EXISTS idx_quick_link_user_id ON "QuickLink"("userId");`,
+        `CREATE INDEX IF NOT EXISTS idx_quick_link_is_private ON "QuickLink"("isPrivate");`,
       ];
 
       for (const sql of indexStatements) {

@@ -1,5 +1,5 @@
 const prisma = require('../prisma');
-const { LIMITS, parsePositiveId, parsePaginationQuery } = require('../utils/validators');
+const { LIMITS, parsePositiveId, parsePaginationQuery, toBoolean } = require('../utils/validators');
 
 function validateContent(content) {
   if (typeof content !== 'string') {
@@ -15,24 +15,42 @@ function validateContent(content) {
   return { value: trimmed };
 }
 
+function buildQuickLinkVisibilityWhere(authUser) {
+  if (!authUser) return { isPrivate: false };
+  if (authUser.role === 'admin') {
+    return {
+      OR: [{ isPrivate: false }, { userId: authUser.id }, { userId: null }],
+    };
+  }
+  return {
+    OR: [{ isPrivate: false }, { isPrivate: true, userId: authUser.id }],
+  };
+}
+
+function buildQuickLinkPrivateOnlyWhere(authUser) {
+  if (!authUser) return null;
+  if (authUser.role === 'admin') {
+    return { isPrivate: true, OR: [{ userId: authUser.id }, { userId: null }] };
+  }
+  return { isPrivate: true, userId: authUser.id };
+}
+
 function canManageQuickLink(entry, user) {
   if (!entry || !user) return false;
-  if (entry.userId === user.id) return true;
-  // Legacy rows created before userId isolation are manageable by admin only
-  if (entry.userId == null && user.role === 'admin') return true;
+  if (entry.userId != null && entry.userId === user.id) return true;
+  // Admin can moderate public notes (guest or user) and legacy userId=null rows, without touching other users' private notes
+  if (user.role === 'admin' && (!entry.isPrivate || entry.userId == null)) return true;
   return false;
 }
 
 async function getQuickLinks(req, res, next) {
   try {
-    const isAdmin = req.user.role === 'admin';
-    const whereClause = isAdmin
-      ? { OR: [{ userId: req.user.id }, { userId: null }] }
-      : { userId: req.user.id };
+    const whereClause = buildQuickLinkVisibilityWhere(req.user);
 
     const pagination = parsePaginationQuery(req.query);
     if (pagination) {
-      const [items, total] = await Promise.all([
+      const privateOnlyWhere = buildQuickLinkPrivateOnlyWhere(req.user);
+      const [items, total, firstPrivate] = await Promise.all([
         prisma.quickLink.findMany({
           where: whereClause,
           orderBy: { createdAt: 'desc' },
@@ -40,6 +58,9 @@ async function getQuickLinks(req, res, next) {
           skip: pagination.offset,
         }),
         prisma.quickLink.count({ where: whereClause }),
+        privateOnlyWhere
+          ? prisma.quickLink.findFirst({ where: privateOnlyWhere, select: { id: true } })
+          : Promise.resolve(null),
       ]);
       return res.json({
         items,
@@ -47,6 +68,7 @@ async function getQuickLinks(req, res, next) {
         limit: pagination.limit,
         offset: pagination.offset,
         hasMore: pagination.offset + items.length < total,
+        hasAnyPrivate: Boolean(firstPrivate),
       });
     }
 
@@ -62,16 +84,25 @@ async function getQuickLinks(req, res, next) {
 
 async function createQuickLink(req, res, next) {
   try {
-    const { content } = req.body || {};
+    const { content, isPrivate } = req.body || {};
     const validated = validateContent(content);
     if (validated.error) {
       return res.status(400).json({ error: validated.error });
     }
 
+    const authUser = req.user;
+    const requestedPrivate = toBoolean(isPrivate);
+    if (requestedPrivate && !authUser) {
+      return res.status(401).json({
+        error: 'Masuk ke akun terlebih dahulu untuk menyimpan catatan privat',
+      });
+    }
+
     const created = await prisma.quickLink.create({
       data: {
         content: validated.value,
-        userId: req.user.id,
+        userId: authUser ? authUser.id : null,
+        isPrivate: authUser ? requestedPrivate : false,
       },
     });
 
@@ -88,7 +119,7 @@ async function updateQuickLink(req, res, next) {
       return res.status(400).json({ error: 'ID tidak valid' });
     }
 
-    const { content } = req.body || {};
+    const { content, isPrivate } = req.body || {};
     const validated = validateContent(content);
     if (validated.error) {
       return res.status(400).json({ error: validated.error });
@@ -103,9 +134,11 @@ async function updateQuickLink(req, res, next) {
       return res.status(403).json({ error: 'Akses ditolak: Anda tidak dapat mengubah catatan ini' });
     }
 
+    const nextIsPrivate = isPrivate !== undefined ? toBoolean(isPrivate) : existing.isPrivate;
+
     const updated = await prisma.quickLink.update({
       where: { id },
-      data: { content: validated.value },
+      data: { content: validated.value, isPrivate: nextIsPrivate },
     });
 
     return res.json(updated);
@@ -138,6 +171,9 @@ async function deleteQuickLink(req, res, next) {
 }
 
 module.exports = {
+  buildQuickLinkVisibilityWhere,
+  buildQuickLinkPrivateOnlyWhere,
+  canManageQuickLink,
   getQuickLinks,
   createQuickLink,
   updateQuickLink,

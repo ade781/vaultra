@@ -77,10 +77,14 @@ export function restoreEntrySorted(list, entry) {
 }
 
 export function useQuickLinks({ currentUser, showToast }) {
+  const currentUserId = currentUser?.id ?? null;
+  const currentUserRole = currentUser?.role ?? null;
+
   const [entries, setEntries] = useState([]);
   const [totalEntries, setTotalEntries] = useState(0);
   const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(Boolean(currentUser));
+  const [serverHasAnyPrivate, setServerHasAnyPrivate] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
 
@@ -153,16 +157,16 @@ export function useQuickLinks({ currentUser, showToast }) {
     const gen = ++fetchGenRef.current;
     cancelIdleHydration();
 
-    if (!currentUser) {
+    if (!currentUserId) {
       flushPendingQuickLinkDeletes();
       authTokenRef.current = null;
-      entriesRef.current = [];
-      setEntries([]);
-      setTotalEntries(0);
-      setHasMore(false);
-      setLoading(false);
-      setError(null);
-      return;
+      if (entriesRef.current.some((row) => Boolean(row.isPrivate))) {
+        const publicOnly = entriesRef.current.filter((row) => !row.isPrivate);
+        entriesRef.current = publicOnly;
+        setEntries(publicOnly);
+        setTotalEntries(publicOnly.length);
+      }
+      setServerHasAnyPrivate(false);
     }
 
     try {
@@ -180,6 +184,9 @@ export function useQuickLinks({ currentUser, showToast }) {
         setEntries(pageEntries);
         setTotalEntries(Math.max(0, (data.total || 0) - pendingIds.size));
         setHasMore(more);
+        setServerHasAnyPrivate(
+          Boolean(data.hasAnyPrivate || pageEntries.some((row) => Boolean(row.isPrivate)))
+        );
 
         // One-time idle background hydration of full QuickLinks list (NEVER triggered by filterQuery typing)
         if (more) {
@@ -221,6 +228,7 @@ export function useQuickLinks({ currentUser, showToast }) {
               setEntries(merged);
               setTotalEntries(merged.length);
               setHasMore(false);
+              setServerHasAnyPrivate(merged.some((row) => Boolean(row.isPrivate)));
             } catch {
               // Silent catch: user keeps page 1 + manual "Muat Lebih Banyak" button
             }
@@ -232,6 +240,7 @@ export function useQuickLinks({ currentUser, showToast }) {
         setEntries(list);
         setTotalEntries(list.length);
         setHasMore(false);
+        setServerHasAnyPrivate(list.some((row) => Boolean(row.isPrivate)));
       }
     } catch (err) {
       if (gen !== fetchGenRef.current || !isMountedRef.current) return;
@@ -242,10 +251,16 @@ export function useQuickLinks({ currentUser, showToast }) {
         setLoading(false);
       }
     }
-  }, [cancelIdleHydration, currentUser, flushPendingQuickLinkDeletes, scheduleIdleHydration]);
+  }, [
+    cancelIdleHydration,
+    currentUserId,
+    currentUserRole,
+    flushPendingQuickLinkDeletes,
+    scheduleIdleHydration,
+  ]);
 
   const loadMoreEntries = useCallback(async () => {
-    if (!currentUser || loadingMore || !hasMore) return;
+    if (loadingMore || !hasMore) return;
     const gen = fetchGenRef.current;
     try {
       setLoadingMore(true);
@@ -267,6 +282,9 @@ export function useQuickLinks({ currentUser, showToast }) {
         setTotalEntries(Math.max(0, data.total - pendingIds.size));
       }
       setHasMore(Boolean(data?.hasMore));
+      if (data?.hasAnyPrivate || incoming.some((row) => Boolean(row.isPrivate))) {
+        setServerHasAnyPrivate(true);
+      }
     } catch (err) {
       showToast?.(err?.message || 'Gagal memuat catatan lainnya', 'error');
     } finally {
@@ -274,7 +292,7 @@ export function useQuickLinks({ currentUser, showToast }) {
         setLoadingMore(false);
       }
     }
-  }, [currentUser, entries.length, hasMore, loadingMore, showToast]);
+  }, [entries.length, hasMore, loadingMore, showToast]);
 
   useEffect(() => {
     loadEntries();
@@ -292,10 +310,11 @@ export function useQuickLinks({ currentUser, showToast }) {
   }, [cancelIdleHydration, flushPendingQuickLinkDeletes]);
 
   const createEntry = useCallback(
-    async (content) => {
-      const created = await api.createQuickLink(content);
+    async (content, isPrivate = false) => {
+      const created = await api.createQuickLink(content, isPrivate);
       setEntries((prev) => [created, ...prev]);
       setTotalEntries((prev) => prev + 1);
+      if (created?.isPrivate) setServerHasAnyPrivate(true);
       showToast?.('Catatan berhasil disimpan', 'success');
       return created;
     },
@@ -303,9 +322,10 @@ export function useQuickLinks({ currentUser, showToast }) {
   );
 
   const updateEntry = useCallback(
-    async (id, content) => {
-      const updated = await api.updateQuickLink(id, content);
+    async (id, content, isPrivate) => {
+      const updated = await api.updateQuickLink(id, content, isPrivate);
       setEntries((prev) => prev.map((row) => (row.id === id ? updated : row)));
+      if (updated?.isPrivate) setServerHasAnyPrivate(true);
       showToast?.('Catatan diperbarui', 'success');
       return updated;
     },
@@ -366,6 +386,7 @@ export function useQuickLinks({ currentUser, showToast }) {
     entries,
     totalEntries,
     hasMore,
+    serverHasAnyPrivate,
     loading,
     loadingMore,
     error,

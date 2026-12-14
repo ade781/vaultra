@@ -118,8 +118,12 @@ async function deleteUserByAdmin(req, res, next) {
     const uname = String(existing.username || '').trim().toLowerCase();
 
     await prisma.$transaction(async (tx) => {
-      // 1. Delete user's QuickLinks
-      await tx.quickLink.deleteMany({ where: { userId: targetId } });
+      // 1. Delete user's PRIVATE QuickLinks and detach PUBLIC QuickLinks so shared notes stay intact
+      await tx.quickLink.deleteMany({ where: { userId: targetId, isPrivate: true } });
+      await tx.quickLink.updateMany({
+        where: { userId: targetId, isPrivate: false },
+        data: { userId: null },
+      });
 
       // 2. Delete user's PRIVATE items (including any legacy ownerId=null rows created under this exact username)
       await tx.item.deleteMany({

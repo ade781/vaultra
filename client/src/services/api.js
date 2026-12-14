@@ -128,12 +128,14 @@ export async function getQuickLinks(params = null) {
   return apiClient.get('/quick-links', params ? { params } : undefined);
 }
 
-export async function createQuickLink(content) {
-  return apiClient.post('/quick-links', { content });
+export async function createQuickLink(content, isPrivate = false) {
+  return apiClient.post('/quick-links', { content, isPrivate: Boolean(isPrivate) });
 }
 
-export async function updateQuickLink(id, content) {
-  return apiClient.put(`/quick-links/${id}`, { content });
+export async function updateQuickLink(id, content, isPrivate) {
+  const payload =
+    isPrivate !== undefined ? { content, isPrivate: Boolean(isPrivate) } : { content };
+  return apiClient.put(`/quick-links/${id}`, payload);
 }
 
 export async function deleteQuickLink(id) {

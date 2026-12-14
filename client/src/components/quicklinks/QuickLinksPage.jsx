@@ -3,15 +3,20 @@ import { X, Search, Loader2, RefreshCw, AlertCircle, ChevronDown } from 'lucide-
 import PageHeader from '../layout/PageHeader';
 import QuickLinkRow from './QuickLinkRow';
 import QuickLinksCaptureBar from './QuickLinksCaptureBar';
-import QuickLinksGuestGate from './QuickLinksGuestGate';
 import WoodcraftLoader from '../ui/WoodcraftLoader';
-import * as api from '../../services/api';
 import {
   useQuickLinks,
   parseEntryContent,
   getChronologicalBucket,
 } from '../../hooks/useQuickLinks';
 import { copyToClipboardSafe } from '../../utils/clipboardHelper';
+
+function canManageEntry(entry, currentUser) {
+  if (!entry || !currentUser) return false;
+  if (entry.userId != null && entry.userId === currentUser.id) return true;
+  if (currentUser.role === 'admin' && (!entry.isPrivate || entry.userId == null)) return true;
+  return false;
+}
 
 export default function QuickLinksPage({
   currentUser = null,
@@ -24,6 +29,7 @@ export default function QuickLinksPage({
     entries,
     totalEntries,
     hasMore,
+    serverHasAnyPrivate,
     loading,
     loadingMore,
     error,
@@ -35,14 +41,17 @@ export default function QuickLinksPage({
   } = useQuickLinks({ currentUser, showToast });
 
   const [draft, setDraft] = useState('');
+  const [isPrivateDraft, setIsPrivateDraft] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCaptureHighlighted, setIsCaptureHighlighted] = useState(false);
   const captureInputRef = useRef(null);
   const captureSectionRef = useRef(null);
 
   const [filterQuery, setFilterQuery] = useState('');
+  const [privacyFilter, setPrivacyFilter] = useState('all');
   const [editingId, setEditingId] = useState(null);
   const [editText, setEditText] = useState('');
+  const [editIsPrivate, setEditIsPrivate] = useState(false);
   const [savingEditId, setSavingEditId] = useState(null);
   const editInputRef = useRef(null);
 
@@ -50,7 +59,16 @@ export default function QuickLinksPage({
   const copyTimerRef = useRef(null);
 
   useEffect(() => {
-    if (!focusCaptureSignal || !currentUser) return;
+    if (!currentUser) {
+      setIsPrivateDraft(false);
+      setPrivacyFilter('all');
+      setEditingId(null);
+      setEditText('');
+    }
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (!focusCaptureSignal) return;
     captureSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setIsCaptureHighlighted(true);
     const focusTimer = setTimeout(() => captureInputRef.current?.focus(), 120);
@@ -59,7 +77,7 @@ export default function QuickLinksPage({
       clearTimeout(focusTimer);
       clearTimeout(pulseTimer);
     };
-  }, [focusCaptureSignal, currentUser]);
+  }, [focusCaptureSignal]);
 
   useEffect(() => {
     return () => {
@@ -105,7 +123,7 @@ export default function QuickLinksPage({
 
     try {
       setIsSubmitting(true);
-      await createEntry(cleaned);
+      await createEntry(cleaned, Boolean(currentUser && isPrivateDraft));
       setDraft('');
       captureInputRef.current?.focus();
     } catch (err) {
@@ -132,11 +150,13 @@ export default function QuickLinksPage({
   const handleStartEdit = (entry) => {
     setEditingId(entry.id);
     setEditText(entry.content || '');
+    setEditIsPrivate(Boolean(entry.isPrivate));
   };
 
   const handleCancelEdit = () => {
     setEditingId(null);
     setEditText('');
+    setEditIsPrivate(false);
   };
 
   const handleSaveEdit = async (id) => {
@@ -144,9 +164,10 @@ export default function QuickLinksPage({
     if (!cleaned || savingEditId === id) return;
     try {
       setSavingEditId(id);
-      await updateEntry(id, cleaned);
+      await updateEntry(id, cleaned, editIsPrivate);
       setEditingId(null);
       setEditText('');
+      setEditIsPrivate(false);
     } catch (err) {
       showToast?.(err.message || 'Gagal memperbarui catatan', 'error');
     } finally {
@@ -165,11 +186,23 @@ export default function QuickLinksPage({
     [deleteEntry, editingId]
   );
 
+  const hasPrivateEntries = useMemo(
+    () =>
+      Boolean(
+        currentUser && (serverHasAnyPrivate || entries.some((entry) => Boolean(entry.isPrivate)))
+      ),
+    [currentUser, entries, serverHasAnyPrivate]
+  );
+
   const filteredEntries = useMemo(() => {
     const q = filterQuery.toLowerCase().trim();
-    if (!q) return entries;
-    return entries.filter((entry) => entry.content?.toLowerCase().includes(q));
-  }, [entries, filterQuery]);
+    return entries.filter((entry) => {
+      if (privacyFilter === 'public' && entry.isPrivate) return false;
+      if (privacyFilter === 'private' && !entry.isPrivate) return false;
+      if (!q) return true;
+      return entry.content?.toLowerCase().includes(q);
+    });
+  }, [entries, filterQuery, privacyFilter]);
 
   const groupedEntries = useMemo(() => {
     const now = new Date();
@@ -185,15 +218,6 @@ export default function QuickLinksPage({
       { key: 'older', title: 'Sebelumnya', items: buckets.older },
     ].filter((group) => group.items.length > 0);
   }, [filteredEntries]);
-
-  if (!currentUser) {
-    return (
-      <QuickLinksGuestGate
-        isSessionRestoring={Boolean(api.getCurrentUser())}
-        onNavigateLogin={onNavigateLogin}
-      />
-    );
-  }
 
   const isRefreshing = loading && entries.length > 0;
   const showInitialSkeleton = loading && entries.length === 0;
@@ -217,7 +241,42 @@ export default function QuickLinksPage({
         captureInputRef={captureInputRef}
         onSubmit={handleCaptureSubmit}
         onPaste={handlePasteFromClipboard}
+        currentUser={currentUser}
+        isPrivate={isPrivateDraft}
+        onTogglePrivate={() => setIsPrivateDraft((prev) => !prev)}
+        onNavigateLogin={onNavigateLogin}
       />
+
+      {hasPrivateEntries && (
+        <div
+          role="group"
+          aria-label="Filter visibilitas catatan"
+          className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#EFE9DF] dark:bg-[#171311] border border-[#DFD5C6] dark:border-[#332B25]"
+        >
+          {[
+            { id: 'all', label: 'Semua' },
+            { id: 'public', label: 'Publik' },
+            { id: 'private', label: 'Privat' },
+          ].map((tab) => {
+            const active = privacyFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setPrivacyFilter(tab.id)}
+                aria-pressed={active}
+                className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors duration-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] ${
+                  active
+                    ? 'bg-[#FFFDF9] text-[#1E1713] shadow-xs border border-[#DFD5C6] dark:bg-[#29231F] dark:text-[#F4F1EC] dark:border-[#463B33]'
+                    : 'text-[#5B4D42] hover:text-[#1E1713] dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] border border-transparent'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="sm:hidden flex items-center justify-between text-xs text-[#5B4D42] dark:text-[#C4B9AE] px-0.5">
         <span className="inline-flex items-center gap-1.5 font-medium">
@@ -337,9 +396,12 @@ export default function QuickLinksPage({
                     key={entry.id}
                     entry={entry}
                     classification={parseEntryContent(entry.content)}
+                    canManage={canManageEntry(entry, currentUser)}
                     isEditing={editingId === entry.id}
                     editText={editText}
                     onEditTextChange={setEditText}
+                    editIsPrivate={editIsPrivate}
+                    onEditIsPrivateChange={setEditIsPrivate}
                     editInputRef={editInputRef}
                     isSavingEdit={savingEditId === entry.id}
                     isCopied={copiedId === entry.id}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, ClipboardPaste, Loader2 } from 'lucide-react';
+import { Plus, ClipboardPaste, Loader2, Globe, Lock } from 'lucide-react';
 
 export default function QuickLinksCaptureBar({
   draft,
@@ -10,6 +10,10 @@ export default function QuickLinksCaptureBar({
   captureInputRef,
   onSubmit,
   onPaste,
+  currentUser = null,
+  isPrivate = false,
+  onTogglePrivate,
+  onNavigateLogin,
 }) {
   return (
     <section
@@ -36,6 +40,32 @@ export default function QuickLinksCaptureBar({
           autoComplete="off"
           className="flex-1 min-w-0 min-h-[46px] px-3 sm:px-4 py-2.5 rounded-xl bg-[#F3ECE2]/65 dark:bg-[#14110F] border border-[#C5B6A2] dark:border-[#463B33] text-sm text-[#1E1713] dark:text-[#F4F1EC] placeholder-[#746457] dark:placeholder-[#968B81] focus:bg-[#FFFDF9] dark:focus:bg-[#171311] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] focus:border-[#9B5B22] dark:focus:border-[#E2B574] transition-colors duration-100"
         />
+        {currentUser && onTogglePrivate && (
+          <button
+            type="button"
+            onClick={onTogglePrivate}
+            disabled={isSubmitting}
+            aria-pressed={isPrivate}
+            aria-label={isPrivate ? 'Visibilitas catatan: Privat' : 'Visibilitas catatan: Publik'}
+            title={
+              isPrivate
+                ? 'Catatan Privat (hanya Anda yang bisa melihat)'
+                : 'Catatan Publik (dapat dilihat semua orang)'
+            }
+            className={`min-w-[46px] min-h-[46px] px-3 sm:px-3.5 rounded-xl border font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer shrink-0 touch-manipulation ${
+              isPrivate
+                ? 'bg-[#FDF0EC] hover:bg-[#F9E2DB] text-[#9A422B] border-[#E4B5A7] dark:bg-[#2C1B17] dark:hover:bg-[#38231E] dark:text-[#E59A84] dark:border-[#5D352A]'
+                : 'bg-[#EFE9DF] hover:bg-[#E6D8C5] text-[#5B4D42] border-[#C5B6A2] dark:bg-[#29231F] dark:hover:bg-[#332B25] dark:text-[#C4B9AE] dark:border-[#463B33]'
+            }`}
+          >
+            {isPrivate ? (
+              <Lock className="w-4 h-4 shrink-0" />
+            ) : (
+              <Globe className="w-4 h-4 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
+            )}
+            <span className="hidden sm:inline">{isPrivate ? 'Privat' : 'Publik'}</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={onPaste}
@@ -61,6 +91,27 @@ export default function QuickLinksCaptureBar({
           <span className="hidden sm:inline">Tambah</span>
         </button>
       </form>
+
+      {!currentUser && (
+        <p className="mt-2.5 text-[11px] sm:text-xs text-[#6B5B4D] dark:text-[#968B81] flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <Globe className="w-3.5 h-3.5 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
+          <span>
+            Mode publik: catatan baru dapat dilihat semua orang. Untuk menyimpan catatan privat atau
+            mengedit/menghapus catatan Anda,
+          </span>
+          {onNavigateLogin ? (
+            <button
+              type="button"
+              onClick={onNavigateLogin}
+              className="font-semibold text-[#9B5B22] hover:underline dark:text-[#E2B574] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] rounded"
+            >
+              masuk ke akun
+            </button>
+          ) : (
+            <span>masuk ke akun.</span>
+          )}
+        </p>
+      )}
     </section>
   );
 }

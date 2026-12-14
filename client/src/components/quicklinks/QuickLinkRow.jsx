@@ -9,6 +9,8 @@ import {
   FileText,
   Archive,
   Loader2,
+  Lock,
+  Globe,
 } from 'lucide-react';
 import { getDomainMeta, extractFirstUrlInText, suggestTitleFromUrl } from '../../utils/linkHelpers';
 
@@ -33,9 +35,12 @@ function formatLedgerTimestamp(dateString) {
 export default function QuickLinkRow({
   entry,
   classification,
+  canManage = false,
   isEditing,
   editText,
   onEditTextChange,
+  editIsPrivate = false,
+  onEditIsPrivateChange,
   editInputRef,
   isSavingEdit,
   isCopied,
@@ -92,6 +97,24 @@ export default function QuickLinkRow({
             className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F3ECE2]/65 dark:bg-[#14110F] border border-[#9B5B22] dark:border-[#E2B574] text-sm text-[#1E1713] dark:text-[#F4F1EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
           />
           <div className="flex items-center gap-1.5 shrink-0 justify-end">
+            {onEditIsPrivateChange && (
+              <button
+                type="button"
+                onClick={() => onEditIsPrivateChange(!editIsPrivate)}
+                disabled={isSavingEdit}
+                aria-pressed={editIsPrivate}
+                aria-label={editIsPrivate ? 'Visibilitas: Privat' : 'Visibilitas: Publik'}
+                title={editIsPrivate ? 'Ubah ke Publik' : 'Ubah ke Privat'}
+                className={`min-h-[44px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors duration-100 ${
+                  editIsPrivate
+                    ? 'bg-[#FDF0EC] text-[#9A422B] border-[#E4B5A7] hover:bg-[#F9E2DB] dark:bg-[#2C1B17] dark:text-[#E59A84] dark:border-[#5D352A] dark:hover:bg-[#38231E]'
+                    : 'border-[#C5B6A2] text-[#5B4D42] hover:bg-[#EFE9DF] dark:border-[#463B33] dark:text-[#C4B9AE] dark:hover:bg-[#29231F]'
+                }`}
+              >
+                {editIsPrivate ? <Lock className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
+                <span>{editIsPrivate ? 'Privat' : 'Publik'}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onCancelEdit}
@@ -142,8 +165,14 @@ export default function QuickLinkRow({
                 </p>
               )}
 
-              <div className="flex items-center gap-2 mt-1 text-[11px] text-[#746457] dark:text-[#968B81] font-mono">
+              <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-[#746457] dark:text-[#968B81] font-mono">
                 <time dateTime={entry.createdAt}>{formatLedgerTimestamp(entry.createdAt)}</time>
+                {entry.isPrivate && (
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-sans text-[10px] font-semibold bg-[#FDF0EC] text-[#9A422B] border border-[#E4B5A7] dark:bg-[#2C1B17] dark:text-[#E59A84] dark:border-[#5D352A]">
+                    <Lock className="w-2.5 h-2.5" />
+                    <span>Privat</span>
+                  </span>
+                )}
                 {domainMeta && domainMeta.label !== 'Tautan Web' && (
                   <>
                     <span aria-hidden="true">·</span>
@@ -196,25 +225,29 @@ export default function QuickLinkRow({
               </a>
             )}
 
-            <button
-              type="button"
-              onClick={() => onStartEdit(entry)}
-              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] dark:hover:bg-[#29231F] transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
-              title="Edit"
-              aria-label="Edit catatan"
-            >
-              <Pencil className="w-4 h-4" />
-            </button>
+            {canManage && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onStartEdit(entry)}
+                  className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#EFE9DF] dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] dark:hover:bg-[#29231F] transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
+                  title="Edit"
+                  aria-label="Edit catatan"
+                >
+                  <Pencil className="w-4 h-4" />
+                </button>
 
-            <button
-              type="button"
-              onClick={() => onDelete(entry)}
-              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center text-[#9B2226] hover:bg-[#FDF2F2] dark:text-[#F5A8AB] dark:hover:bg-[#2D1719] transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
-              title="Hapus"
-              aria-label="Hapus catatan"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(entry)}
+                  className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center text-[#9B2226] hover:bg-[#FDF2F2] dark:text-[#F5A8AB] dark:hover:bg-[#2D1719] transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574]"
+                  title="Hapus"
+                  aria-label="Hapus catatan"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}
