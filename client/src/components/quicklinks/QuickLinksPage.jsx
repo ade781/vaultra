@@ -18,6 +18,13 @@ function canManageEntry(entry, currentUser) {
   return false;
 }
 
+function canChangeEntryPrivacy(entry, currentUser) {
+  if (!entry || !currentUser) return false;
+  if (entry.userId != null && entry.userId === currentUser.id) return true;
+  if (entry.userId == null && currentUser.role === 'admin') return true;
+  return false;
+}
+
 export default function QuickLinksPage({
   currentUser = null,
   showToast,
@@ -162,9 +169,13 @@ export default function QuickLinksPage({
   const handleSaveEdit = async (id) => {
     const cleaned = editText.trim();
     if (!cleaned || savingEditId === id) return;
+    const targetEntry = entries.find((row) => row.id === id);
+    const nextIsPrivate = canChangeEntryPrivacy(targetEntry, currentUser)
+      ? editIsPrivate
+      : undefined;
     try {
       setSavingEditId(id);
-      await updateEntry(id, cleaned, editIsPrivate);
+      await updateEntry(id, cleaned, nextIsPrivate);
       setEditingId(null);
       setEditText('');
       setEditIsPrivate(false);
@@ -186,13 +197,17 @@ export default function QuickLinksPage({
     [deleteEntry, editingId]
   );
 
-  const hasPrivateEntries = useMemo(
-    () =>
-      Boolean(
-        currentUser && (serverHasAnyPrivate || entries.some((entry) => Boolean(entry.isPrivate)))
-      ),
-    [currentUser, entries, serverHasAnyPrivate]
-  );
+  const hasPrivateEntries = useMemo(() => {
+    if (!currentUser) return false;
+    if (entries.some((entry) => Boolean(entry.isPrivate))) return true;
+    return Boolean(hasMore && serverHasAnyPrivate);
+  }, [currentUser, entries, hasMore, serverHasAnyPrivate]);
+
+  useEffect(() => {
+    if (!hasPrivateEntries && privacyFilter !== 'all') {
+      setPrivacyFilter('all');
+    }
+  }, [hasPrivateEntries, privacyFilter]);
 
   const filteredEntries = useMemo(() => {
     const q = filterQuery.toLowerCase().trim();
@@ -342,12 +357,22 @@ export default function QuickLinksPage({
         <div className="space-y-4">
           <section className="rounded-2xl bg-[#FFFDF9] dark:bg-[#201B18] border border-[#DFD5C6] dark:border-[#332B25] p-8 text-center space-y-2">
             <p className="font-display text-base font-semibold text-[#1E1713] dark:text-[#F4F1EC]">
-              {filterQuery.trim() ? 'Tidak ada catatan yang cocok' : 'Belum ada catatan link'}
+              {filterQuery.trim()
+                ? 'Tidak ada catatan yang cocok'
+                : privacyFilter === 'public'
+                  ? 'Belum ada catatan publik'
+                  : privacyFilter === 'private'
+                    ? 'Belum ada catatan privat'
+                    : 'Belum ada catatan link'}
             </p>
             <p className="text-xs sm:text-sm text-[#5B4D42] dark:text-[#C4B9AE]">
               {filterQuery.trim()
                 ? 'Coba kata kunci lain atau bersihkan saringan pencarian.'
-                : 'Tempel tautan atau tulis catatan singkat pada kolom di atas untuk mulai menyimpan.'}
+                : privacyFilter === 'public'
+                  ? 'Catatan publik yang Anda atau pengguna lain tambahkan akan tampil di sini.'
+                  : privacyFilter === 'private'
+                    ? 'Aktifkan tombol Privat pada kolom di atas untuk menyimpan catatan pribadi.'
+                    : 'Tempel tautan atau tulis catatan singkat pada kolom di atas untuk mulai menyimpan.'}
             </p>
           </section>
 
@@ -401,7 +426,9 @@ export default function QuickLinksPage({
                     editText={editText}
                     onEditTextChange={setEditText}
                     editIsPrivate={editIsPrivate}
-                    onEditIsPrivateChange={setEditIsPrivate}
+                    onEditIsPrivateChange={
+                      canChangeEntryPrivacy(entry, currentUser) ? setEditIsPrivate : null
+                    }
                     editInputRef={editInputRef}
                     isSavingEdit={savingEditId === entry.id}
                     isCopied={copiedId === entry.id}

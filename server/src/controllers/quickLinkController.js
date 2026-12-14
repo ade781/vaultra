@@ -43,6 +43,13 @@ function canManageQuickLink(entry, user) {
   return false;
 }
 
+function canChangeQuickLinkPrivacy(entry, user) {
+  if (!entry || !user) return false;
+  if (entry.userId != null && entry.userId === user.id) return true;
+  if (entry.userId == null && user.role === 'admin') return true;
+  return false;
+}
+
 async function getQuickLinks(req, res, next) {
   try {
     const whereClause = buildQuickLinkVisibilityWhere(req.user);
@@ -135,6 +142,11 @@ async function updateQuickLink(req, res, next) {
     }
 
     const nextIsPrivate = isPrivate !== undefined ? toBoolean(isPrivate) : existing.isPrivate;
+    if (nextIsPrivate !== existing.isPrivate && !canChangeQuickLinkPrivacy(existing, req.user)) {
+      return res.status(403).json({
+        error: 'Hanya pemilik catatan yang dapat mengubah status privasi catatan ini',
+      });
+    }
 
     const updated = await prisma.quickLink.update({
       where: { id },
@@ -174,6 +186,7 @@ module.exports = {
   buildQuickLinkVisibilityWhere,
   buildQuickLinkPrivateOnlyWhere,
   canManageQuickLink,
+  canChangeQuickLinkPrivacy,
   getQuickLinks,
   createQuickLink,
   updateQuickLink,

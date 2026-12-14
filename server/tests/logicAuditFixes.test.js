@@ -19,7 +19,9 @@ const {
 const {
   buildQuickLinkVisibilityWhere,
   canManageQuickLink,
+  canChangeQuickLinkPrivacy,
   createQuickLink,
+  updateQuickLink,
 } = require('../src/controllers/quickLinkController');
 
 const {
@@ -379,6 +381,11 @@ async function run() {
       },
       quickLink: {
         create: async ({ data }) => ({ id: 501, ...data }),
+        findUnique: async ({ where }) =>
+          where.id === 2
+            ? { id: 2, content: 'Catatan publik Budi', userId: 10, isPrivate: false }
+            : null,
+        update: async ({ where, data }) => ({ id: where.id, userId: 10, ...data }),
       },
     };
 
@@ -552,6 +559,37 @@ async function run() {
     assert.equal(guestPublicRes.statusCode, 201);
     assert.equal(guestPublicRes.body.userId, null);
     assert.equal(guestPublicRes.body.isPrivate, false);
+
+    // Privacy toggle guard: only owner (or admin for userId=null) can flip isPrivate
+    assert.equal(canChangeQuickLinkPrivacy(userAPublicNote, qlUserA), true);
+    assert.equal(canChangeQuickLinkPrivacy(userAPublicNote, qlAdmin), false);
+    assert.equal(canChangeQuickLinkPrivacy(userAPublicNote, qlUserB), false);
+    assert.equal(canChangeQuickLinkPrivacy(guestPublicNote, qlAdmin), true);
+    assert.equal(canChangeQuickLinkPrivacy(guestPublicNote, qlUserA), false);
+    assert.equal(canChangeQuickLinkPrivacy(guestPublicNote, null), false);
+
+    // Admin cannot flip another user's public note to private (403), but can moderate its content (200)
+    const adminFlipPrivacyRes = mockRes();
+    await updateQuickLink(
+      { user: qlAdmin, params: { id: '2' }, body: { content: 'Moderated', isPrivate: true } },
+      adminFlipPrivacyRes,
+      (err) => {
+        throw err;
+      }
+    );
+    assert.equal(adminFlipPrivacyRes.statusCode, 403);
+
+    const adminModerateContentRes = mockRes();
+    await updateQuickLink(
+      { user: qlAdmin, params: { id: '2' }, body: { content: 'Moderated text' } },
+      adminModerateContentRes,
+      (err) => {
+        throw err;
+      }
+    );
+    assert.equal(adminModerateContentRes.statusCode, 200);
+    assert.equal(adminModerateContentRes.body.content, 'Moderated text');
+    assert.equal(adminModerateContentRes.body.isPrivate, false);
   } finally {
     globalThis.__vaultraPrisma = origGlobalPrisma;
     if (origDbUrl === undefined) delete process.env.DATABASE_URL;
