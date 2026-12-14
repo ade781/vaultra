@@ -1,6 +1,6 @@
 import React from 'react';
 import { Archive, Plus, Search, LayoutGrid } from 'lucide-react';
-import { WOOD_MEDIA } from '../../utils/woodTextures';
+import { useWoodBackdrop } from '../../hooks/useWoodBackdrop';
 
 export default function EmptyState({
   mode = 'empty',
@@ -8,6 +8,7 @@ export default function EmptyState({
   onResetFilter,
   onOpenAddModal,
 }) {
+  const { backdrops } = useWoodBackdrop();
   const isSearch = mode === 'search';
 
   const heading = isSearch
@@ -32,7 +33,7 @@ export default function EmptyState({
           className="absolute inset-0 border-b border-[#D8C5AD]/70 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{
             backgroundColor: '#C9A477',
-            backgroundImage: `linear-gradient(90deg, rgba(250, 243, 232, 0.14), rgba(155, 91, 34, 0.14)), url(${WOOD_MEDIA.honeyOakBanner})`,
+            backgroundImage: `linear-gradient(90deg, rgba(250, 243, 232, 0.14), rgba(155, 91, 34, 0.14)), url(${backdrops.pageHeaderLight})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}
@@ -41,7 +42,7 @@ export default function EmptyState({
           className="absolute inset-0 border-b border-[#463B33]/80 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{
             backgroundColor: '#3B281B',
-            backgroundImage: `linear-gradient(90deg, rgba(24, 18, 14, 0.2), rgba(226, 181, 116, 0.14)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
+            backgroundImage: `linear-gradient(90deg, rgba(24, 18, 14, 0.2), rgba(226, 181, 116, 0.14)), url(${backdrops.pageHeaderDark})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}

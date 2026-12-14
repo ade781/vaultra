@@ -1,6 +1,12 @@
 import { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../services/api';
-import { ensureServerTimeSync, subscribeServerTime } from './clock.js';
+import {
+  ensureServerTimeSync,
+  getServerOffsetMs,
+  subscribeServerTime,
+} from './clock.js';
+
+const BACKWARD_JITTER_GUARD_MS = 5_000;
 
 /**
  * Singleton ref-counted scheduler for server-time bucketed state (1-min backdrops,
@@ -16,6 +22,7 @@ export function createBucketStore({
   onPreload = null,
 }) {
   let currentBucket = getBucket();
+  let lastCommittedOffsetMs = getServerOffsetMs();
   let currentState = buildState(currentBucket);
   let activeConsumers = 0;
   let rolloverTimerId = null;
@@ -63,8 +70,18 @@ export function createBucketStore({
 
     if (bucket === currentBucket) return;
 
+    // Prevent backward ping-pong caused by tiny network jitter around a minute boundary
+    const liveOffsetMs = getServerOffsetMs();
+    if (
+      bucket === currentBucket - 1 &&
+      Math.abs(liveOffsetMs - lastCommittedOffsetMs) < BACKWARD_JITTER_GUARD_MS
+    ) {
+      return;
+    }
+
     if (!loadState) {
       currentBucket = bucket;
+      lastCommittedOffsetMs = liveOffsetMs;
       currentState = buildState(bucket);
       emit();
       return;
@@ -75,6 +92,7 @@ export function createBucketStore({
       const nextState = await loadState(bucket);
       if (reqId !== latestRequestId || activeConsumers <= 0) return;
       currentBucket = bucket;
+      lastCommittedOffsetMs = liveOffsetMs;
       currentState = nextState;
       emit();
     } catch {

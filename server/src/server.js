@@ -63,9 +63,19 @@ app.use(
   })
 );
 
-// Expose authoritative server epoch (ms) on every response for synchronized client UI rotation
+// Stamp authoritative server epoch (ms) right as headers flush (avoids DB/cold-start lag pollution)
 app.use((req, res, next) => {
-  res.setHeader('X-Server-Time', String(Date.now()));
+  const originalWriteHead = res.writeHead.bind(res);
+  res.writeHead = (...args) => {
+    if (!res.headersSent) {
+      try {
+        res.setHeader('X-Server-Time', String(Date.now()));
+      } catch {
+        // Ignore if headers are immutable
+      }
+    }
+    return originalWriteHead(...args);
+  };
   next();
 });
 
@@ -77,6 +87,16 @@ if (process.env.NODE_ENV !== 'test') {
     next();
   });
 }
+
+// Ultra-lightweight authoritative clock endpoint (zero DB round-trip)
+app.get('/api/time', (req, res) => {
+  const nowMs = Date.now();
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  return res.status(200).json({
+    serverEpochMs: nowMs,
+    timestamp: new Date(nowMs).toISOString(),
+  });
+});
 
 // Diagnostic Health Check Endpoint (always responds HTTP 200 JSON)
 app.get('/api/health', async (req, res) => {

@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { preloadImageUrl } from '../../woodcraft/woodBackdrops';
 
 /**
  * Double-buffered GPU-composited opacity cross-fade layer for 1-minute rotating wood backdrops.
+ * Decodes incoming WebP URLs before flipping opacity so slots never flash blank.
  * Respects prefers-reduced-motion via Tailwind `motion-reduce:transition-none` and avoids backdrop-blur.
  */
 export default function CrossFadeWoodLayer({
@@ -17,16 +19,25 @@ export default function CrossFadeWoodLayer({
 
   useEffect(() => {
     if (!imageUrl || imageUrl === currentUrlRef.current) return;
-    const nextSlot = activeSlotRef.current === 0 ? 1 : 0;
-    currentUrlRef.current = imageUrl;
-    activeSlotRef.current = nextSlot;
+    let cancelled = false;
 
-    setSlots((prev) => {
-      const next = [...prev];
-      next[nextSlot] = imageUrl;
-      return next;
+    preloadImageUrl(imageUrl).then(() => {
+      if (cancelled || imageUrl === currentUrlRef.current) return;
+      const nextSlot = activeSlotRef.current === 0 ? 1 : 0;
+      currentUrlRef.current = imageUrl;
+      activeSlotRef.current = nextSlot;
+
+      setSlots((prev) => {
+        const next = [...prev];
+        next[nextSlot] = imageUrl;
+        return next;
+      });
+      setActiveSlot(nextSlot);
     });
-    setActiveSlot(nextSlot);
+
+    return () => {
+      cancelled = true;
+    };
   }, [imageUrl]);
 
   const makeBgImage = (url) => {

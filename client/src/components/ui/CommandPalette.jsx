@@ -19,7 +19,7 @@ import { getDomainMeta, HighlightText } from '../../utils/linkHelpers';
 import { formatDisplayUrl } from '../../utils/urlValidation';
 import { copyToClipboardSafe } from '../../utils/clipboardHelper';
 import { useModalBehavior } from '../../hooks/useModalBehavior';
-import { WOOD_MEDIA } from '../../utils/woodTextures';
+import { useWoodBackdrop } from '../../hooks/useWoodBackdrop';
 
 const MAX_LINK_RESULTS = 8;
 
@@ -38,6 +38,7 @@ export default function CommandPalette({
   onToggleTheme,
   onOpenShortcuts,
 }) {
+  const { backdrops } = useWoodBackdrop();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [copiedId, setCopiedId] = useState(null);
@@ -289,7 +290,7 @@ export default function CommandPalette({
           <div
             className="absolute inset-0 border-b border-[#C5B49F]/55 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
-              backgroundImage: `linear-gradient(90deg, rgba(246, 238, 226, 0.25), rgba(226, 205, 178, 0.25)), url(${WOOD_MEDIA.honeyOakBanner})`,
+              backgroundImage: `linear-gradient(90deg, rgba(246, 238, 226, 0.25), rgba(226, 205, 178, 0.25)), url(${backdrops.pageHeaderLight})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}
@@ -297,7 +298,7 @@ export default function CommandPalette({
           <div
             className="absolute inset-0 border-b border-[#E2B574]/30 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
-              backgroundImage: `linear-gradient(90deg, rgba(24, 17, 12, 0.35), rgba(16, 11, 8, 0.35)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
+              backgroundImage: `linear-gradient(90deg, rgba(24, 17, 12, 0.35), rgba(16, 11, 8, 0.35)), url(${backdrops.pageHeaderDark})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}

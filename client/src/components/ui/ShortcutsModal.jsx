@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { X, Keyboard } from 'lucide-react';
 import { useModalBehavior } from '../../hooks/useModalBehavior';
-import { WOOD_MEDIA } from '../../utils/woodTextures';
+import { useWoodBackdrop } from '../../hooks/useWoodBackdrop';
 
 const SHORTCUTS = [
   { keys: ['Ctrl', 'K'], desc: 'Buka Command Palette untuk cari tautan dan aksi cepat' },
@@ -15,6 +15,7 @@ const SHORTCUTS = [
 ];
 
 export default function ShortcutsModal({ isOpen, onClose }) {
+  const { backdrops } = useWoodBackdrop();
   const dialogRef = useRef(null);
   const closeBtnRef = useRef(null);
 
@@ -58,7 +59,7 @@ export default function ShortcutsModal({ isOpen, onClose }) {
           <div
             className="absolute inset-0 border-b border-[#C5B49F]/55 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
-              backgroundImage: `linear-gradient(90deg, rgba(246, 238, 226, 0.25), rgba(226, 205, 178, 0.25)), url(${WOOD_MEDIA.honeyOakBanner})`,
+              backgroundImage: `linear-gradient(90deg, rgba(246, 238, 226, 0.25), rgba(226, 205, 178, 0.25)), url(${backdrops.pageHeaderLight})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}
@@ -66,7 +67,7 @@ export default function ShortcutsModal({ isOpen, onClose }) {
           <div
             className="absolute inset-0 border-b border-[#E2B574]/30 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
-              backgroundImage: `linear-gradient(90deg, rgba(24, 17, 12, 0.35), rgba(16, 11, 8, 0.35)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
+              backgroundImage: `linear-gradient(90deg, rgba(24, 17, 12, 0.35), rgba(16, 11, 8, 0.35)), url(${backdrops.pageHeaderDark})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}

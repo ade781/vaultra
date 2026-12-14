@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { LOADER_CATALOG } from '../../woodcraft/loaderCatalog.js';
 import {
+  ensureServerTimeSync,
   getServerMinuteBucket,
   getMsUntilNextServerMinute,
 } from '../../woodcraft/clock.js';
 import { createBucketStore } from '../../woodcraft/scheduler.js';
+import { API_BASE_URL } from '../../services/api';
 
 const SIZE_MAP = {
   sm: 88,
@@ -45,13 +47,19 @@ function cloneLottieJson(data) {
   return JSON.parse(JSON.stringify(data));
 }
 
+function getLoaderEntryForBucket(bucket) {
+  const idx = ((bucket % LOADER_CATALOG.length) + LOADER_CATALOG.length) % LOADER_CATALOG.length;
+  return LOADER_CATALOG[idx] || LOADER_CATALOG[0];
+}
+
+export function getActiveLoaderEntry(clientNowMs = Date.now()) {
+  return getLoaderEntryForBucket(getServerMinuteBucket(clientNowMs));
+}
+
 const loaderCatalogStore = createBucketStore({
   getBucket: getServerMinuteBucket,
   getMsUntilNext: getMsUntilNextServerMinute,
-  buildState: (bucket) => {
-    const idx = ((bucket % LOADER_CATALOG.length) + LOADER_CATALOG.length) % LOADER_CATALOG.length;
-    return LOADER_CATALOG[idx] || LOADER_CATALOG[0];
-  },
+  buildState: getLoaderEntryForBucket,
 });
 
 export function useServerMinuteLoader() {
@@ -64,9 +72,15 @@ export default function WoodcraftLoader({
   size = 'md',
   className = '',
 }) {
-  const activeEntry = useServerMinuteLoader();
+  // Lock one animation for the lifetime of this loading mount so a background
+  // server-time sync never destroys & swaps the spinner mid-load.
+  const [activeEntry] = useState(() => getActiveLoaderEntry());
   const stageRef = useRef(null);
   const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    ensureServerTimeSync(API_BASE_URL).catch(() => {});
+  }, []);
 
   const dimensionPx = SIZE_MAP[size] || SIZE_MAP.md;
   const isCompact = size === 'sm';

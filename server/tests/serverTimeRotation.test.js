@@ -21,6 +21,7 @@ async function run() {
     computeChromeVariantIndex,
     computeRotationIndexForEpoch,
     computeSurfaceIndices,
+    computeChromeSurfaceIndices,
     computeLoaderIndexForEpoch,
     getActiveLoaderIndex,
     getMsUntilNextServerMinute,
@@ -78,6 +79,26 @@ async function run() {
   assert.equal(surfaceNextMinute.dashboardDark, (surfaceAtBucket0.dashboardDark + 1) % 52);
   assert.equal(surfaceNextMinute.dashboardLight, (surfaceAtBucket0.dashboardLight + 1) % 15);
 
+  // 2b-ii. Dedicated Chrome surface pools (Navbar, Sidebar, PageHeader) deterministic wrap-around
+  const chromeCounts = {
+    navbarDark: 2,
+    navbarLight: 4,
+    sidebarDark: 2,
+    sidebarLight: 4,
+    pageHeaderDark: 3,
+    pageHeaderLight: 4,
+  };
+  const chromeNeg = computeChromeSurfaceIndices(-1, chromeCounts);
+  assert.equal(chromeNeg.navbarLight, 3);
+  assert.equal(chromeNeg.sidebarLight, 0);
+  assert.equal(chromeNeg.pageHeaderLight, 1);
+  assert.equal(chromeNeg.pageHeaderDark, 1);
+  const chromeZero = computeChromeSurfaceIndices(0, chromeCounts);
+  assert.equal(chromeZero.navbarLight, 0);
+  assert.equal(chromeZero.sidebarLight, 1);
+  assert.equal(chromeZero.pageHeaderLight, 2);
+  assert.equal(chromeZero.pageHeaderDark, 2);
+
   // 2c. 5-Minute Server-Time Chrome Variant Rotation (0..4)
   assert.equal(CHROME_VARIANTS.length, 5);
   const fiveMinAligned = 1_760_000_400_000; // divisible by 300,000
@@ -132,21 +153,68 @@ async function run() {
   assert.equal(getActiveLoaderIndex(clientNow), 8);
   assert.equal(notifications, 2);
 
-  // Fallback HTTP Date header parsing
+  // Fallback HTTP Date header parsing (works on initial sync, rejected once ms-accurate sync exists)
   __resetServerTimeForTests();
   const utcDateHeader = new Date(baseAlignedEpoch + 4 * 60_000).toUTCString();
   assert.equal(updateServerTimeFromHeaders({ date: utcDateHeader }, baseAlignedEpoch), true);
   assert.equal(getActiveLoaderIndex(baseAlignedEpoch), 4);
 
+  // 3b. NTP RTT/2 midpoint estimation & slow-API anti-ping-pong rejection
+  __resetServerTimeForTests();
+  const sampleClientNow = baseAlignedEpoch + 10_000;
+  // Fast authoritative /api/time sync (RTT = 40ms -> halfRtt = +20ms, true offset = +520ms)
+  assert.equal(
+    updateServerTimeFromEpoch(sampleClientNow + 500, sampleClientNow, { rttMs: 40, source: 'time' }),
+    true
+  );
+  assert.equal(getServerOffsetMs(), 520);
+
+  // Slow cold-start DB API response (RTT = 1500ms) must be rejected so offset does not ping-pong
+  assert.equal(
+    updateServerTimeFromHeaders(
+      { 'x-server-time': String(sampleClientNow - 1_500) },
+      sampleClientNow,
+      { rttMs: 1500, source: 'api' }
+    ),
+    false
+  );
+  assert.equal(getServerOffsetMs(), 520);
+
+  // Coarse 1-second HTTP Date header from an API response must also be rejected once synced
+  assert.equal(
+    updateServerTimeFromHeaders(
+      { date: new Date(sampleClientNow - 5_000).toUTCString() },
+      sampleClientNow,
+      { rttMs: 80, source: 'api' }
+    ),
+    false
+  );
+  assert.equal(getServerOffsetMs(), 520);
+
   unsub();
 
-  // 4. Live Express HTTP verification of X-Server-Time, CORS exposedHeaders, and /api/health sync
+  // 4. Live Express HTTP verification of /api/time, /api/health, X-Server-Time, and CORS exposedHeaders
   __resetServerTimeForTests();
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
 
   try {
+    // 4a. Zero-DB /api/time endpoint
+    const timeRes = await fetch(`http://127.0.0.1:${port}/api/time`, {
+      headers: { Origin: 'http://localhost:5173' },
+    });
+    assert.equal(timeRes.status, 200);
+    assert.ok(
+      (timeRes.headers.get('cache-control') || '').toLowerCase().includes('no-store'),
+      'Expected /api/time to send Cache-Control: no-store'
+    );
+    const timeHeader = Number(timeRes.headers.get('x-server-time'));
+    const timeBody = await timeRes.json();
+    assert.equal(typeof timeBody.serverEpochMs, 'number');
+    assert.ok(Math.abs(timeBody.serverEpochMs - timeHeader) < 2000);
+
+    // 4b. /api/health & CORS Access-Control-Expose-Headers
     const res = await fetch(`http://127.0.0.1:${port}/api/health`, {
       headers: { Origin: 'http://localhost:5173' },
     });

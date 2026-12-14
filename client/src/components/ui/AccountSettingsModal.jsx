@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, User, FileJson, HardDriveDownload } from 'lucide-react';
 import { useModalBehavior } from '../../hooks/useModalBehavior';
-import { WOOD_MEDIA } from '../../utils/woodTextures';
+import { useWoodBackdrop } from '../../hooks/useWoodBackdrop';
 import ProfileSettingsTab from './account/ProfileSettingsTab';
 import VaultBackupTab from './account/VaultBackupTab';
 
@@ -16,6 +16,7 @@ export default function AccountSettingsModal({
   showToast,
   initialTab = 'profile',
 }) {
+  const { backdrops } = useWoodBackdrop();
   const [activeTab, setActiveTab] = useState(currentUser ? initialTab : 'backup');
   const [isVisible, setIsVisible] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
@@ -88,7 +89,7 @@ export default function AccountSettingsModal({
             className="opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] absolute inset-0 pointer-events-none"
             style={{
               backgroundColor: '#E5CFAF',
-              backgroundImage: `linear-gradient(135deg, rgba(250, 243, 232, 0.58), rgba(250, 243, 232, 0.58)), url(${WOOD_MEDIA.honeyOakBanner})`,
+              backgroundImage: `linear-gradient(135deg, rgba(250, 243, 232, 0.58), rgba(250, 243, 232, 0.58)), url(${backdrops.pageHeaderLight})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}
@@ -98,7 +99,7 @@ export default function AccountSettingsModal({
             className="opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] absolute inset-0 pointer-events-none"
             style={{
               backgroundColor: '#2B1D14',
-              backgroundImage: `linear-gradient(135deg, rgba(24, 18, 14, 0.58), rgba(24, 18, 14, 0.58)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
+              backgroundImage: `linear-gradient(135deg, rgba(24, 18, 14, 0.58), rgba(24, 18, 14, 0.58)), url(${backdrops.pageHeaderDark})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}

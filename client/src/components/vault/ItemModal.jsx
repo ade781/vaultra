@@ -13,7 +13,7 @@ import * as api from '../../services/api';
 import { normalizeAndValidateUrl } from '../../utils/urlValidation';
 import { parseSharedUsers } from '../../utils/linkHelpers';
 import { useModalBehavior } from '../../hooks/useModalBehavior';
-import { WOOD_MEDIA } from '../../utils/woodTextures';
+import { useWoodBackdrop } from '../../hooks/useWoodBackdrop';
 
 const MAX_SHARED_USERS = 10;
 
@@ -24,6 +24,7 @@ export default function ItemModal({
   initialData = null,
   currentUser = null,
 }) {
+  const { backdrops } = useWoodBackdrop();
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
   const [creator, setCreator] = useState('');
@@ -215,7 +216,7 @@ export default function ItemModal({
             className="absolute inset-0 pointer-events-none opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
               backgroundColor: '#E5CFAF',
-              backgroundImage: `linear-gradient(135deg, rgba(250, 243, 232, 0.58), rgba(250, 243, 232, 0.58)), url(${WOOD_MEDIA.honeyOakBanner})`,
+              backgroundImage: `linear-gradient(135deg, rgba(250, 243, 232, 0.58), rgba(250, 243, 232, 0.58)), url(${backdrops.pageHeaderLight})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}
@@ -225,7 +226,7 @@ export default function ItemModal({
             className="absolute inset-0 pointer-events-none opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
               backgroundColor: '#2B1D14',
-              backgroundImage: `linear-gradient(135deg, rgba(24, 18, 14, 0.58), rgba(24, 18, 14, 0.58)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
+              backgroundImage: `linear-gradient(135deg, rgba(24, 18, 14, 0.58), rgba(24, 18, 14, 0.58)), url(${backdrops.pageHeaderDark})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}

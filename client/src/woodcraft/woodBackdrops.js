@@ -1,7 +1,7 @@
 import { WOOD_MEDIA } from '../utils/woodTextures';
-import { computeSurfaceIndices } from './clock.js';
+import { computeSurfaceIndices, computeChromeSurfaceIndices } from './clock.js';
 
-export { computeSurfaceIndices };
+export { computeSurfaceIndices, computeChromeSurfaceIndices };
 
 // Eager URL-only Vite glob manifests: zero extra JS chunks while the browser
 // still lazily fetches only the active & next-minute WebP image on demand.
@@ -55,12 +55,6 @@ function buildSortedPool(modulesMap) {
       id: key.split('/').pop().replace(/\.webp$/i, ''),
       url: modulesMap[key],
     }));
-}
-
-function pickFromPool(pool, bucket, offset = 0) {
-  if (!pool || pool.length === 0) return null;
-  const idx = (((bucket + offset) % pool.length) + pool.length) % pool.length;
-  return pool[idx]?.url || null;
 }
 
 export const DARK_WOOD_POOL = buildSortedPool(rawDarkModules);
@@ -139,19 +133,27 @@ export function getBackdropsForBucketSync(minuteBucket) {
     DARK_WOOD_POOL.length,
     LIGHT_WOOD_POOL.length
   );
+  const chromeIndices = computeChromeSurfaceIndices(minuteBucket, {
+    navbarDark: NAVBAR_DARK_POOL.length,
+    navbarLight: NAVBAR_LIGHT_POOL.length,
+    sidebarDark: SIDEBAR_DARK_POOL.length,
+    sidebarLight: SIDEBAR_LIGHT_POOL.length,
+    pageHeaderDark: PAGE_HEADER_DARK_POOL.length,
+    pageHeaderLight: PAGE_HEADER_LIGHT_POOL.length,
+  });
 
   const loginDarkUrl = DARK_WOOD_POOL[indices.loginDark]?.url;
   const dashboardDarkUrl = DARK_WOOD_POOL[indices.dashboardDark]?.url;
   const archiveDarkUrl = DARK_WOOD_POOL[indices.archiveDark]?.url;
-  const chromeDarkUrl = pickFromPool(NAVBAR_DARK_POOL, minuteBucket, 0);
-  const sidebarDarkUrl = pickFromPool(SIDEBAR_DARK_POOL, minuteBucket, 1);
-  const pageHeaderDarkUrl = pickFromPool(PAGE_HEADER_DARK_POOL, minuteBucket, 2);
+  const chromeDarkUrl = NAVBAR_DARK_POOL[chromeIndices.navbarDark]?.url;
+  const sidebarDarkUrl = SIDEBAR_DARK_POOL[chromeIndices.sidebarDark]?.url;
+  const pageHeaderDarkUrl = PAGE_HEADER_DARK_POOL[chromeIndices.pageHeaderDark]?.url;
 
   const dashboardLightUrl = LIGHT_WOOD_POOL[indices.dashboardLight]?.url;
   const archiveLightUrl = LIGHT_WOOD_POOL[indices.archiveLight]?.url;
-  const chromeLightUrl = pickFromPool(NAVBAR_LIGHT_POOL, minuteBucket, 0);
-  const sidebarLightUrl = pickFromPool(SIDEBAR_LIGHT_POOL, minuteBucket, 1);
-  const pageHeaderLightUrl = pickFromPool(PAGE_HEADER_LIGHT_POOL, minuteBucket, 2);
+  const chromeLightUrl = NAVBAR_LIGHT_POOL[chromeIndices.navbarLight]?.url;
+  const sidebarLightUrl = SIDEBAR_LIGHT_POOL[chromeIndices.sidebarLight]?.url;
+  const pageHeaderLightUrl = PAGE_HEADER_LIGHT_POOL[chromeIndices.pageHeaderLight]?.url;
 
   return {
     loginDark: loginDarkUrl || DEFAULT_WOOD_BACKDROPS.loginDark,

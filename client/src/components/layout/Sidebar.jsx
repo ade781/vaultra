@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { Users, X, LayoutGrid, BookmarkPlus } from 'lucide-react';
 import VaultraLogo from '../ui/VaultraLogo';
 import CrossFadeWoodLayer from '../ui/CrossFadeWoodLayer';
-import { WOOD_MEDIA } from '../../utils/woodTextures';
 import { useWoodBackdrop } from '../../hooks/useWoodBackdrop';
 import { useChromeVariant } from '../../hooks/useChromeVariant';
 import { SIDEBAR_VARIANT_STYLES } from './variants/sidebarVariants';
@@ -105,23 +104,15 @@ export default function Sidebar({
           <div className="relative z-10 flex flex-col min-h-0 flex-1">
             {/* Brand Header */}
             <div className="relative overflow-hidden p-4 sm:p-5 bg-[#EFE8DC]/90 dark:bg-[#171311]/90 border-b border-[#DFD3C3] dark:border-[#332B25] shrink-0">
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 pointer-events-none opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                style={{
-                  backgroundImage: `linear-gradient(135deg, rgba(247, 238, 224, 0.56), rgba(232, 214, 188, 0.42)), url(${WOOD_MEDIA.honeyOakBanner})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                }}
+              <CrossFadeWoodLayer
+                imageUrl={backdrops.pageHeaderLight}
+                overlayGradient="linear-gradient(135deg, rgba(247, 238, 224, 0.56), rgba(232, 214, 188, 0.42))"
+                className="z-0 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
               />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 pointer-events-none opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                style={{
-                  backgroundImage: `linear-gradient(135deg, rgba(24, 17, 12, 0.58), rgba(16, 11, 8, 0.72)), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                }}
+              <CrossFadeWoodLayer
+                imageUrl={backdrops.pageHeaderDark}
+                overlayGradient="linear-gradient(135deg, rgba(24, 17, 12, 0.58), rgba(16, 11, 8, 0.72))"
+                className="z-0 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
               />
 
               <div className="relative z-10 flex items-center justify-between">

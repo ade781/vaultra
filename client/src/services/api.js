@@ -21,6 +21,7 @@ const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
+  config._reqStartMs = Date.now();
   const token = localStorage.getItem('vaultra_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -56,11 +57,15 @@ export function extractErrorMessage(error) {
 
 apiClient.interceptors.response.use(
   (response) => {
-    updateServerTimeFromHeaders(response?.headers);
+    const startMs = Number(response?.config?._reqStartMs);
+    const rttMs = Number.isFinite(startMs) ? Math.max(0, Date.now() - startMs) : null;
+    updateServerTimeFromHeaders(response?.headers, Date.now(), { rttMs, source: 'api' });
     return response.data;
   },
   (error) => {
-    updateServerTimeFromHeaders(error?.response?.headers);
+    const startMs = Number(error?.config?._reqStartMs);
+    const rttMs = Number.isFinite(startMs) ? Math.max(0, Date.now() - startMs) : null;
+    updateServerTimeFromHeaders(error?.response?.headers, Date.now(), { rttMs, source: 'api' });
     const message = String(extractErrorMessage(error));
 
     if (error?.response?.status === 401) {
