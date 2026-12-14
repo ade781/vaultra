@@ -1,27 +1,22 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
-import { WOOD_MEDIA } from '../../../utils/woodTextures';
+import CrossFadeWoodLayer from '../../ui/CrossFadeWoodLayer';
+import { useWoodBackdrop } from '../../../hooks/useWoodBackdrop';
 
 export function WoodPlaqueLayers() {
+  const { backdrops } = useWoodBackdrop();
+
   return (
     <>
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        style={{
-          backgroundImage: `linear-gradient(95deg, rgba(248, 240, 228, 0.66) 0%, rgba(240, 226, 206, 0.50) 55%, rgba(226, 205, 178, 0.38) 100%), url(${WOOD_MEDIA.honeyOakBanner})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
+      <CrossFadeWoodLayer
+        imageUrl={backdrops.pageHeaderLight}
+        overlayGradient="linear-gradient(95deg, rgba(248, 240, 228, 0.62) 0%, rgba(240, 226, 206, 0.46) 55%, rgba(226, 205, 178, 0.34) 100%)"
+        className="z-0 opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
       />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        style={{
-          backgroundImage: `linear-gradient(95deg, rgba(22, 16, 12, 0.64) 0%, rgba(20, 14, 10, 0.50) 58%, rgba(16, 11, 8, 0.58) 100%), url(${WOOD_MEDIA.walnutSeamlessBanner})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
+      <CrossFadeWoodLayer
+        imageUrl={backdrops.pageHeaderDark}
+        overlayGradient="linear-gradient(95deg, rgba(22, 16, 12, 0.60) 0%, rgba(20, 14, 10, 0.46) 58%, rgba(16, 11, 8, 0.54) 100%)"
+        className="z-0 opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
       />
     </>
   );

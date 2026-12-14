@@ -17,6 +17,37 @@ const rawLightModules = import.meta.glob('../assets/wood/rotating/light/*.webp',
   import: 'default',
 });
 
+const rawSidebarLightModules = import.meta.glob('../assets/wood/chrome/sidebar/light/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+const rawSidebarDarkModules = import.meta.glob('../assets/wood/chrome/sidebar/dark/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+const rawNavbarLightModules = import.meta.glob('../assets/wood/chrome/navbar/light/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+const rawNavbarDarkModules = import.meta.glob('../assets/wood/chrome/navbar/dark/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+const rawPageHeaderLightModules = import.meta.glob('../assets/wood/chrome/pageheader/light/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+const rawPageHeaderDarkModules = import.meta.glob('../assets/wood/chrome/pageheader/dark/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
 function buildSortedPool(modulesMap) {
   return Object.keys(modulesMap)
     .sort((a, b) => a.localeCompare(b))
@@ -26,10 +57,41 @@ function buildSortedPool(modulesMap) {
     }));
 }
 
+function pickFromPool(pool, bucket, offset = 0) {
+  if (!pool || pool.length === 0) return null;
+  const idx = (((bucket + offset) % pool.length) + pool.length) % pool.length;
+  return pool[idx]?.url || null;
+}
+
 export const DARK_WOOD_POOL = buildSortedPool(rawDarkModules);
 export const LIGHT_WOOD_POOL = [
   ...buildSortedPool(rawLightModules),
   { id: 'wood-banner-honey-oak', url: WOOD_MEDIA.honeyOakBanner },
+];
+
+export const SIDEBAR_LIGHT_POOL = [
+  ...buildSortedPool(rawSidebarLightModules),
+  { id: 'bg-sidebar-light', url: WOOD_MEDIA.sidebarLight },
+];
+export const SIDEBAR_DARK_POOL = [
+  ...buildSortedPool(rawSidebarDarkModules),
+  { id: 'bg-sidebar-dark', url: WOOD_MEDIA.sidebarDark },
+];
+export const NAVBAR_LIGHT_POOL = [
+  ...buildSortedPool(rawNavbarLightModules),
+  { id: 'bg-navbar-light', url: WOOD_MEDIA.navbarLight },
+];
+export const NAVBAR_DARK_POOL = [
+  ...buildSortedPool(rawNavbarDarkModules),
+  { id: 'bg-navbar-dark', url: WOOD_MEDIA.navbarDark },
+];
+export const PAGE_HEADER_LIGHT_POOL = [
+  ...buildSortedPool(rawPageHeaderLightModules),
+  { id: 'wood-banner-honey-oak', url: WOOD_MEDIA.honeyOakBanner },
+];
+export const PAGE_HEADER_DARK_POOL = [
+  ...buildSortedPool(rawPageHeaderDarkModules),
+  { id: 'wood-banner-walnut-seamless', url: WOOD_MEDIA.walnutSeamlessBanner },
 ];
 
 const fallbackDark = DARK_WOOD_POOL[0]?.url || WOOD_MEDIA.smoked;
@@ -39,12 +101,14 @@ export const DEFAULT_WOOD_BACKDROPS = {
   loginDark: WOOD_MEDIA.smoked,
   dashboardDark: fallbackDark,
   archiveDark: fallbackDark,
-  chromeDark: WOOD_MEDIA.navbarDark,
-  sidebarDark: WOOD_MEDIA.sidebarDark,
+  chromeDark: NAVBAR_DARK_POOL[0]?.url || WOOD_MEDIA.navbarDark,
+  sidebarDark: SIDEBAR_DARK_POOL[0]?.url || WOOD_MEDIA.sidebarDark,
+  pageHeaderDark: PAGE_HEADER_DARK_POOL[0]?.url || WOOD_MEDIA.walnutSeamlessBanner,
   dashboardLight: fallbackLight,
   archiveLight: fallbackLight,
-  chromeLight: WOOD_MEDIA.navbarLight,
-  sidebarLight: WOOD_MEDIA.sidebarLight,
+  chromeLight: NAVBAR_LIGHT_POOL[0]?.url || WOOD_MEDIA.navbarLight,
+  sidebarLight: SIDEBAR_LIGHT_POOL[0]?.url || WOOD_MEDIA.sidebarLight,
+  pageHeaderLight: PAGE_HEADER_LIGHT_POOL[0]?.url || WOOD_MEDIA.honeyOakBanner,
 };
 
 const preloadedUrlSet = new Set();
@@ -79,21 +143,28 @@ export function getBackdropsForBucketSync(minuteBucket) {
   const loginDarkUrl = DARK_WOOD_POOL[indices.loginDark]?.url;
   const dashboardDarkUrl = DARK_WOOD_POOL[indices.dashboardDark]?.url;
   const archiveDarkUrl = DARK_WOOD_POOL[indices.archiveDark]?.url;
-  const chromeDarkUrl = DARK_WOOD_POOL[indices.chromeDark]?.url;
+  const chromeDarkUrl = pickFromPool(NAVBAR_DARK_POOL, minuteBucket, 0);
+  const sidebarDarkUrl = pickFromPool(SIDEBAR_DARK_POOL, minuteBucket, 1);
+  const pageHeaderDarkUrl = pickFromPool(PAGE_HEADER_DARK_POOL, minuteBucket, 2);
+
   const dashboardLightUrl = LIGHT_WOOD_POOL[indices.dashboardLight]?.url;
   const archiveLightUrl = LIGHT_WOOD_POOL[indices.archiveLight]?.url;
-  const chromeLightUrl = LIGHT_WOOD_POOL[indices.chromeLight]?.url;
+  const chromeLightUrl = pickFromPool(NAVBAR_LIGHT_POOL, minuteBucket, 0);
+  const sidebarLightUrl = pickFromPool(SIDEBAR_LIGHT_POOL, minuteBucket, 1);
+  const pageHeaderLightUrl = pickFromPool(PAGE_HEADER_LIGHT_POOL, minuteBucket, 2);
 
   return {
     loginDark: loginDarkUrl || DEFAULT_WOOD_BACKDROPS.loginDark,
     dashboardDark: dashboardDarkUrl || DEFAULT_WOOD_BACKDROPS.dashboardDark,
     archiveDark: archiveDarkUrl || DEFAULT_WOOD_BACKDROPS.archiveDark,
     chromeDark: chromeDarkUrl || DEFAULT_WOOD_BACKDROPS.chromeDark,
-    sidebarDark: chromeDarkUrl || DEFAULT_WOOD_BACKDROPS.sidebarDark,
+    sidebarDark: sidebarDarkUrl || DEFAULT_WOOD_BACKDROPS.sidebarDark,
+    pageHeaderDark: pageHeaderDarkUrl || DEFAULT_WOOD_BACKDROPS.pageHeaderDark,
     dashboardLight: dashboardLightUrl || DEFAULT_WOOD_BACKDROPS.dashboardLight,
     archiveLight: archiveLightUrl || DEFAULT_WOOD_BACKDROPS.archiveLight,
     chromeLight: chromeLightUrl || DEFAULT_WOOD_BACKDROPS.chromeLight,
-    sidebarLight: chromeLightUrl || DEFAULT_WOOD_BACKDROPS.sidebarLight,
+    sidebarLight: sidebarLightUrl || DEFAULT_WOOD_BACKDROPS.sidebarLight,
+    pageHeaderLight: pageHeaderLightUrl || DEFAULT_WOOD_BACKDROPS.pageHeaderLight,
   };
 }
 
@@ -106,8 +177,8 @@ export async function loadBackdropsForBucket(minuteBucket) {
     document.documentElement.classList.contains('dark');
 
   const urlsToPreload = isDarkTheme
-    ? [result.dashboardDark, result.chromeDark, result.loginDark]
-    : [result.dashboardLight, result.chromeLight];
+    ? [result.dashboardDark, result.chromeDark, result.sidebarDark, result.pageHeaderDark, result.loginDark]
+    : [result.dashboardLight, result.chromeLight, result.sidebarLight, result.pageHeaderLight];
 
   const uniqueUrls = Array.from(new Set(urlsToPreload.filter(Boolean)));
   await Promise.all(uniqueUrls.map((url) => preloadImageUrl(url)));
