@@ -13,22 +13,8 @@ import { getSafeHref, formatDisplayUrl } from '../../utils/urlValidation';
 import { getDomainMeta, HighlightText, parseSharedUsers } from '../../utils/linkHelpers';
 import { getWoodPlank } from '../../utils/woodTextures';
 import { WOOD_TEXTURE_CSS_VARS } from '../../utils/cardRotation';
+import { formatCompactDate } from '../../utils/dateFormat';
 import WoodcraftCardFrame from './WoodcraftCardFrame';
-
-function formatCompactDate(dateString) {
-  if (!dateString) return '-';
-  try {
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return '-';
-    return new Intl.DateTimeFormat('id-ID', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    }).format(date);
-  } catch {
-    return '-';
-  }
-}
 
 const ItemCard = React.memo(function ItemCard({
   item,

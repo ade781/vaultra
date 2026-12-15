@@ -4,11 +4,7 @@ import PageHeader from '../layout/PageHeader';
 import QuickLinkRow from './QuickLinkRow';
 import QuickLinksCaptureBar from './QuickLinksCaptureBar';
 import WoodcraftLoader from '../ui/WoodcraftLoader';
-import {
-  useQuickLinks,
-  parseEntryContent,
-  getChronologicalBucket,
-} from '../../hooks/useQuickLinks';
+import { useQuickLinks, getChronologicalBucket } from '../../hooks/useQuickLinks';
 import { copyToClipboardSafe } from '../../utils/clipboardHelper';
 
 function canManageEntry(entry, currentUser) {
@@ -47,13 +43,6 @@ export default function QuickLinksPage({
     deleteEntry,
   } = useQuickLinks({ currentUser, showToast });
 
-  const [draft, setDraft] = useState('');
-  const [isPrivateDraft, setIsPrivateDraft] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isCaptureHighlighted, setIsCaptureHighlighted] = useState(false);
-  const captureInputRef = useRef(null);
-  const captureSectionRef = useRef(null);
-
   const [filterQuery, setFilterQuery] = useState('');
   const [privacyFilter, setPrivacyFilter] = useState('all');
   const [editingId, setEditingId] = useState(null);
@@ -67,24 +56,11 @@ export default function QuickLinksPage({
 
   useEffect(() => {
     if (!currentUser) {
-      setIsPrivateDraft(false);
       setPrivacyFilter('all');
       setEditingId(null);
       setEditText('');
     }
   }, [currentUser]);
-
-  useEffect(() => {
-    if (!focusCaptureSignal) return;
-    captureSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setIsCaptureHighlighted(true);
-    const focusTimer = setTimeout(() => captureInputRef.current?.focus(), 120);
-    const pulseTimer = setTimeout(() => setIsCaptureHighlighted(false), 1000);
-    return () => {
-      clearTimeout(focusTimer);
-      clearTimeout(pulseTimer);
-    };
-  }, [focusCaptureSignal]);
 
   useEffect(() => {
     return () => {
@@ -99,92 +75,57 @@ export default function QuickLinksPage({
     }
   }, [editingId]);
 
-  const handlePasteFromClipboard = async () => {
-    if (isSubmitting) return;
-    try {
-      if (!navigator?.clipboard?.readText) throw new Error('Clipboard API unsupported');
-      const rawText = await navigator.clipboard.readText();
-      const pasted = String(rawText || '').trim();
-      if (!pasted) {
-        showToast?.('Papan klip kosong', 'error');
-        captureInputRef.current?.focus();
-        return;
+  const handleCopyEntry = useCallback(
+    async (entry) => {
+      const ok = await copyToClipboardSafe(entry.content);
+      if (ok) {
+        setCopiedId(entry.id);
+        showToast?.('Catatan tersalin ke papan klip', 'success');
+        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = setTimeout(() => {
+          setCopiedId((cur) => (cur === entry.id ? null : cur));
+        }, 1800);
+      } else {
+        showToast?.('Gagal menyalin catatan', 'error');
       }
+    },
+    [showToast]
+  );
 
-      setDraft((prev) => {
-        const existing = prev.trim();
-        const combined = existing ? `${existing} ${pasted}` : pasted;
-        return combined.slice(0, 5000);
-      });
-      requestAnimationFrame(() => captureInputRef.current?.focus());
-    } catch {
-      showToast?.('Izin papan klip ditolak. Gunakan Ctrl+V atau tempel manual.', 'error');
-      captureInputRef.current?.focus();
-    }
-  };
-
-  const handleCaptureSubmit = async (e) => {
-    e.preventDefault();
-    const cleaned = draft.trim();
-    if (!cleaned || isSubmitting) return;
-
-    try {
-      setIsSubmitting(true);
-      await createEntry(cleaned, Boolean(currentUser && isPrivateDraft));
-      setDraft('');
-      captureInputRef.current?.focus();
-    } catch (err) {
-      showToast?.(err.message || 'Gagal menyimpan catatan', 'error');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleCopyEntry = async (entry) => {
-    const ok = await copyToClipboardSafe(entry.content);
-    if (ok) {
-      setCopiedId(entry.id);
-      showToast?.('Catatan tersalin ke papan klip', 'success');
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => {
-        setCopiedId((cur) => (cur === entry.id ? null : cur));
-      }, 1800);
-    } else {
-      showToast?.('Gagal menyalin catatan', 'error');
-    }
-  };
-
-  const handleStartEdit = (entry) => {
+  const handleStartEdit = useCallback((entry) => {
     setEditingId(entry.id);
     setEditText(entry.content || '');
     setEditIsPrivate(Boolean(entry.isPrivate));
-  };
+  }, []);
 
-  const handleCancelEdit = () => {
+  const handleCancelEdit = useCallback(() => {
     setEditingId(null);
     setEditText('');
     setEditIsPrivate(false);
-  };
+  }, []);
 
-  const handleSaveEdit = async (id) => {
-    const cleaned = editText.trim();
-    if (!cleaned || savingEditId === id) return;
-    const targetEntry = entries.find((row) => row.id === id);
-    const nextIsPrivate = canChangeEntryPrivacy(targetEntry, currentUser)
-      ? editIsPrivate
-      : undefined;
-    try {
-      setSavingEditId(id);
-      await updateEntry(id, cleaned, nextIsPrivate);
-      setEditingId(null);
-      setEditText('');
-      setEditIsPrivate(false);
-    } catch (err) {
-      showToast?.(err.message || 'Gagal memperbarui catatan', 'error');
-    } finally {
-      setSavingEditId(null);
-    }
-  };
+  const handleSaveEdit = useCallback(
+    async (id) => {
+      const cleaned = editText.trim();
+      if (!cleaned || savingEditId === id) return;
+      const targetEntry = entries.find((row) => row.id === id);
+      const nextIsPrivate = canChangeEntryPrivacy(targetEntry, currentUser)
+        ? editIsPrivate
+        : undefined;
+      try {
+        setSavingEditId(id);
+        await updateEntry(id, cleaned, nextIsPrivate);
+        setEditingId(null);
+        setEditText('');
+        setEditIsPrivate(false);
+      } catch (err) {
+        showToast?.(err.message || 'Gagal memperbarui catatan', 'error');
+      } finally {
+        setSavingEditId(null);
+      }
+    },
+    [currentUser, editIsPrivate, editText, entries, savingEditId, showToast, updateEntry]
+  );
 
   const handleDeleteEntry = useCallback(
     (entry) => {
@@ -222,11 +163,9 @@ export default function QuickLinksPage({
   const groupedEntries = useMemo(() => {
     const now = new Date();
     const buckets = { today: [], yesterday: [], older: [] };
-
     for (const entry of filteredEntries) {
       buckets[getChronologicalBucket(entry.createdAt, now)].push(entry);
     }
-
     return [
       { key: 'today', title: 'Hari Ini', items: buckets.today },
       { key: 'yesterday', title: 'Kemarin', items: buckets.yesterday },
@@ -248,17 +187,10 @@ export default function QuickLinksPage({
       />
 
       <QuickLinksCaptureBar
-        draft={draft}
-        onDraftChange={setDraft}
-        isSubmitting={isSubmitting}
-        isHighlighted={isCaptureHighlighted}
-        captureSectionRef={captureSectionRef}
-        captureInputRef={captureInputRef}
-        onSubmit={handleCaptureSubmit}
-        onPaste={handlePasteFromClipboard}
+        onCreateEntry={createEntry}
+        showToast={showToast}
+        focusCaptureSignal={focusCaptureSignal}
         currentUser={currentUser}
-        isPrivate={isPrivateDraft}
-        onTogglePrivate={() => setIsPrivateDraft((prev) => !prev)}
         onNavigateLogin={onNavigateLogin}
       />
 
@@ -420,15 +352,13 @@ export default function QuickLinksPage({
                   <QuickLinkRow
                     key={entry.id}
                     entry={entry}
-                    classification={parseEntryContent(entry.content)}
                     canManage={canManageEntry(entry, currentUser)}
+                    canChangePrivacy={canChangeEntryPrivacy(entry, currentUser)}
                     isEditing={editingId === entry.id}
                     editText={editText}
                     onEditTextChange={setEditText}
                     editIsPrivate={editIsPrivate}
-                    onEditIsPrivateChange={
-                      canChangeEntryPrivacy(entry, currentUser) ? setEditIsPrivate : null
-                    }
+                    onEditIsPrivateChange={setEditIsPrivate}
                     editInputRef={editInputRef}
                     isSavingEdit={savingEditId === entry.id}
                     isCopied={copiedId === entry.id}

@@ -1,23 +1,67 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Lock, User, Eye, EyeOff } from 'lucide-react';
+import * as api from '../../services/api';
 
 export default function LoginForm({
-  username,
-  onUsernameChange,
-  password,
-  onPasswordChange,
-  showPassword,
-  onToggleShowPassword,
   usernameRef,
-  passwordRef,
-  invalidField,
   loading,
+  setLoading,
   inputClass,
   labelClass,
-  onSubmit,
+  onClearError,
+  onError,
+  onInspectChange,
+  onRequireAdminSetup,
+  onLoginSuccess,
 }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [invalidField, setInvalidField] = useState('');
+  const passwordRef = useRef(null);
+
+  useEffect(() => {
+    onInspectChange?.(showPassword);
+    return () => onInspectChange?.(false);
+  }, [showPassword, onInspectChange]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    onClearError?.();
+    setInvalidField('');
+
+    if (!username.trim()) {
+      setInvalidField('login-username');
+      onError?.('Username wajib diisi.');
+      usernameRef?.current?.focus();
+      return;
+    }
+    if (!password) {
+      setInvalidField('login-password');
+      onError?.('Kata sandi wajib diisi.');
+      passwordRef.current?.focus();
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const res = await api.login({ username: username.trim(), password });
+
+      if (res.user?.isInitial && res.user?.role === 'admin') {
+        onRequireAdminSetup?.();
+        return;
+      }
+
+      onLoginSuccess?.(res.user);
+    } catch (err) {
+      onError?.(err.message || 'Gagal masuk. Periksa kembali username dan kata sandi Anda.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-3.5">
+    <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
       <div>
         <label htmlFor="login-username" className={labelClass}>
           Username
@@ -37,7 +81,10 @@ export default function LoginForm({
             spellCheck="false"
             autoComplete="username"
             value={username}
-            onChange={(e) => onUsernameChange(e.target.value)}
+            onChange={(e) => {
+              setUsername(e.target.value);
+              if (invalidField === 'login-username') setInvalidField('');
+            }}
             placeholder="Masukkan username"
             className={`${inputClass} pl-10 pr-4 font-mono`}
           />
@@ -60,13 +107,16 @@ export default function LoginForm({
             aria-invalid={invalidField === 'login-password'}
             autoComplete="current-password"
             value={password}
-            onChange={(e) => onPasswordChange(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (invalidField === 'login-password') setInvalidField('');
+            }}
             placeholder="Masukkan kata sandi"
             className={`${inputClass} pl-10 pr-12`}
           />
           <button
             type="button"
-            onClick={onToggleShowPassword}
+            onClick={() => setShowPassword((prev) => !prev)}
             aria-pressed={showPassword}
             aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
             className="absolute inset-y-0 right-0 min-w-[44px] flex items-center justify-center text-[#F3DEC0] hover:text-[#FAF4EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] rounded-r-xl cursor-pointer touch-manipulation"

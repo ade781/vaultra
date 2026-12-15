@@ -1,28 +1,87 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Lock, User, Eye, EyeOff, CheckCircle2, AlertCircle } from 'lucide-react';
+import * as api from '../../services/api';
+
+const USERNAME_PATTERN = /^[a-z0-9._-]+$/;
 
 export default function RegisterForm({
-  username,
-  onUsernameChange,
-  name,
-  onNameChange,
-  password,
-  onPasswordChange,
-  confirmPassword,
-  onConfirmPasswordChange,
-  showPassword,
-  onToggleShowPassword,
   usernameRef,
-  passwordRef,
-  confirmRef,
-  invalidField,
   loading,
+  setLoading,
   inputClass,
   labelClass,
-  onSubmit,
+  onClearError,
+  onError,
+  onInspectChange,
+  onLoginSuccess,
 }) {
+  const [username, setUsername] = useState('');
+  const [name, setName] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [invalidField, setInvalidField] = useState('');
+
+  const passwordRef = useRef(null);
+  const confirmRef = useRef(null);
+
+  useEffect(() => {
+    onInspectChange?.(showPassword);
+    return () => onInspectChange?.(false);
+  }, [showPassword, onInspectChange]);
+
+  const fail = (message, field, targetRef) => {
+    setInvalidField(field);
+    onError?.(message);
+    targetRef?.current?.focus();
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    onClearError?.();
+    setInvalidField('');
+
+    const cleanUser = username.trim().toLowerCase();
+    if (!cleanUser) {
+      return fail('Username wajib diisi.', 'reg-username', usernameRef);
+    }
+    if (cleanUser.length < 3 || cleanUser.length > 30) {
+      return fail('Username harus terdiri dari 3 hingga 30 karakter.', 'reg-username', usernameRef);
+    }
+    if (!USERNAME_PATTERN.test(cleanUser)) {
+      return fail(
+        'Username hanya boleh berisi huruf kecil, angka, titik (.), garis bawah (_), atau tanda hubung (-).',
+        'reg-username',
+        usernameRef
+      );
+    }
+    if (cleanUser === 'admin') {
+      return fail('Username "admin" dicadangkan oleh sistem. Gunakan username lain.', 'reg-username', usernameRef);
+    }
+    if (!password || password.length < 6) {
+      return fail('Kata sandi minimal 6 karakter.', 'reg-password', passwordRef);
+    }
+    if (password !== confirmPassword) {
+      return fail('Konfirmasi kata sandi tidak cocok.', 'reg-confirm', confirmRef);
+    }
+
+    try {
+      setLoading(true);
+      const res = await api.register({
+        username: cleanUser,
+        name: name.trim() || undefined,
+        password,
+      });
+      onLoginSuccess?.(res.user, { isNewUser: true });
+    } catch (err) {
+      onError?.(err.message || 'Gagal mendaftar. Coba lagi beberapa saat.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-3">
+    <form onSubmit={handleSubmit} noValidate className="space-y-3">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label htmlFor="reg-username" className={labelClass}>
@@ -43,7 +102,10 @@ export default function RegisterForm({
               spellCheck="false"
               autoComplete="username"
               value={username}
-              onChange={(e) => onUsernameChange(e.target.value)}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                if (invalidField === 'reg-username') setInvalidField('');
+              }}
               placeholder="contoh: budi.s"
               className={`${inputClass} pl-9 pr-3 font-mono`}
             />
@@ -60,7 +122,7 @@ export default function RegisterForm({
             autoComplete="name"
             maxLength={60}
             value={name}
-            onChange={(e) => onNameChange(e.target.value)}
+            onChange={(e) => setName(e.target.value)}
             placeholder="Opsional"
             className={`${inputClass} px-3.5`}
           />
@@ -84,13 +146,16 @@ export default function RegisterForm({
             aria-invalid={invalidField === 'reg-password'}
             autoComplete="new-password"
             value={password}
-            onChange={(e) => onPasswordChange(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (invalidField === 'reg-password') setInvalidField('');
+            }}
             placeholder="Buat kata sandi"
             className={`${inputClass} pl-10 pr-12`}
           />
           <button
             type="button"
-            onClick={onToggleShowPassword}
+            onClick={() => setShowPassword((prev) => !prev)}
             aria-pressed={showPassword}
             aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
             className="absolute inset-y-0 right-0 min-w-[44px] flex items-center justify-center text-[#F3DEC0] hover:text-[#FAF4EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] rounded-r-xl cursor-pointer touch-manipulation"
@@ -113,7 +178,10 @@ export default function RegisterForm({
           aria-invalid={invalidField === 'reg-confirm'}
           autoComplete="new-password"
           value={confirmPassword}
-          onChange={(e) => onConfirmPasswordChange(e.target.value)}
+          onChange={(e) => {
+            setConfirmPassword(e.target.value);
+            if (invalidField === 'reg-confirm') setInvalidField('');
+          }}
           placeholder="Ulangi kata sandi"
           className={`${inputClass} px-3.5`}
         />

@@ -10,25 +10,23 @@ import { WOOD_MEDIA } from '../../utils/woodTextures';
 import { useWoodBackdrop } from '../../hooks/useWoodBackdrop';
 import CrossFadeWoodLayer from '../ui/CrossFadeWoodLayer';
 
-const USERNAME_PATTERN = /^[a-z0-9._-]+$/;
+const INPUT_CLASS =
+  'w-full min-h-[44px] py-2.5 rounded-xl bg-[#160E09] border border-[#8E7458] text-sm text-[#FAF4EA] placeholder-[#B8A38C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] focus:border-[#E2B574] aria-[invalid=true]:border-[#E4787B] aria-[invalid=true]:focus-visible:ring-[#E4787B] transition-colors duration-100';
+
+const LABEL_CLASS = 'block text-[13px] font-medium text-[#F3DEC0] mb-1.5';
 
 export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = null }) {
   const { backdrops } = useWoodBackdrop();
-  const rawId = useId();
-  const safeId = rawId.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const safeId = useId().replace(/[^a-zA-Z0-9_-]/g, '_');
   const ade7GoldId = `ade7Gold_${safeId}`;
   const ade7LineId = `ade7Line_${safeId}`;
 
   const loginUsernameRef = useRef(null);
-  const loginPasswordRef = useRef(null);
   const registerUsernameRef = useRef(null);
-  const registerPasswordRef = useRef(null);
-  const registerConfirmRef = useRef(null);
-  const setupAdminUsernameRef = useRef(null);
-  const setupAdminPasswordRef = useRef(null);
-  const setupAdminConfirmRef = useRef(null);
   const collapseTimerRef = useRef(null);
   const cardSectionRef = useRef(null);
+  const lampRef = useRef(null);
+  const cabinetLightRef = useRef(null);
 
   const isInitialAdminSession = Boolean(
     initialAdminUser?.isInitial && initialAdminUser?.role === 'admin'
@@ -38,27 +36,9 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
   const [isLampOn, setIsLampOn] = useState(isInitialAdminSession);
   const [hasInteractedLamp, setHasInteractedLamp] = useState(isInitialAdminSession);
   const [isCardSpaceExpanded, setIsCardSpaceExpanded] = useState(isInitialAdminSession);
-
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-
-  const [regUsername, setRegUsername] = useState('');
-  const [regName, setRegName] = useState('');
-  const [regPassword, setRegPassword] = useState('');
-  const [regConfirmPassword, setRegConfirmPassword] = useState('');
-  const [showRegPassword, setShowRegPassword] = useState(false);
-
   const [isSetupAdminStep, setIsSetupAdminStep] = useState(isInitialAdminSession);
-  const [newAdminUsername, setNewAdminUsername] = useState('');
-  const [newAdminName, setNewAdminName] = useState('');
-  const [newAdminPassword, setNewAdminPassword] = useState('');
-  const [newAdminConfirmPassword, setNewAdminConfirmPassword] = useState('');
-  const [showNewPassword, setShowNewPassword] = useState(false);
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [invalidField, setInvalidField] = useState('');
 
   const [isMobileViewport, setIsMobileViewport] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -131,6 +111,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
       ) {
         activeEl.blur();
       }
+      lampRef.current?.setInspectMode(false);
     }
     startTransition(() => {
       setIsLampOn((prev) => !prev);
@@ -154,180 +135,54 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
     [isLampOn]
   );
 
+  const handleClearError = useCallback(() => setError(''), []);
+
+  const handleFormError = useCallback((message) => {
+    setError(message);
+    lampRef.current?.triggerTransient('error-dip');
+  }, []);
+
+  const handleInspectChange = useCallback(
+    (active) => {
+      lampRef.current?.setInspectMode(Boolean(isLampOn && active));
+    },
+    [isLampOn]
+  );
+
+  const handleAuthSuccess = useCallback(
+    (user, meta) => {
+      lampRef.current?.triggerTransient('unlock-surge');
+      onLoginSuccess?.(user, meta);
+    },
+    [onLoginSuccess]
+  );
+
+  const handleRequireAdminSetup = useCallback(() => {
+    lampRef.current?.triggerTransient('unlock-surge');
+    setError('');
+    startTransition(() => setIsSetupAdminStep(true));
+  }, []);
+
+  const handleCancelSetupAdmin = useCallback(() => {
+    api.logout();
+    lampRef.current?.setInspectMode(false);
+    startTransition(() => {
+      setIsSetupAdminStep(false);
+      setError('');
+    });
+  }, []);
+
   const handleSwitchMode = (nextMode) => {
     if (nextMode === authMode || loading) return;
     setAuthMode(nextMode);
     setError('');
-    setInvalidField('');
   };
 
-  const handleLoginSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setInvalidField('');
-
-    if (!username.trim()) {
-      setError('Username wajib diisi.');
-      setInvalidField('login-username');
-      loginUsernameRef.current?.focus();
-      return;
-    }
-    if (!password) {
-      setError('Kata sandi wajib diisi.');
-      setInvalidField('login-password');
-      loginPasswordRef.current?.focus();
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const res = await api.login({ username: username.trim(), password });
-
-      if (res.user?.isInitial && res.user?.role === 'admin') {
-        startTransition(() => setIsSetupAdminStep(true));
-        setError('');
-        setInvalidField('');
-        return;
-      }
-
-      onLoginSuccess?.(res.user);
-    } catch (err) {
-      setError(err.message || 'Gagal masuk. Periksa kembali username dan kata sandi Anda.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleRegisterSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setInvalidField('');
-
-    const cleanUser = regUsername.trim().toLowerCase();
-    if (!cleanUser) {
-      setError('Username wajib diisi.');
-      setInvalidField('reg-username');
-      registerUsernameRef.current?.focus();
-      return;
-    }
-    if (cleanUser.length < 3 || cleanUser.length > 30) {
-      setError('Username harus terdiri dari 3 hingga 30 karakter.');
-      setInvalidField('reg-username');
-      registerUsernameRef.current?.focus();
-      return;
-    }
-    if (!USERNAME_PATTERN.test(cleanUser)) {
-      setError('Username hanya boleh berisi huruf kecil, angka, titik (.), garis bawah (_), atau tanda hubung (-).');
-      setInvalidField('reg-username');
-      registerUsernameRef.current?.focus();
-      return;
-    }
-    if (cleanUser === 'admin') {
-      setError('Username "admin" dicadangkan oleh sistem. Gunakan username lain.');
-      setInvalidField('reg-username');
-      registerUsernameRef.current?.focus();
-      return;
-    }
-    if (!regPassword || regPassword.length < 6) {
-      setError('Kata sandi minimal 6 karakter.');
-      setInvalidField('reg-password');
-      registerPasswordRef.current?.focus();
-      return;
-    }
-    if (regPassword !== regConfirmPassword) {
-      setError('Konfirmasi kata sandi tidak cocok.');
-      setInvalidField('reg-confirm');
-      registerConfirmRef.current?.focus();
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const res = await api.register({
-        username: cleanUser,
-        name: regName.trim() || undefined,
-        password: regPassword,
-      });
-      onLoginSuccess?.(res.user, { isNewUser: true });
-    } catch (err) {
-      setError(err.message || 'Gagal mendaftar. Coba lagi beberapa saat.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSetupAdminSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setInvalidField('');
-
-    if (!newAdminUsername.trim()) {
-      setError('Username admin baru wajib diisi.');
-      setInvalidField('setup-admin-username');
-      setupAdminUsernameRef.current?.focus();
-      return;
-    }
-    if (newAdminUsername.trim().toLowerCase() === 'admin') {
-      setError('Gunakan username selain "admin" untuk akun administrator permanen Anda.');
-      setInvalidField('setup-admin-username');
-      setupAdminUsernameRef.current?.focus();
-      return;
-    }
-    if (!newAdminPassword || newAdminPassword.length < 6) {
-      setError('Kata sandi admin baru minimal 6 karakter.');
-      setInvalidField('setup-admin-password');
-      setupAdminPasswordRef.current?.focus();
-      return;
-    }
-    if (newAdminPassword !== newAdminConfirmPassword) {
-      setError('Konfirmasi kata sandi tidak cocok.');
-      setInvalidField('setup-admin-confirm');
-      setupAdminConfirmRef.current?.focus();
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const res = await api.replaceInitialAdmin({
-        newUsername: newAdminUsername.trim(),
-        newName: newAdminName.trim() || 'Administrator',
-        newPassword: newAdminPassword,
-      });
-      onLoginSuccess?.(res.user);
-    } catch (err) {
-      setError(err.message || 'Gagal membuat akun admin baru.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCancelSetupAdmin = () => {
-    api.logout();
-    startTransition(() => {
-      setIsSetupAdminStep(false);
-      setUsername('');
-      setPassword('');
-      setNewAdminUsername('');
-      setNewAdminName('');
-      setNewAdminPassword('');
-      setNewAdminConfirmPassword('');
-      setError('');
-      setInvalidField('');
-    });
-  };
-
-  const inputClass =
-    'w-full min-h-[44px] py-2.5 rounded-xl bg-[#160E09] border border-[#8E7458] text-sm text-[#FAF4EA] placeholder-[#B8A38C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] focus:border-[#E2B574] aria-[invalid=true]:border-[#E4787B] aria-[invalid=true]:focus-visible:ring-[#E4787B] transition-colors duration-100';
-
-  const labelClass = 'block text-[13px] font-medium text-[#F3DEC0] mb-1.5';
-
-  // Lamp origin shifts between top-center (mobile pendant) and left-center (desktop standing lamp)
   const roomFalloffOrigin = isMobileViewport ? '50% 20%' : '31% 46%';
   const cardLightOrigin = isMobileViewport ? '50% 0%' : '0% 34%';
 
   return (
     <main className="min-h-[100dvh] w-full flex items-start md:items-center justify-center pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))] px-4 sm:px-6 md:p-8 bg-[#0D0704] relative overflow-x-clip">
-      {/* Always-accessible Back to Dashboard button (zero backdrop-blur) */}
       {onBack && !isSetupAdminStep && (
         <button
           type="button"
@@ -340,7 +195,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
         </button>
       )}
 
-      {/* 1 & 2. Smoked-Walnut Room Backdrop + Inverse-Square Falloff (locked to 100lvh to prevent mobile scroll blink) */}
+      {/* Smoked-Walnut Room Backdrop + Inverse-Square Falloff */}
       <div
         aria-hidden="true"
         className="fixed top-0 left-0 right-0 min-h-screen h-[100lvh] pointer-events-none z-0 overflow-hidden [transform:translate3d(0,0,0)] [backface-visibility:hidden] [contain:strict]"
@@ -366,9 +221,11 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
       {/* Main Stage */}
       <div className="w-full max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-start md:justify-center gap-5 sm:gap-6 md:gap-8 lg:gap-14 relative z-10">
         <AtelierLamp
+          ref={lampRef}
           isLampOn={isLampOn}
           onToggle={toggleLamp}
           isMobileViewport={isMobileViewport}
+          cabinetLightRef={cabinetLightRef}
         />
 
         <div
@@ -376,7 +233,6 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
             isCardSpaceExpanded ? '' : 'max-h-24 overflow-hidden md:max-h-none md:overflow-visible'
           }`}
         >
-          {/* Quiet Mobile OFF-State Cue */}
           <div
             aria-hidden={isLampOn}
             className={`md:hidden absolute top-6 inset-x-0 px-4 text-center transition-opacity duration-300 select-none ${
@@ -386,7 +242,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
             }`}
           >
             <p className="text-xs font-medium text-[#E2B574]/95 leading-relaxed">
-              Tarik tali kuningan atau ketuk kap lampu di atas untuk menyalakan
+              Tarik rantai kuningan atau ketuk kap lampu di atas untuk menyalakan
             </p>
           </div>
 
@@ -409,20 +265,27 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
               backgroundPosition: 'center',
             }}
           >
-            {/* Directional Inverse-Square Light Falloff Across Card Surface (warmer near lamp, dimmer on far side) */}
+            {/* Isolated Directional Light Falloff & Rim Catchlight (driven imperatively by AtelierLamp) */}
             <div
+              ref={cabinetLightRef}
               aria-hidden="true"
-              className={`absolute inset-0 pointer-events-none transition-opacity duration-500 ${
-                isLampOn ? 'opacity-100' : 'opacity-0'
-              }`}
+              className="absolute -inset-3 pointer-events-none will-change-[transform,opacity]"
               style={{
+                opacity: isLampOn ? 0.88 : 0,
                 background: isMobileViewport
-                  ? `radial-gradient(ellipse 85% 60% at ${cardLightOrigin}, rgba(252, 218, 156, 0.22) 0%, rgba(226, 174, 98, 0.09) 28%, rgba(164, 106, 44, 0.025) 56%, transparent 82%), linear-gradient(180deg, transparent 48%, rgba(8, 4, 2, 0.30) 100%)`
-                  : `radial-gradient(ellipse 68% 82% at ${cardLightOrigin}, rgba(252, 218, 156, 0.22) 0%, rgba(226, 174, 98, 0.095) 26%, rgba(164, 106, 44, 0.028) 52%, transparent 80%), linear-gradient(90deg, transparent 46%, rgba(8, 4, 2, 0.34) 100%)`,
+                  ? `radial-gradient(ellipse 85% 60% at ${cardLightOrigin}, rgba(252, 218, 156, 0.23) 0%, rgba(226, 174, 98, 0.095) 28%, rgba(164, 106, 44, 0.025) 56%, transparent 82%), linear-gradient(180deg, transparent 48%, rgba(8, 4, 2, 0.30) 100%)`
+                  : `radial-gradient(ellipse 68% 82% at ${cardLightOrigin}, rgba(252, 218, 156, 0.24) 0%, rgba(226, 174, 98, 0.10) 26%, rgba(164, 106, 44, 0.03) 52%, transparent 80%), linear-gradient(90deg, transparent 46%, rgba(8, 4, 2, 0.34) 100%)`,
               }}
-            />
+            >
+              <div
+                className="hidden md:block absolute inset-y-6 left-3 w-[1.5px] rounded-full"
+                style={{
+                  background:
+                    'linear-gradient(180deg, transparent 0%, rgba(255, 236, 194, 0.46) 38%, rgba(226, 181, 116, 0.18) 76%, transparent 100%)',
+                }}
+              />
+            </div>
 
-            {/* Top Woodcraft Atelier Moulding Strip */}
             <div
               aria-hidden="true"
               className="absolute top-0 left-0 right-0 h-2 border-b border-[#E2B574]/35"
@@ -433,7 +296,6 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
               }}
             />
 
-            {/* Inner Brass Inlay Frame */}
             <div
               aria-hidden="true"
               className="absolute inset-2.5 border border-[#E2B574]/20 rounded-2xl pointer-events-none"
@@ -451,24 +313,14 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
 
             {isSetupAdminStep ? (
               <SetupAdminForm
-                newAdminUsername={newAdminUsername}
-                onUsernameChange={setNewAdminUsername}
-                newAdminName={newAdminName}
-                onNameChange={setNewAdminName}
-                newAdminPassword={newAdminPassword}
-                onPasswordChange={setNewAdminPassword}
-                newAdminConfirmPassword={newAdminConfirmPassword}
-                onConfirmPasswordChange={setNewAdminConfirmPassword}
-                showPassword={showNewPassword}
-                onToggleShowPassword={() => setShowNewPassword((prev) => !prev)}
-                usernameRef={setupAdminUsernameRef}
-                passwordRef={setupAdminPasswordRef}
-                confirmRef={setupAdminConfirmRef}
-                invalidField={invalidField}
                 loading={loading}
-                inputClass={inputClass}
-                labelClass={labelClass}
-                onSubmit={handleSetupAdminSubmit}
+                setLoading={setLoading}
+                inputClass={INPUT_CLASS}
+                labelClass={LABEL_CLASS}
+                onClearError={handleClearError}
+                onError={handleFormError}
+                onInspectChange={handleInspectChange}
+                onLoginSuccess={handleAuthSuccess}
                 onCancel={handleCancelSetupAdmin}
               />
             ) : (
@@ -524,44 +376,31 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
 
                 {authMode === 'login' ? (
                   <LoginForm
-                    username={username}
-                    onUsernameChange={setUsername}
-                    password={password}
-                    onPasswordChange={setPassword}
-                    showPassword={showPassword}
-                    onToggleShowPassword={() => setShowPassword((prev) => !prev)}
                     usernameRef={loginUsernameRef}
-                    passwordRef={loginPasswordRef}
-                    invalidField={invalidField}
                     loading={loading}
-                    inputClass={inputClass}
-                    labelClass={labelClass}
-                    onSubmit={handleLoginSubmit}
+                    setLoading={setLoading}
+                    inputClass={INPUT_CLASS}
+                    labelClass={LABEL_CLASS}
+                    onClearError={handleClearError}
+                    onError={handleFormError}
+                    onInspectChange={handleInspectChange}
+                    onRequireAdminSetup={handleRequireAdminSetup}
+                    onLoginSuccess={handleAuthSuccess}
                   />
                 ) : (
                   <RegisterForm
-                    username={regUsername}
-                    onUsernameChange={setRegUsername}
-                    name={regName}
-                    onNameChange={setRegName}
-                    password={regPassword}
-                    onPasswordChange={setRegPassword}
-                    confirmPassword={regConfirmPassword}
-                    onConfirmPasswordChange={setRegConfirmPassword}
-                    showPassword={showRegPassword}
-                    onToggleShowPassword={() => setShowRegPassword((prev) => !prev)}
                     usernameRef={registerUsernameRef}
-                    passwordRef={registerPasswordRef}
-                    confirmRef={registerConfirmRef}
-                    invalidField={invalidField}
                     loading={loading}
-                    inputClass={inputClass}
-                    labelClass={labelClass}
-                    onSubmit={handleRegisterSubmit}
+                    setLoading={setLoading}
+                    inputClass={INPUT_CLASS}
+                    labelClass={LABEL_CLASS}
+                    onClearError={handleClearError}
+                    onError={handleFormError}
+                    onInspectChange={handleInspectChange}
+                    onLoginSuccess={handleAuthSuccess}
                   />
                 )}
 
-                {/* Pure-Vector Signature Badge */}
                 <div className="pt-3.5 flex justify-center items-center">
                   <svg
                     viewBox="0 0 220 28"
