@@ -1,5 +1,6 @@
 import React, {
   useState,
+  useEffect,
   useCallback,
   useMemo,
   useRef,
@@ -369,10 +370,16 @@ export default function App() {
     [deleteItem, markClosingItem, selectedItemForPopup]
   );
 
-  const hasPrivateItems = useMemo(
-    () => Boolean(serverHasAnyPrivate || items.some((it) => Boolean(it.isPrivate))),
-    [items, serverHasAnyPrivate]
-  );
+  const hasPrivateItems = useMemo(() => {
+    if (items.some((it) => Boolean(it.isPrivate))) return true;
+    return Boolean(hasMore && serverHasAnyPrivate);
+  }, [items, hasMore, serverHasAnyPrivate]);
+
+  useEffect(() => {
+    if (!hasPrivateItems && privacyFilter !== 'all') {
+      setPrivacyFilter('all');
+    }
+  }, [hasPrivateItems, privacyFilter]);
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();

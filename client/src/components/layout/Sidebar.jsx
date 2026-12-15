@@ -78,7 +78,7 @@ export default function Sidebar({
       <aside
         aria-label="Navigasi utama Vaultra"
         data-chrome-variant={variantId}
-        className={`fixed md:sticky top-0 left-0 z-40 h-[100dvh] w-68 overflow-hidden flex flex-col transition-transform duration-200 ease-in-out ${style.aside} ${
+        className={`fixed inset-y-0 left-0 md:inset-y-auto md:sticky md:top-0 md:h-screen z-40 w-68 overflow-hidden flex flex-col transition-transform duration-200 ease-in-out ${style.aside} ${
           isOpenMobile ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >

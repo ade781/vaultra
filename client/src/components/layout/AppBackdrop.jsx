@@ -3,14 +3,14 @@ import CrossFadeWoodLayer from '../ui/CrossFadeWoodLayer';
 
 export default function AppBackdrop({ backdrops }) {
   return (
-    <>
-      <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 vaultra-canvas" />
+    <div
+      aria-hidden="true"
+      className="fixed top-0 left-0 right-0 min-h-screen h-[100lvh] pointer-events-none z-0 overflow-hidden [transform:translate3d(0,0,0)] [backface-visibility:hidden] [contain:strict]"
+    >
+      <div className="absolute inset-0 vaultra-canvas" />
 
-      {/* Curated Woodcraft Backdrops (1-Minute Server-Synced Rotation, Unified Across All Views) */}
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-0 dark:opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
-      >
+      {/* Curated Woodcraft Backdrops (1-Minute Server-Synced Rotation, Locked to 100lvh to prevent mobile scroll blink) */}
+      <div className="vaultra-no-theme-transition absolute inset-0 opacity-0 invisible dark:opacity-100 dark:visible transition-[opacity,visibility] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none">
         <div className="absolute inset-0 opacity-76">
           <CrossFadeWoodLayer imageUrl={backdrops.dashboardDark} />
         </div>
@@ -23,10 +23,7 @@ export default function AppBackdrop({ backdrops }) {
         />
       </div>
 
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-100 dark:opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
-      >
+      <div className="vaultra-no-theme-transition absolute inset-0 opacity-100 visible dark:opacity-0 dark:invisible transition-[opacity,visibility] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none">
         <div className="absolute inset-0 opacity-78">
           <CrossFadeWoodLayer imageUrl={backdrops.dashboardLight} />
         </div>
@@ -38,6 +35,6 @@ export default function AppBackdrop({ backdrops }) {
           }}
         />
       </div>
-    </>
+    </div>
   );
 }

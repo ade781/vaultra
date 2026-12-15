@@ -340,26 +340,28 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
         </button>
       )}
 
-      {/* 1. Smoked-Walnut Room Backdrop revealed strictly by distance from the lamp (1-min synchronized rotation) */}
+      {/* 1 & 2. Smoked-Walnut Room Backdrop + Inverse-Square Falloff (locked to 100lvh to prevent mobile scroll blink) */}
       <div
         aria-hidden="true"
-        className={`fixed inset-0 pointer-events-none z-0 transition-opacity duration-500 ${
-          isLampOn ? 'opacity-70' : 'opacity-10'
-        }`}
+        className="fixed top-0 left-0 right-0 min-h-screen h-[100lvh] pointer-events-none z-0 overflow-hidden [transform:translate3d(0,0,0)] [backface-visibility:hidden] [contain:strict]"
       >
-        <CrossFadeWoodLayer imageUrl={backdrops.loginDark} />
-      </div>
+        <div
+          className={`absolute inset-0 transition-opacity duration-500 ${
+            isLampOn ? 'opacity-70' : 'opacity-10'
+          }`}
+        >
+          <CrossFadeWoodLayer imageUrl={backdrops.loginDark} />
+        </div>
 
-      {/* 2. Physical Inverse-Square Room Falloff Mask (brightest around lamp, decaying smoothly to deep dark at far corners) */}
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 pointer-events-none z-0 transition-opacity duration-500"
-        style={{
-          background: isLampOn
-            ? `radial-gradient(ellipse 64% 70% at ${roomFalloffOrigin}, rgba(36, 21, 10, 0.12) 0%, rgba(25, 14, 7, 0.36) 24%, rgba(16, 9, 5, 0.68) 50%, rgba(10, 5, 3, 0.88) 74%, rgba(6, 3, 1, 0.96) 100%)`
-            : 'linear-gradient(180deg, rgba(9, 5, 2, 0.86) 0%, rgba(11, 6, 3, 0.92) 100%)',
-        }}
-      />
+        <div
+          className="absolute inset-0 transition-opacity duration-500"
+          style={{
+            background: isLampOn
+              ? `radial-gradient(ellipse 64% 70% at ${roomFalloffOrigin}, rgba(36, 21, 10, 0.12) 0%, rgba(25, 14, 7, 0.36) 24%, rgba(16, 9, 5, 0.68) 50%, rgba(10, 5, 3, 0.88) 74%, rgba(6, 3, 1, 0.96) 100%)`
+              : 'linear-gradient(180deg, rgba(9, 5, 2, 0.86) 0%, rgba(11, 6, 3, 0.92) 100%)',
+          }}
+        />
+      </div>
 
       {/* Main Stage */}
       <div className="w-full max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-start md:justify-center gap-5 sm:gap-6 md:gap-8 lg:gap-14 relative z-10">

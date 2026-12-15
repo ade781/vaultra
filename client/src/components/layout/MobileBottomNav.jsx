@@ -67,7 +67,7 @@ export default function MobileBottomNav({ currentView, onNavigateView, onMobileA
     <nav
       aria-label="Navigasi cepat seluler"
       data-chrome-variant={variantId}
-      className={`md:hidden fixed bottom-0 inset-x-0 z-30 overflow-hidden shadow-[0_-4px_16px_rgba(30,23,19,0.06)] dark:shadow-[0_-4px_16px_rgba(0,0,0,0.48)] pb-[env(safe-area-inset-bottom)] ${style.nav}`}
+      className={`md:hidden fixed bottom-0 inset-x-0 z-30 overflow-hidden [transform:translate3d(0,0,0)] [backface-visibility:hidden] shadow-[0_-4px_16px_rgba(30,23,19,0.06)] dark:shadow-[0_-4px_16px_rgba(0,0,0,0.48)] pb-[env(safe-area-inset-bottom)] ${style.nav}`}
     >
       <CrossFadeWoodLayer
         imageUrl={backdrops.chromeLight}
