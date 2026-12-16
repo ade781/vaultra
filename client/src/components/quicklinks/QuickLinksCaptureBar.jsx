@@ -1,20 +1,81 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Plus, ClipboardPaste, Loader2, Globe, Lock } from 'lucide-react';
 
+/**
+ * Self-contained single-line capture bar.
+ * Keeps `draft` state local so typing never re-renders the ledger list below (INP < 16ms).
+ */
 export default function QuickLinksCaptureBar({
-  draft,
-  onDraftChange,
-  isSubmitting,
-  isHighlighted,
-  captureSectionRef,
-  captureInputRef,
-  onSubmit,
-  onPaste,
+  onCreateEntry,
+  showToast,
+  focusCaptureSignal = 0,
   currentUser = null,
-  isPrivate = false,
-  onTogglePrivate,
   onNavigateLogin,
 }) {
+  const [draft, setDraft] = useState('');
+  const [isPrivateDraft, setIsPrivateDraft] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isHighlighted, setIsHighlighted] = useState(false);
+
+  const captureSectionRef = useRef(null);
+  const captureInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!currentUser) setIsPrivateDraft(false);
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (!focusCaptureSignal) return;
+    captureSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setIsHighlighted(true);
+    const focusTimer = setTimeout(() => captureInputRef.current?.focus(), 120);
+    const pulseTimer = setTimeout(() => setIsHighlighted(false), 1000);
+    return () => {
+      clearTimeout(focusTimer);
+      clearTimeout(pulseTimer);
+    };
+  }, [focusCaptureSignal]);
+
+  const handlePaste = async () => {
+    if (isSubmitting) return;
+    try {
+      if (!navigator?.clipboard?.readText) throw new Error('Clipboard API unsupported');
+      const rawText = await navigator.clipboard.readText();
+      const pasted = String(rawText || '').trim();
+      if (!pasted) {
+        showToast?.('Papan klip kosong', 'error');
+        captureInputRef.current?.focus();
+        return;
+      }
+
+      setDraft((prev) => {
+        const existing = prev.trim();
+        return (existing ? `${existing} ${pasted}` : pasted).slice(0, 5000);
+      });
+      requestAnimationFrame(() => captureInputRef.current?.focus());
+    } catch {
+      showToast?.('Izin papan klip ditolak. Gunakan Ctrl+V atau tempel manual.', 'error');
+      captureInputRef.current?.focus();
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const cleaned = draft.trim();
+    if (!cleaned || isSubmitting) return;
+
+    try {
+      setIsSubmitting(true);
+      await onCreateEntry(cleaned, Boolean(currentUser && isPrivateDraft));
+      setDraft('');
+      captureInputRef.current?.focus();
+    } catch (err) {
+      showToast?.(err.message || 'Gagal menyimpan catatan', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <section
       ref={captureSectionRef}
@@ -25,7 +86,7 @@ export default function QuickLinksCaptureBar({
           : 'border-[#DFD5C6] dark:border-[#332B25]'
       }`}
     >
-      <form onSubmit={onSubmit} className="flex items-stretch gap-1.5 sm:gap-2.5">
+      <form onSubmit={handleSubmit} className="flex items-stretch gap-1.5 sm:gap-2.5">
         <label htmlFor="quick-link-capture-input" className="sr-only">
           Tempel tautan atau tulis catatan teks
         </label>
@@ -35,40 +96,40 @@ export default function QuickLinksCaptureBar({
           type="text"
           maxLength={5000}
           value={draft}
-          onChange={(e) => onDraftChange(e.target.value)}
+          onChange={(e) => setDraft(e.target.value)}
           placeholder="Tempel tautan atau tulis catatan..."
           autoComplete="off"
           className="flex-1 min-w-0 min-h-[46px] px-3 sm:px-4 py-2.5 rounded-xl bg-[#F3ECE2]/65 dark:bg-[#14110F] border border-[#C5B6A2] dark:border-[#463B33] text-sm text-[#1E1713] dark:text-[#F4F1EC] placeholder-[#746457] dark:placeholder-[#968B81] focus:bg-[#FFFDF9] dark:focus:bg-[#171311] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] focus:border-[#9B5B22] dark:focus:border-[#E2B574] transition-colors duration-100"
         />
-        {currentUser && onTogglePrivate && (
+        {currentUser && (
           <button
             type="button"
-            onClick={onTogglePrivate}
+            onClick={() => setIsPrivateDraft((prev) => !prev)}
             disabled={isSubmitting}
-            aria-pressed={isPrivate}
-            aria-label={isPrivate ? 'Visibilitas catatan: Privat' : 'Visibilitas catatan: Publik'}
+            aria-pressed={isPrivateDraft}
+            aria-label={isPrivateDraft ? 'Visibilitas catatan: Privat' : 'Visibilitas catatan: Publik'}
             title={
-              isPrivate
+              isPrivateDraft
                 ? 'Catatan Privat (hanya Anda yang bisa melihat)'
                 : 'Catatan Publik (dapat dilihat semua orang)'
             }
             className={`min-w-[46px] min-h-[46px] px-3 sm:px-3.5 rounded-xl border font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer shrink-0 touch-manipulation ${
-              isPrivate
+              isPrivateDraft
                 ? 'bg-[#FDF0EC] hover:bg-[#F9E2DB] text-[#9A422B] border-[#E4B5A7] dark:bg-[#2C1B17] dark:hover:bg-[#38231E] dark:text-[#E59A84] dark:border-[#5D352A]'
                 : 'bg-[#EFE9DF] hover:bg-[#E6D8C5] text-[#5B4D42] border-[#C5B6A2] dark:bg-[#29231F] dark:hover:bg-[#332B25] dark:text-[#C4B9AE] dark:border-[#463B33]'
             }`}
           >
-            {isPrivate ? (
+            {isPrivateDraft ? (
               <Lock className="w-4 h-4 shrink-0" />
             ) : (
               <Globe className="w-4 h-4 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
             )}
-            <span className="hidden sm:inline">{isPrivate ? 'Privat' : 'Publik'}</span>
+            <span className="hidden sm:inline">{isPrivateDraft ? 'Privat' : 'Publik'}</span>
           </button>
         )}
         <button
           type="button"
-          onClick={onPaste}
+          onClick={handlePaste}
           disabled={isSubmitting}
           aria-label="Tempel dari papan klip"
           title="Tempel dari papan klip"

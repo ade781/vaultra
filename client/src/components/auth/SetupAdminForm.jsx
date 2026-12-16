@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Lock,
   User,
@@ -10,28 +10,78 @@ import {
   UserPlus,
 } from 'lucide-react';
 import VaultraLogo from '../ui/VaultraLogo';
+import * as api from '../../services/api';
 
 export default function SetupAdminForm({
-  newAdminUsername,
-  onUsernameChange,
-  newAdminName,
-  onNameChange,
-  newAdminPassword,
-  onPasswordChange,
-  newAdminConfirmPassword,
-  onConfirmPasswordChange,
-  showPassword,
-  onToggleShowPassword,
-  usernameRef,
-  passwordRef,
-  confirmRef,
-  invalidField,
   loading,
+  setLoading,
   inputClass,
   labelClass,
-  onSubmit,
+  onClearError,
+  onError,
+  onInspectChange,
+  onLoginSuccess,
   onCancel,
 }) {
+  const [newAdminUsername, setNewAdminUsername] = useState('');
+  const [newAdminName, setNewAdminName] = useState('');
+  const [newAdminPassword, setNewAdminPassword] = useState('');
+  const [newAdminConfirmPassword, setNewAdminConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [invalidField, setInvalidField] = useState('');
+
+  const usernameRef = useRef(null);
+  const passwordRef = useRef(null);
+  const confirmRef = useRef(null);
+
+  useEffect(() => {
+    onInspectChange?.(showPassword);
+    return () => onInspectChange?.(false);
+  }, [showPassword, onInspectChange]);
+
+  const fail = (message, field, targetRef) => {
+    setInvalidField(field);
+    onError?.(message);
+    targetRef?.current?.focus();
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    onClearError?.();
+    setInvalidField('');
+
+    if (!newAdminUsername.trim()) {
+      return fail('Username admin baru wajib diisi.', 'setup-admin-username', usernameRef);
+    }
+    if (newAdminUsername.trim().toLowerCase() === 'admin') {
+      return fail(
+        'Gunakan username selain "admin" untuk akun administrator permanen Anda.',
+        'setup-admin-username',
+        usernameRef
+      );
+    }
+    if (!newAdminPassword || newAdminPassword.length < 6) {
+      return fail('Kata sandi admin baru minimal 6 karakter.', 'setup-admin-password', passwordRef);
+    }
+    if (newAdminPassword !== newAdminConfirmPassword) {
+      return fail('Konfirmasi kata sandi tidak cocok.', 'setup-admin-confirm', confirmRef);
+    }
+
+    try {
+      setLoading(true);
+      const res = await api.replaceInitialAdmin({
+        newUsername: newAdminUsername.trim(),
+        newName: newAdminName.trim() || 'Administrator',
+        newPassword: newAdminPassword,
+      });
+      onLoginSuccess?.(res.user);
+    } catch (err) {
+      onError?.(err.message || 'Gagal membuat akun admin baru.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="relative z-10">
       <div className="flex items-start gap-2.5 p-3 mb-4 rounded-xl bg-[#26180F] border border-[#E2B574]/55 text-[#F3DEC0] text-xs">
@@ -58,7 +108,7 @@ export default function SetupAdminForm({
         </p>
       </div>
 
-      <form onSubmit={onSubmit} noValidate className="space-y-3">
+      <form onSubmit={handleSubmit} noValidate className="space-y-3">
         <div>
           <label htmlFor="setup-admin-username" className={labelClass}>
             Username admin baru <span className="text-[#E2B574]">*</span>
@@ -78,7 +128,10 @@ export default function SetupAdminForm({
               spellCheck="false"
               autoComplete="username"
               value={newAdminUsername}
-              onChange={(e) => onUsernameChange(e.target.value)}
+              onChange={(e) => {
+                setNewAdminUsername(e.target.value);
+                if (invalidField === 'setup-admin-username') setInvalidField('');
+              }}
               placeholder="Contoh: ade7 atau superadmin"
               className={`${inputClass} pl-10 pr-3.5 font-mono`}
             />
@@ -94,7 +147,7 @@ export default function SetupAdminForm({
             type="text"
             autoComplete="name"
             value={newAdminName}
-            onChange={(e) => onNameChange(e.target.value)}
+            onChange={(e) => setNewAdminName(e.target.value)}
             placeholder="Contoh: Ade Pratama"
             className={`${inputClass} px-3.5`}
           />
@@ -117,13 +170,16 @@ export default function SetupAdminForm({
               aria-invalid={invalidField === 'setup-admin-password'}
               autoComplete="new-password"
               value={newAdminPassword}
-              onChange={(e) => onPasswordChange(e.target.value)}
+              onChange={(e) => {
+                setNewAdminPassword(e.target.value);
+                if (invalidField === 'setup-admin-password') setInvalidField('');
+              }}
               placeholder="Kata sandi baru"
               className={`${inputClass} pl-10 pr-12`}
             />
             <button
               type="button"
-              onClick={onToggleShowPassword}
+              onClick={() => setShowPassword((prev) => !prev)}
               aria-pressed={showPassword}
               aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
               className="absolute inset-y-0 right-0 min-w-[44px] flex items-center justify-center text-[#F3DEC0] hover:text-[#FAF4EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] rounded-r-xl cursor-pointer touch-manipulation"
@@ -146,7 +202,10 @@ export default function SetupAdminForm({
             aria-invalid={invalidField === 'setup-admin-confirm'}
             autoComplete="new-password"
             value={newAdminConfirmPassword}
-            onChange={(e) => onConfirmPasswordChange(e.target.value)}
+            onChange={(e) => {
+              setNewAdminConfirmPassword(e.target.value);
+              if (invalidField === 'setup-admin-confirm') setInvalidField('');
+            }}
             placeholder="Ulangi kata sandi baru"
             className={`${inputClass} px-3.5`}
           />

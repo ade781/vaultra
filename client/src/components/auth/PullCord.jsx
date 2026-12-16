@@ -7,53 +7,46 @@ import React, {
   forwardRef,
   useImperativeHandle,
 } from 'react';
+import { playLampSwitchClick, playCordReturnTick } from '../../utils/lampSound';
 
-/**
- * PullCord - Frame-Rate Independent (60-120Hz+) Elastic Lamp Pull String
- * - Fixed/clamped delta-time (dt) damped harmonic spring + pendulum physics
- * - Smooth exponential lerp follow + real-time drag velocity & asymptotic tanh stretch
- * - Imperative-only SVG path/transform mutations (React never overwrites live coords on re-render)
- * - Zero runtime CSS drop-shadow filter on moving SVG group (zero per-frame re-rasterization)
- */
+const TRIGGER_DIST = 28;
+const MAX_EXTRA_STRETCH = 70;
+const MAX_SWING_X = 32;
+const ANCHOR_X = 40;
+const ANCHOR_Y = 0;
+
 const PullCord = forwardRef(function PullCord(
   {
     isLampOn,
     onToggle,
     onPullMove,
     onImpulse,
+    onHoverChange,
     restLength = 68,
     className = '',
   },
   ref
 ) {
-  const TRIGGER_DIST = 28; // distance needed to trigger lamp switch
-  const MAX_EXTRA_STRETCH = 68; // asymptotic max extra downward pull
-  const MAX_SWING_X = 30; // asymptotic max horizontal swing
-
-  const rawId = useId();
-  const safeId = rawId.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const safeId = useId().replace(/[^a-zA-Z0-9_-]/g, '_');
   const beadWoodId = `cordWood_${safeId}`;
   const beadBrassId = `cordBrass_${safeId}`;
-  const beadSheenId = `cordSheen_${safeId}`;
+  const nozzleBrassId = `cordNozzle_${safeId}`;
 
   const pathStringRef = useRef(null);
-  const pathBeadsRef = useRef(null);
   const pathHighlightRef = useRef(null);
   const beadGroupRef = useRef(null);
   const restLengthRef = useRef(restLength);
+  const isLampOnRef = useRef(isLampOn);
+  isLampOnRef.current = isLampOn;
 
-  // Latest callbacks in refs so the RAF loop never restarts on prop changes
-  const callbacksRef = useRef({ onToggle, onPullMove, onImpulse });
-  callbacksRef.current = { onToggle, onPullMove, onImpulse };
-
-  const anchorX = 40;
-  const anchorY = 0;
+  const callbacksRef = useRef({ onToggle, onPullMove, onImpulse, onHoverChange });
+  callbacksRef.current = { onToggle, onPullMove, onImpulse, onHoverChange };
 
   const stateRef = useRef({
     y: restLength,
     x: 0,
-    vy: 0, // px/s
-    vx: 0, // px/s
+    vy: 0,
+    vx: 0,
     targetY: restLength,
     targetX: 0,
     grabOffsetY: 0,
@@ -62,6 +55,7 @@ const PullCord = forwardRef(function PullCord(
     accumulator: 0,
     isDragging: false,
     hasToggled: false,
+    hasPlayedReturnTick: true,
     startY: 0,
     startX: 0,
     rafId: null,
@@ -73,28 +67,38 @@ const PullCord = forwardRef(function PullCord(
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }, []);
 
-  // Direct DOM Mutator: Updates SVG catenary path & acorn finial tilt (px/s velocity)
-  const updateDOMCoords = useCallback((x, y, vx = 0) => {
-    const beadX = anchorX + x;
-    const beadY = y;
-    const whipLag = Math.max(-18, Math.min(18, vx * 0.032));
-    const ctrlX = anchorX + x * 0.46 - whipLag;
-    const ctrlY = anchorY + (beadY - anchorY) * 0.54 + Math.min(8, Math.abs(x) * 0.14);
-    const d = `M ${anchorX} ${anchorY} Q ${ctrlX.toFixed(2)} ${ctrlY.toFixed(2)} ${beadX.toFixed(2)} ${beadY.toFixed(2)}`;
-    const tilt = Math.max(-34, Math.min(34, x * 0.78 + vx * 0.038));
-
-    if (pathStringRef.current) pathStringRef.current.setAttribute('d', d);
-    if (pathBeadsRef.current) pathBeadsRef.current.setAttribute('d', d);
-    if (pathHighlightRef.current) pathHighlightRef.current.setAttribute('d', d);
-    if (beadGroupRef.current) {
-      beadGroupRef.current.setAttribute(
-        'transform',
-        `translate(${beadX.toFixed(2)}, ${beadY.toFixed(2)}) rotate(${tilt.toFixed(2)})`
-      );
+  const triggerHaptic = useCallback(() => {
+    try {
+      navigator?.vibrate?.(8);
+    } catch {
+      // Unsupported device
     }
   }, []);
 
-  // Unified Frame-Rate Independent Physics & Drag-Follow Loop
+  // Cubic Bezier keeps chain vertical right under the brass bell-nozzle before draping
+  const updateDOMCoords = useCallback((x, y, vx = 0) => {
+    const beadX = ANCHOR_X + x;
+    const beadY = Math.max(ANCHOR_Y + 14, y);
+    const spanY = Math.max(14, beadY - ANCHOR_Y);
+    const whipLag = Math.max(-19, Math.min(19, vx * 0.032));
+
+    const exitTangent = Math.min(18, Math.max(7, spanY * 0.24));
+    const ctrl1X = ANCHOR_X + x * 0.05;
+    const ctrl1Y = ANCHOR_Y + exitTangent;
+    const ctrl2X = ANCHOR_X + x * 0.58 - whipLag;
+    const ctrl2Y = ANCHOR_Y + spanY * 0.64 + Math.min(8.5, Math.abs(x) * 0.14);
+
+    const d = `M ${ANCHOR_X} ${ANCHOR_Y} C ${ctrl1X.toFixed(2)} ${ctrl1Y.toFixed(2)}, ${ctrl2X.toFixed(2)} ${ctrl2Y.toFixed(2)}, ${beadX.toFixed(2)} ${beadY.toFixed(2)}`;
+    const tilt = Math.max(-36, Math.min(36, x * 0.8 + vx * 0.038));
+
+    pathStringRef.current?.setAttribute('d', d);
+    pathHighlightRef.current?.setAttribute('d', d);
+    beadGroupRef.current?.setAttribute(
+      'transform',
+      `translate(${beadX.toFixed(2)}, ${beadY.toFixed(2)}) rotate(${tilt.toFixed(2)})`
+    );
+  }, []);
+
   const ensureLoopRunning = useCallback(() => {
     const s = stateRef.current;
     if (s.rafId) return;
@@ -113,39 +117,29 @@ const PullCord = forwardRef(function PullCord(
 
     const FIXED_DT = 1 / 120;
     const MAX_SUBSTEPS = 4;
-    const stiffnessY = 230;
-    const dampingY = 13.5;
-    const stiffnessX = 135;
-    const dampingX = 5.6;
+    const stiffnessY = 235;
+    const dampingY = 13.8;
+    const stiffnessX = 132;
+    const dampingX = 5.4;
 
     const step = (now) => {
       const dt = Math.min((now - s.lastTime) / 1000, 0.032);
       s.lastTime = now;
-
       const restY = restLengthRef.current;
 
       if (s.isDragging) {
-        // Tight, responsive exponential follow + dt-invariant velocity tracking
-        const followRate = 65;
-        const alpha = 1 - Math.exp(-followRate * dt);
+        const alpha = 1 - Math.exp(-66 * dt);
         const prevX = s.x;
         const prevY = s.y;
 
-        if (s.detentDip > 0.02) {
-          s.detentDip *= Math.exp(-24 * dt);
-        } else {
-          s.detentDip = 0;
-        }
-
+        s.detentDip = s.detentDip > 0.02 ? s.detentDip * Math.exp(-22 * dt) : 0;
         s.x += (s.targetX - s.x) * alpha;
         s.y += (s.targetY + s.detentDip - s.y) * alpha;
 
         if (dt > 0.0001) {
-          const instVx = (s.x - prevX) / dt;
-          const instVy = (s.y - prevY) / dt;
           const velAlpha = 1 - Math.exp(-22 * dt);
-          s.vx = Math.max(-900, Math.min(900, s.vx + (instVx - s.vx) * velAlpha));
-          s.vy = Math.max(-900, Math.min(900, s.vy + (instVy - s.vy) * velAlpha));
+          s.vx = Math.max(-920, Math.min(920, s.vx + ((s.x - prevX) / dt - s.vx) * velAlpha));
+          s.vy = Math.max(-920, Math.min(920, s.vy + ((s.y - prevY) / dt - s.vy) * velAlpha));
         }
 
         const stretchDist = Math.max(0, s.y - restY);
@@ -153,12 +147,11 @@ const PullCord = forwardRef(function PullCord(
 
         if (!s.hasToggled && stretchDist >= TRIGGER_DIST) {
           s.hasToggled = true;
-          // Tactile click detent micro-dip (actually applied smoothly during drag)
-          s.detentDip = 6.5;
-          callbacksRef.current.onImpulse?.({ angularVel: 44, verticalKick: 20 });
-          setTimeout(() => {
-            callbacksRef.current.onToggle?.();
-          }, 0);
+          s.detentDip = 7.5;
+          playLampSwitchClick({ turningOn: !isLampOnRef.current, variant: 'pull' });
+          triggerHaptic();
+          callbacksRef.current.onImpulse?.({ angularVel: 50, verticalKick: 23 });
+          setTimeout(() => callbacksRef.current.onToggle?.(), 0);
         }
 
         updateDOMCoords(s.x, s.y, s.vx);
@@ -166,40 +159,41 @@ const PullCord = forwardRef(function PullCord(
           dx: s.x,
           dy: stretchDist,
           stretchRatio,
+          isDragging: true,
         });
 
         s.rafId = requestAnimationFrame(step);
         return;
       }
 
-      // Free damped harmonic oscillator with fixed-timestep sub-stepping (stable across frame drops)
       s.detentDip = 0;
+      const prevDy = s.y - restY;
       s.accumulator = Math.min(s.accumulator + dt, FIXED_DT * MAX_SUBSTEPS);
       let substeps = 0;
       while (s.accumulator >= FIXED_DT && substeps < MAX_SUBSTEPS) {
-        const dySub = s.y - restY;
-        const ay = -stiffnessY * dySub - dampingY * s.vy;
-        s.vy += ay * FIXED_DT;
+        s.vy += (-stiffnessY * (s.y - restY) - dampingY * s.vy) * FIXED_DT;
         s.y += s.vy * FIXED_DT;
-
-        const ax = -stiffnessX * s.x - dampingX * s.vx;
-        s.vx += ax * FIXED_DT;
+        s.vx += (-stiffnessX * s.x - dampingX * s.vx) * FIXED_DT;
         s.x += s.vx * FIXED_DT;
-
         s.accumulator -= FIXED_DT;
         substeps++;
       }
 
       const dy = s.y - restY;
-      updateDOMCoords(s.x, s.y, s.vx);
+      if (!s.hasPlayedReturnTick && prevDy > 0 && dy <= 0) {
+        s.hasPlayedReturnTick = true;
+        if (Math.abs(s.vy) > 95) playCordReturnTick(Math.min(1, Math.abs(s.vy) / 380));
+      }
 
-      const isMoving =
+      updateDOMCoords(s.x, s.y, s.vx);
+      callbacksRef.current.onPullMove?.({ dx: s.x, dy, stretchRatio: 0, isDragging: false });
+
+      if (
         Math.abs(dy) > 0.08 ||
         Math.abs(s.vy) > 1.2 ||
         Math.abs(s.x) > 0.08 ||
-        Math.abs(s.vx) > 1.2;
-
-      if (isMoving) {
+        Math.abs(s.vx) > 1.2
+      ) {
         s.rafId = requestAnimationFrame(step);
       } else {
         s.y = restY;
@@ -207,30 +201,31 @@ const PullCord = forwardRef(function PullCord(
         s.vy = 0;
         s.vx = 0;
         s.accumulator = 0;
+        s.hasPlayedReturnTick = true;
         updateDOMCoords(0, restY, 0);
+        callbacksRef.current.onPullMove?.({ dx: 0, dy: 0, stretchRatio: 0, isDragging: false });
         s.rafId = null;
       }
     };
 
     s.rafId = requestAnimationFrame(step);
-  }, [prefersReducedMotion, updateDOMCoords]);
+  }, [prefersReducedMotion, triggerHaptic, updateDOMCoords]);
 
-  // Allow parent lamp shade clicks to trigger smooth velocity recoil (no teleport)
   useImperativeHandle(
     ref,
     () => ({
-      triggerRecoil(dir = 1) {
+      triggerRecoil(dir = 1, scale = 1) {
         const s = stateRef.current;
         if (s.isDragging) return;
-        s.vy += 310;
-        s.vx += dir * 135;
+        s.vy += 295 * scale;
+        s.vx += dir * 130 * scale;
+        s.hasPlayedReturnTick = false;
         ensureLoopRunning();
       },
     }),
     [ensureLoopRunning]
   );
 
-  // Set initial resting SVG attributes once & sync when restLength changes
   useLayoutEffect(() => {
     restLengthRef.current = restLength;
     const s = stateRef.current;
@@ -243,25 +238,23 @@ const PullCord = forwardRef(function PullCord(
     }
   }, [restLength, updateDOMCoords]);
 
-  // Clean up animation on unmount
   useEffect(() => {
+    const s = stateRef.current;
     return () => {
-      const s = stateRef.current;
       if (s.rafId) cancelAnimationFrame(s.rafId);
     };
   }, []);
 
-  // Pointer Down
   const handlePointerDown = (e) => {
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
       // Fallback
     }
-
     const s = stateRef.current;
     s.isDragging = true;
     s.hasToggled = false;
+    s.hasPlayedReturnTick = true;
     s.detentDip = 0;
     s.accumulator = 0;
     s.startY = e.clientY;
@@ -273,7 +266,6 @@ const PullCord = forwardRef(function PullCord(
     ensureLoopRunning();
   };
 
-  // Pointer Move — updates elastic targets only (RAF loop handles smooth interpolation)
   const handlePointerMove = (e) => {
     const s = stateRef.current;
     if (!s.isDragging) return;
@@ -282,15 +274,21 @@ const PullCord = forwardRef(function PullCord(
     const rawDy = e.clientY - s.startY + s.grabOffsetY;
     const rawDx = e.clientX - s.startX + s.grabOffsetX;
 
-    // Smooth asymptotic elastic stretch with soft upward slack (zero hard kink)
-    const elasticY =
-      rawDy >= 0
-        ? MAX_EXTRA_STRETCH * Math.tanh(rawDy / 84)
-        : -8 * Math.tanh(-rawDy / 28);
-    const elasticX = MAX_SWING_X * Math.tanh((rawDx * 0.62) / MAX_SWING_X);
+    let elasticY;
+    if (rawDy >= 0) {
+      const baseStretch = MAX_EXTRA_STRETCH * Math.tanh(rawDy / 82);
+      if (!s.hasToggled && baseStretch > TRIGGER_DIST * 0.45 && baseStretch < TRIGGER_DIST) {
+        const phase = (baseStretch - TRIGGER_DIST * 0.45) / (TRIGGER_DIST * 0.55);
+        elasticY = baseStretch - 2.6 * Math.sin(phase * Math.PI * 0.88);
+      } else {
+        elasticY = baseStretch;
+      }
+    } else {
+      elasticY = -8 * Math.tanh(-rawDy / 28);
+    }
 
     s.targetY = restY + elasticY;
-    s.targetX = elasticX;
+    s.targetX = MAX_SWING_X * Math.tanh((rawDx * 0.64) / MAX_SWING_X);
 
     if (prefersReducedMotion()) {
       s.y = s.targetY;
@@ -305,7 +303,6 @@ const PullCord = forwardRef(function PullCord(
     }
   };
 
-  // Pointer Up / Cancel
   const handlePointerUp = (e) => {
     const s = stateRef.current;
     if (!s.isDragging) return;
@@ -313,47 +310,45 @@ const PullCord = forwardRef(function PullCord(
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
-      // Ignore release failure
+      // Ignore
     }
 
     s.isDragging = false;
     s.detentDip = 0;
     s.accumulator = 0;
-    const restY = restLengthRef.current;
-
-    callbacksRef.current.onPullMove?.({ dx: 0, dy: 0, stretchRatio: 0 });
+    const pullDelta = Math.max(0, s.y - restLengthRef.current);
+    s.hasPlayedReturnTick = pullDelta < 10;
 
     const rawDy = e.clientY - s.startY;
     const rawDx = e.clientX - s.startX;
     if (!s.hasToggled && Math.abs(rawDy) < 8 && Math.abs(rawDx) < 8) {
-      // Quick tap: smooth downward dip velocity impulse (no abrupt 1-frame teleport)
       s.hasToggled = true;
+      s.hasPlayedReturnTick = false;
       s.vy = 520;
       s.vx = 135;
-      callbacksRef.current.onImpulse?.({ angularVel: 62, verticalKick: 32 });
-      setTimeout(() => {
-        callbacksRef.current.onToggle?.();
-      }, 0);
+      playLampSwitchClick({ turningOn: !isLampOnRef.current, variant: 'pull' });
+      triggerHaptic();
+      callbacksRef.current.onImpulse?.({ angularVel: 64, verticalKick: 32 });
+      setTimeout(() => callbacksRef.current.onToggle?.(), 0);
     } else {
-      const pullDelta = Math.max(0, s.y - restY);
       const kickDir = s.x !== 0 ? -Math.sign(s.x) : -1;
-      s.vx += kickDir * (s.hasToggled ? 90 : 42);
+      s.vx += kickDir * (s.hasToggled ? 92 : 44);
       callbacksRef.current.onImpulse?.({
-        angularVel: kickDir * Math.min(82, 24 + pullDelta * 0.85 + Math.abs(s.x) * 0.9),
+        angularVel: kickDir * Math.min(84, 24 + pullDelta * 0.85 + Math.abs(s.x) * 0.9),
         verticalKick: -Math.min(34, pullDelta * 0.55),
       });
     }
-
     ensureLoopRunning();
   };
 
-  // Keyboard Accessibility (Enter / Space triggers smooth dip & toggle)
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       const s = stateRef.current;
       s.vy = 520;
       s.vx = 130;
+      s.hasPlayedReturnTick = false;
+      playLampSwitchClick({ turningOn: !isLampOnRef.current, variant: 'pull' });
       callbacksRef.current.onImpulse?.({ angularVel: 64, verticalKick: 30 });
       callbacksRef.current.onToggle?.();
       ensureLoopRunning();
@@ -361,7 +356,7 @@ const PullCord = forwardRef(function PullCord(
   };
 
   const svgWidth = 80;
-  const svgHeight = Math.max(145, restLength + 104);
+  const svgHeight = Math.max(148, restLength + 106);
 
   return (
     <div
@@ -369,14 +364,16 @@ const PullCord = forwardRef(function PullCord(
       tabIndex={0}
       aria-pressed={isLampOn}
       aria-label={isLampOn ? 'Tarik tali untuk mematikan lampu' : 'Tarik tali untuk menyalakan lampu'}
-      className={`absolute z-30 select-none touch-none cursor-grab active:cursor-grabbing rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] ${className}`}
+      className={`group/cord absolute z-30 select-none touch-none cursor-grab active:cursor-grabbing rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] ${className}`}
       style={{ width: `${svgWidth}px`, height: `${svgHeight}px`, touchAction: 'none' }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
+      onPointerEnter={() => callbacksRef.current.onHoverChange?.(true)}
+      onPointerLeave={() => callbacksRef.current.onHoverChange?.(false)}
       onKeyDown={handleKeyDown}
-      title="Tarik ke bawah atau klik tali saklar"
+      title="Tarik ke bawah atau klik rantai kuningan"
     >
       <svg
         width={svgWidth}
@@ -386,182 +383,90 @@ const PullCord = forwardRef(function PullCord(
         aria-hidden="true"
       >
         <defs>
-          <radialGradient id={beadWoodId} cx="34%" cy="22%" r="78%">
-            <stop offset="0%" stopColor={isLampOn ? '#C98C52' : '#8F6038'} />
-            <stop offset="40%" stopColor={isLampOn ? '#7D4920' : '#56341A'} />
-            <stop offset="78%" stopColor={isLampOn ? '#371D0B' : '#241308'} />
-            <stop offset="100%" stopColor="#190C04" />
-          </radialGradient>
-
-          <linearGradient id={beadBrassId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#3B220B" />
-            <stop offset="26%" stopColor="#C58B3B" />
-            <stop offset="46%" stopColor="#FFF2CE" />
-            <stop offset="72%" stopColor="#B2772A" />
-            <stop offset="100%" stopColor="#2D1908" />
+          <linearGradient id={beadWoodId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={isLampOn ? '#E6B988' : '#C28F5C'} />
+            <stop offset="42%" stopColor={isLampOn ? '#AA6F3D' : '#88582D'} />
+            <stop offset="100%" stopColor="#46280F" />
           </linearGradient>
-
-          <linearGradient id={beadSheenId} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#FFF4DA" stopOpacity={isLampOn ? '0.36' : '0.16'} />
-            <stop offset="55%" stopColor="#FFF4DA" stopOpacity={isLampOn ? '0.12' : '0.05'} />
-            <stop offset="100%" stopColor="#FFF4DA" stopOpacity="0" />
+          <linearGradient id={beadBrassId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#FFF4D4" />
+            <stop offset="48%" stopColor="#E6B45A" />
+            <stop offset="100%" stopColor="#8C5A1E" />
+          </linearGradient>
+          <linearGradient id={nozzleBrassId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#5C3B14" />
+            <stop offset="45%" stopColor="#F5DDAD" />
+            <stop offset="100%" stopColor="#4A2E0E" />
           </linearGradient>
         </defs>
 
-        {/* 1. Beaded Brass Ball-Chain (d managed imperatively across all 3 layers in RAF) */}
-        {/* Layer 1: Dark Bronze Core Connecting Wire */}
+        <path
+          d="M 37.2 -1 L 42.8 -1 L 43.8 3.6 C 43.8 4.6, 36.2 4.6, 36.2 3.6 Z"
+          fill={`url(#${nozzleBrassId})`}
+          stroke="#26170C"
+          strokeWidth="0.55"
+        />
+        <ellipse cx="40" cy="3.8" rx="2.6" ry="0.9" fill="#140C07" />
+
         <path
           ref={pathStringRef}
           fill="none"
-          stroke={isLampOn ? '#5A3A19' : '#322113'}
-          strokeWidth="1.05"
+          stroke={isLampOn ? '#AC8053' : '#6A4E36'}
+          strokeWidth="1.85"
           strokeLinecap="round"
         />
-
-        {/* Layer 2: Tightly Spaced 3D Brass Beads */}
-        <path
-          ref={pathBeadsRef}
-          fill="none"
-          stroke={isLampOn ? '#CA9447' : '#735332'}
-          strokeWidth="2.9"
-          strokeDasharray="0.01 4.2"
-          strokeLinecap="round"
-        />
-
-        {/* Layer 3: Upper-Left Warm Specular Glints Facing Bulb */}
         <path
           ref={pathHighlightRef}
           fill="none"
-          stroke={isLampOn ? '#FFF4D6' : '#B99262'}
-          strokeWidth="1.15"
-          strokeDasharray="0.01 4.2"
-          strokeOpacity={isLampOn ? '0.92' : '0.45'}
+          stroke={isLampOn ? '#FFEAAC' : '#C69E6B'}
+          strokeWidth="2.15"
+          strokeDasharray="1.4 4.1"
+          strokeOpacity={isLampOn ? '0.92' : '0.64'}
           strokeLinecap="round"
-          transform="translate(-0.45, -0.45)"
         />
 
-        {/* 2. Top-Lit Turned Walnut & Brass Acorn Finial (transform managed imperatively; zero drop-shadow filter) */}
         <g ref={beadGroupRef}>
-          {/* Soft vector silhouette shadow behind finial */}
           <path
-            d="M 0.9 1.4 C 7.3 3.9, 8.3 14.4, 5.0 21.4 C 2.8 25.4, -1.2 25.4, -3.4 21.4 C -6.7 14.4, -5.7 3.9, 0.9 1.4 Z"
-            fill="#060301"
+            d="M 0.9 1.6 C 7.4 4.1, 8.4 14.6, 5.0 21.7 C 2.8 25.8, -1.4 25.8, -3.6 21.7 C -7.0 14.6, -6.0 4.1, 0.9 1.6 Z"
+            fill="#090503"
             fillOpacity="0.46"
           />
-
-          {/* Turned Walnut Acorn Body */}
+          <circle cx="0" cy="-3.2" r="1.5" fill={`url(#${beadBrassId})`} />
           <path
-            d="M 0 0 C 6.5 2.5, 7.5 13, 4.2 20 C 2 24, -2 24, -4.2 20 C -7.5 13, -6.5 2.5, 0 0 Z"
+            d="M -3.2 -2.2 C -3.2 -3.1, 3.2 -3.1, 3.2 -2.2 L 4.2 1.4 C 4.2 2.2, -4.2 2.2, -4.2 1.4 Z"
+            fill={`url(#${beadBrassId})`}
+            stroke="#4A2B11"
+            strokeWidth="0.5"
+          />
+          <path
+            d="M 0 0.4 C 6.6 2.8, 7.6 13.2, 4.3 20.2 C 2.1 24.2, -2.1 24.2, -4.3 20.2 C -7.6 13.2, -6.6 2.8, 0 0.4 Z"
             fill={`url(#${beadWoodId})`}
-            stroke="#1F1006"
-            strokeWidth="0.45"
+            stroke={isLampOn ? '#FFE3A8' : '#B4885A'}
+            strokeWidth="0.9"
           />
-
-          {/* Top Shoulder Rim Highlight Catching Overhead Bulb Light */}
           <path
-            d="M -4.78 5.68 C -3.90 3.22, -2.32 1.24, 0 0.35 C 2.32 1.24, 3.90 3.22, 4.78 5.68"
+            d="M 0 0.4 C 6.6 2.8, 7.6 13.2, 4.3 20.2 C 2.1 24.2, -2.1 24.2, -4.3 20.2 C -7.6 13.2, -6.6 2.8, 0 0.4 Z"
             fill="none"
-            stroke={isLampOn ? 'rgba(255, 236, 196, 0.48)' : 'rgba(180, 138, 92, 0.22)'}
-            strokeWidth="0.65"
-            strokeLinecap="round"
+            stroke="#FFE9B3"
+            strokeWidth="1.15"
+            className="opacity-0 group-hover/cord:opacity-55 transition-opacity duration-150"
           />
-
-          {/* Soft Curved Turned-Wood Specular Sheen */}
-          <path
-            d="M -1.35 1.8 C -3.4 4.2, -3.9 10.8, -2.55 17.6 C -1.75 14.5, -1.6 7.5, -0.55 2.6 Z"
-            fill={`url(#${beadSheenId})`}
+          <rect x="-5.4" y="7.6" width="10.8" height="2.3" rx="0.9" fill={`url(#${beadBrassId})`} />
+          <ellipse
+            cx="-1.9"
+            cy="11.2"
+            rx="1.25"
+            ry="4.8"
+            fill="#FFFFFF"
+            fillOpacity={isLampOn ? '0.46' : '0.28'}
           />
-
-          {/* Stepped Brass Top Ferrule */}
-          <rect
-            x="-1.5"
-            y="-3.7"
-            width="3.0"
-            height="1.7"
-            rx="0.7"
-            fill={`url(#${beadBrassId})`}
-          />
-          <rect
-            x="-2.35"
-            y="-2.1"
-            width="4.7"
-            height="2.7"
-            rx="0.8"
-            fill={`url(#${beadBrassId})`}
-          />
-          <line
-            x1="-1.65"
-            y1="-1.8"
-            x2="1.25"
-            y2="-1.8"
-            stroke={isLampOn ? '#FFF4D6' : '#B99262'}
-            strokeOpacity={isLampOn ? '0.72' : '0.32'}
-            strokeWidth="0.45"
-            strokeLinecap="round"
-          />
-          <line
-            x1="-2.05"
-            y1="0.65"
-            x2="2.05"
-            y2="0.65"
-            stroke="#1B0E05"
-            strokeWidth="0.45"
-            strokeLinecap="round"
-          />
-
-          {/* Chamfered Brass Waist Band with Engraved Grooves */}
-          <line
-            x1="-5.55"
-            y1="7.45"
-            x2="5.55"
-            y2="7.45"
-            stroke="#1B0E05"
-            strokeWidth="0.45"
-            strokeLinecap="round"
-          />
-          <rect
-            x="-5.7"
-            y="7.55"
-            width="11.4"
-            height="2.2"
-            rx="0.8"
-            fill={`url(#${beadBrassId})`}
-          />
-          <line
-            x1="-4.6"
-            y1="7.9"
-            x2="2.6"
-            y2="7.9"
-            stroke={isLampOn ? '#FFF4D6' : '#B99262'}
-            strokeOpacity={isLampOn ? '0.62' : '0.26'}
-            strokeWidth="0.4"
-            strokeLinecap="round"
-          />
-          <line
-            x1="-5.6"
-            y1="9.85"
-            x2="5.6"
-            y2="9.85"
-            stroke="#1B0E05"
-            strokeWidth="0.45"
-            strokeLinecap="round"
-          />
-
-          {/* Bottom Brass Finial Tip & Micro Specular Dot */}
           <circle
             cx="0"
-            cy="22.1"
-            r="2.15"
+            cy="22.3"
+            r="2.25"
             fill={`url(#${beadBrassId})`}
-            stroke="#1B0E05"
+            stroke="#4A2B11"
             strokeWidth="0.45"
-          />
-          <circle
-            cx="-0.68"
-            cy="21.42"
-            r="0.55"
-            fill={isLampOn ? '#FFF6DC' : '#C4A072'}
-            fillOpacity={isLampOn ? '0.88' : '0.42'}
           />
         </g>
       </svg>

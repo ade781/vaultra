@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import {
   Copy,
   Check,
@@ -12,30 +12,14 @@ import {
   Lock,
   Globe,
 } from 'lucide-react';
+import { parseEntryContent } from '../../hooks/useQuickLinks';
 import { getDomainMeta, extractFirstUrlInText, suggestTitleFromUrl } from '../../utils/linkHelpers';
+import { formatLedgerTimestamp } from '../../utils/dateFormat';
 
-function formatLedgerTimestamp(dateString) {
-  if (!dateString) return '-';
-  try {
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return '-';
-    const datePart = new Intl.DateTimeFormat('id-ID', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }).format(date);
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    return `${datePart}, ${hours}:${minutes}`;
-  } catch {
-    return '-';
-  }
-}
-
-export default function QuickLinkRow({
+const QuickLinkRow = memo(function QuickLinkRow({
   entry,
-  classification,
   canManage = false,
+  canChangePrivacy = false,
   isEditing,
   editText,
   onEditTextChange,
@@ -51,6 +35,7 @@ export default function QuickLinkRow({
   onDelete,
   onPromoteToVault,
 }) {
+  const classification = parseEntryContent(entry.content);
   const embeddedUrl = classification.isLink
     ? classification.href
     : extractFirstUrlInText(entry.content);
@@ -97,7 +82,7 @@ export default function QuickLinkRow({
             className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F3ECE2]/65 dark:bg-[#14110F] border border-[#9B5B22] dark:border-[#E2B574] text-sm text-[#1E1713] dark:text-[#F4F1EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100"
           />
           <div className="flex items-center gap-1.5 shrink-0 justify-end">
-            {onEditIsPrivateChange && (
+            {canChangePrivacy && onEditIsPrivateChange && (
               <button
                 type="button"
                 onClick={() => onEditIsPrivateChange(!editIsPrivate)}
@@ -183,7 +168,6 @@ export default function QuickLinkRow({
             </div>
           </div>
 
-          {/* Row Actions */}
           <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
             {embeddedUrl && onPromoteToVault && (
               <button
@@ -253,4 +237,6 @@ export default function QuickLinkRow({
       )}
     </li>
   );
-}
+});
+
+export default QuickLinkRow;

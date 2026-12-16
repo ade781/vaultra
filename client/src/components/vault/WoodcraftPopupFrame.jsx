@@ -11,10 +11,13 @@ export default function WoodcraftPopupFrame({
   dialogRef,
   ariaLabelledBy,
   closeButton,
+  className = '',
+  onClick,
   children,
 }) {
   const safeId = useId().replace(/[^a-zA-Z0-9_-]/g, '_');
   const num = normalizeStyleNum(styleNum);
+  const extraClass = className ? ` ${className}` : '';
 
   const dialogProps = {
     ref: dialogRef,
@@ -22,6 +25,7 @@ export default function WoodcraftPopupFrame({
     'aria-modal': 'true',
     'aria-labelledby': ariaLabelledBy,
     style: WOOD_TEXTURE_CSS_VARS,
+    onClick,
   };
 
   switch (num) {
@@ -29,7 +33,7 @@ export default function WoodcraftPopupFrame({
       const pullGradId = `vp01_pull_${safeId}`;
       const pullInnerId = `vp01_pull_in_${safeId}`;
       return (
-        <div className="vc-pop-01" {...dialogProps}>
+        <div className={`vc-pop-01${extraClass}`} {...dialogProps}>
           <div className="vc-p01-tray">
             <div className="vc-p01-header">
               <span className="vc-p01-plate">
@@ -77,7 +81,7 @@ export default function WoodcraftPopupFrame({
     case '02': {
       const kumikoPatId = `vp02_kumiko_${safeId}`;
       return (
-        <div className="vc-pop-02" {...dialogProps}>
+        <div className={`vc-pop-02${extraClass}`} {...dialogProps}>
           <div className="vc-p02-grid">
             <div className="vc-p02-kumiko-rail" aria-hidden="true">
               <div className="vc-p02-glow" />
@@ -110,7 +114,7 @@ export default function WoodcraftPopupFrame({
       const dtLeftId = `vp03_dt_l_${safeId}`;
       const dtRightId = `vp03_dt_r_${safeId}`;
       return (
-        <div className="vc-pop-03" {...dialogProps}>
+        <div className={`vc-pop-03${extraClass}`} {...dialogProps}>
           <div className="vc-p03-hinges" aria-hidden="true">
             <span className="vc-p03-hinge" />
             <span className="vc-p03-hinge" />
@@ -165,7 +169,7 @@ export default function WoodcraftPopupFrame({
     case '04': {
       const rosetteGradId = `vp04_rosette_${safeId}`;
       return (
-        <div className="vc-pop-04" {...dialogProps}>
+        <div className={`vc-pop-04${extraClass}`} {...dialogProps}>
           <div className="vc-p04-purfling" aria-hidden="true" />
           <div className="vc-p04-board">
             <div className="vc-p04-rosette-wrap" aria-hidden="true">
@@ -209,7 +213,7 @@ export default function WoodcraftPopupFrame({
       const clampGradId = `vp05_clamp_${safeId}`;
       const clampBarId = `vp05_clamp_bar_${safeId}`;
       return (
-        <div className="vc-pop-05" {...dialogProps}>
+        <div className={`vc-pop-05${extraClass}`} {...dialogProps}>
           <div className="vc-p05-board">
             <div className="vc-p05-clamp" aria-hidden="true">
               <svg width="132" height="34" viewBox="0 0 132 34" fill="none">
@@ -260,7 +264,7 @@ export default function WoodcraftPopupFrame({
 
     case '06':
       return (
-        <section className="vc-pop-06" {...dialogProps}>
+        <section className={`vc-pop-06${extraClass}`} {...dialogProps}>
           <div className="vc-pop-06-hood">
             <div className="vc-pop-06-recess" aria-hidden="true" />
             <span className="vc-pop-06-rail vc-pop-06-rail-l" aria-hidden="true" />
@@ -281,7 +285,7 @@ export default function WoodcraftPopupFrame({
       const bowtieTopId = `vp07_bowtie_a_${safeId}`;
       const bowtieBtmId = `vp07_bowtie_b_${safeId}`;
       return (
-        <section className="vc-pop-07" {...dialogProps}>
+        <section className={`vc-pop-07${extraClass}`} {...dialogProps}>
           <div className="vc-pop-07-crown">
             <svg className="vc-pop-07-edge-svg" viewBox="0 0 580 58" preserveAspectRatio="none" aria-hidden="true">
               <defs>
@@ -358,7 +362,7 @@ export default function WoodcraftPopupFrame({
     case '08': {
       const pegIds = [`vp08_peg_1_${safeId}`, `vp08_peg_2_${safeId}`, `vp08_peg_3_${safeId}`];
       return (
-        <section className="vc-pop-08" {...dialogProps}>
+        <section className={`vc-pop-08${extraClass}`} {...dialogProps}>
           <div className="vc-pop-08-lintel">
             <span className="vc-pop-08-beam-tag">TIMBER FRAME // 08</span>
             <div className="vc-pop-08-close">{closeButton}</div>
@@ -397,7 +401,7 @@ export default function WoodcraftPopupFrame({
       const parquetTopId = `vp09_parquet_top_${safeId}`;
       const parquetBtmId = `vp09_parquet_btm_${safeId}`;
       return (
-        <section className="vc-pop-09" {...dialogProps}>
+        <section className={`vc-pop-09${extraClass}`} {...dialogProps}>
           <div className="vc-pop-09-band vc-pop-09-band-top" aria-hidden="true">
             <svg className="vc-pop-09-svg" viewBox="0 0 580 34" preserveAspectRatio="xMidYMid slice">
               <defs>
@@ -470,7 +474,7 @@ export default function WoodcraftPopupFrame({
     case '10':
     default:
       return (
-        <section className="vc-pop-10" {...dialogProps}>
+        <section className={`vc-pop-10${extraClass}`} {...dialogProps}>
           <span className="vc-pop-10-nail vc-pop-10-tl" aria-hidden="true" />
           <span className="vc-pop-10-nail vc-pop-10-tr" aria-hidden="true" />
           <span className="vc-pop-10-nail vc-pop-10-bl" aria-hidden="true" />

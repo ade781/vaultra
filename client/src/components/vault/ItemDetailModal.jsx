@@ -12,52 +12,18 @@ import {
   Share2,
   Copy,
   Check,
-  AlertCircle,
   ExternalLink,
-  QrCode,
-  ChevronDown,
-  ChevronUp,
 } from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
-import ErrorBoundary from '../layout/ErrorBoundary';
 import { copyToClipboardSafe } from '../../utils/clipboardHelper';
 import { getSafeHref } from '../../utils/urlValidation';
 import { getDomainMeta, parseSharedUsers } from '../../utils/linkHelpers';
+import { formatDetailDate } from '../../utils/dateFormat';
 import { useModalBehavior } from '../../hooks/useModalBehavior';
 import { WOOD_MEDIA, getWoodPlank } from '../../utils/woodTextures';
 import WoodcraftPopupFrame from './WoodcraftPopupFrame';
+import ItemQrPlaque from './ItemQrPlaque';
 
 const MAX_QR_URL_LENGTH = 1800;
-
-function formatDate(dateString) {
-  if (!dateString) return '-';
-  try {
-    const cleanStr = String(dateString).trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(cleanStr)) {
-      const [y, m, d] = cleanStr.split('-').map(Number);
-      const date = new Date(y, m - 1, d);
-      if (!isNaN(date.getTime())) {
-        return new Intl.DateTimeFormat('id-ID', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        }).format(date);
-      }
-    }
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return String(dateString);
-    return new Intl.DateTimeFormat('id-ID', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      ...(cleanStr.includes('T') || cleanStr.includes(':')
-        ? { hour: '2-digit', minute: '2-digit' }
-        : {}),
-    }).format(date);
-  } catch {
-    return String(dateString);
-  }
-}
 
 export default function ItemDetailModal({
   isOpen,
@@ -73,7 +39,6 @@ export default function ItemDetailModal({
   const [showMobileQr, setShowMobileQr] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [currentItem, setCurrentItem] = useState(item);
-  const [modalError, setModalError] = useState('');
 
   const dialogRef = useRef(null);
   const closeBtnRef = useRef(null);
@@ -82,7 +47,6 @@ export default function ItemDetailModal({
   useEffect(() => {
     setCurrentItem(item);
     setShowMobileQr(false);
-    setModalError('');
     setCopiedKey(null);
     if (copyTimerRef.current) {
       clearTimeout(copyTimerRef.current);
@@ -229,16 +193,6 @@ export default function ItemDetailModal({
         </div>
 
         <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain space-y-5 flex-1">
-          {modalError && (
-            <div
-              role="alert"
-              className="p-3 rounded-xl bg-[#FDF2F2] dark:bg-[#2D1719] border border-[#E4A5A8] dark:border-[#6B2C30] text-[#9B2226] dark:text-[#F5A8AB] text-xs font-medium flex items-center gap-2"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{modalError}</span>
-            </div>
-          )}
-
           <div className="flex flex-col sm:flex-row items-start justify-between gap-5 pb-5 border-b border-[#ECE4D8] dark:border-[#332B25]">
             <div className="flex-1 min-w-0 pr-0 sm:pr-4 space-y-2.5 w-full">
               <div className="flex flex-wrap items-center gap-2">
@@ -285,7 +239,7 @@ export default function ItemDetailModal({
                     dateTime={currentItem.createdAt}
                     className="font-mono font-medium text-[#1E1713] dark:text-[#F4F1EC]"
                   >
-                    {formatDate(currentItem.createdAt)}
+                    {formatDetailDate(currentItem.createdAt)}
                   </time>
                 </div>
 
@@ -310,74 +264,12 @@ export default function ItemDetailModal({
             </div>
 
             {canRenderQr && (
-              <ErrorBoundary compact message="QR tidak dapat dirender untuk URL ini.">
-                <div
-                  className="hidden sm:flex shrink-0 flex-col items-center p-3 rounded-2xl border border-[#C5B095] dark:border-[#463B33] shadow-sm"
-                  style={{
-                    backgroundColor: '#5C3A21',
-                    backgroundImage: `linear-gradient(145deg, rgba(46, 30, 18, 0.28), rgba(24, 14, 8, 0.48)), url(${qrWoodTexture})`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                  }}
-                  title="Arahkan kamera ponsel Anda untuk memindai tautan"
-                >
-                  <div className="p-2 rounded-xl bg-[#FFFFFF] shadow-xs">
-                    <QRCodeSVG
-                      value={currentItem.url}
-                      size={104}
-                      bgColor="#FFFFFF"
-                      fgColor="#1E1713"
-                      level="M"
-                    />
-                  </div>
-                  <span className="text-[11px] text-[#FAF3E8] drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)] mt-1.5 font-semibold uppercase tracking-wider">
-                    Pindai QR
-                  </span>
-                </div>
-
-                <div className="sm:hidden w-full pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setShowMobileQr((prev) => !prev)}
-                    className="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F3ECE2] dark:bg-[#14110F] border border-[#DFD5C6] dark:border-[#332B25] text-xs font-semibold text-[#1E1713] dark:text-[#F4F1EC] hover:bg-[#EFE9DF] dark:hover:bg-[#29231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
-                    aria-expanded={showMobileQr}
-                  >
-                    <span className="flex items-center gap-2">
-                      <QrCode className="w-4 h-4 text-[#9B5B22] dark:text-[#E2B574]" />
-                      <span>{showMobileQr ? 'Tutup QR Code Tautan' : 'Tampilkan QR Code Tautan'}</span>
-                    </span>
-                    {showMobileQr ? (
-                      <ChevronUp className="w-4 h-4 text-[#5B4D42] dark:text-[#C4B9AE]" />
-                    ) : (
-                      <ChevronDown className="w-4 h-4 text-[#5B4D42] dark:text-[#C4B9AE]" />
-                    )}
-                  </button>
-                  {showMobileQr && (
-                    <div
-                      className="mt-2.5 flex flex-col items-center p-3 rounded-2xl border border-[#C5B095] dark:border-[#463B33] shadow-sm"
-                      style={{
-                        backgroundColor: '#5C3A21',
-                        backgroundImage: `linear-gradient(145deg, rgba(46, 30, 18, 0.28), rgba(24, 14, 8, 0.48)), url(${qrWoodTexture})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                      }}
-                    >
-                      <div className="p-2 rounded-xl bg-[#FFFFFF] shadow-xs">
-                        <QRCodeSVG
-                          value={currentItem.url}
-                          size={120}
-                          bgColor="#FFFFFF"
-                          fgColor="#1E1713"
-                          level="M"
-                        />
-                      </div>
-                      <span className="text-[11px] text-[#FAF3E8] drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)] mt-1.5 font-semibold uppercase tracking-wider">
-                        Pindai QR
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </ErrorBoundary>
+              <ItemQrPlaque
+                url={currentItem.url}
+                woodTexture={qrWoodTexture}
+                showMobileQr={showMobileQr}
+                onToggleMobileQr={() => setShowMobileQr((prev) => !prev)}
+              />
             )}
           </div>
 
