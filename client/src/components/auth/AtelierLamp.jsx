@@ -253,19 +253,6 @@ const AtelierLamp = memo(
             floorPoolRef={domRefs.floorPoolRef}
           />
         </div>
-
-        {/* Quiet Desktop Cue & Active Warmth Badge (Fixed height so layout never shifts) */}
-        <div className="hidden md:flex items-center justify-center relative z-20 h-5 mt-4 text-center select-none">
-          {!isLampOn ? (
-            <p className="text-xs font-medium text-[#E2B574]/90 vaultra-cord-hint">
-              Tarik rantai kuningan atau ketuk kap lampu untuk menyalakan
-            </p>
-          ) : (
-            <p className="text-[11px] font-medium text-[#D6C3AE]/75 transition-opacity duration-200">
-              Suasana: <span className="text-[#E2B574] font-semibold">{activeDimmer.label}</span>
-            </p>
-          )}
-        </div>
       </div>
     );
   })
