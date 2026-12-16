@@ -230,22 +230,9 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
 
         <div
           className={`relative w-full max-w-[440px] ${
-            isCardSpaceExpanded ? '' : 'max-h-24 overflow-hidden md:max-h-none md:overflow-visible'
+            isCardSpaceExpanded ? '' : 'max-h-0 overflow-hidden md:max-h-none md:overflow-visible'
           }`}
         >
-          <div
-            aria-hidden={isLampOn}
-            className={`md:hidden absolute top-6 inset-x-0 px-4 text-center transition-opacity duration-300 select-none ${
-              isLampOn
-                ? 'opacity-0 pointer-events-none'
-                : `${hasInteractedLamp ? 'delay-200 ' : ''}opacity-100 vaultra-cord-hint`
-            }`}
-          >
-            <p className="text-xs font-medium text-[#E2B574]/95 leading-relaxed">
-              Tarik rantai kuningan atau ketuk kap lampu di atas untuk menyalakan
-            </p>
-          </div>
-
           <section
             ref={cardSectionRef}
             onAnimationEnd={handleCardAnimationEnd}
