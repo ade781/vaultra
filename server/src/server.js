@@ -117,7 +117,12 @@ app.get('/api/health', async (req, res) => {
       await prisma.$queryRawUnsafe('SELECT 1');
       dbConnected = true;
     } catch (err) {
-      dbError = err && err.message ? err.message : 'Database connection failed';
+      const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+      dbError = isProd
+        ? 'Database connection failed'
+        : err && err.message
+          ? err.message
+          : 'Database connection failed';
     }
   }
 

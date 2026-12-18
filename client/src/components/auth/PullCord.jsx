@@ -23,8 +23,8 @@ const NODE_COUNT = 7;
 const SEG_COUNT = NODE_COUNT - 1;
 const FIXED_DT = 1 / 120;
 const MAX_SUBSTEPS = 4;
-const GRAVITY = 1220;
-const AIR_DRAG = 0.992;
+const GRAVITY = 1480;
+const AIR_DRAG = 0.989;
 const CONSTRAINT_ITERS = 6;
 
 function createStraightNodes(length) {
@@ -217,10 +217,10 @@ const PullCord = forwardRef(function PullCord(
     s.lastTime = performance.now();
     s.accumulator = 0;
 
-    const springK = 215;
-    const springD = 12.2;
-    const beadK = 180;
-    const beadD = 8.4;
+    const springK = 240;
+    const springD = 20.5;
+    const beadK = 210;
+    const beadD = 16.0;
 
     const step = (now) => {
       const dt = Math.min((now - s.lastTime) / 1000, 0.032);
@@ -230,9 +230,9 @@ const PullCord = forwardRef(function PullCord(
       const tip = nodes[NODE_COUNT - 1];
 
       if (s.isDragging) {
-        // Slightly heavier drag filter so the bead feels weighted rather than glued to cursor
-        const alpha = 1 - Math.exp(-38 * dt);
-        s.detentDip = s.detentDip > 0.02 ? s.detentDip * Math.exp(-20 * dt) : 0;
+        // Responsive weighted follow so the walnut fob tracks the hand smoothly without rubbery lag
+        const alpha = 1 - Math.exp(-44 * dt);
+        s.detentDip = s.detentDip > 0.02 ? s.detentDip * Math.exp(-22 * dt) : 0;
 
         const nextTipX = tip.x + (s.targetX - tip.x) * alpha;
         const nextTipY = tip.y + (s.targetY + s.detentDip - tip.y) * alpha;
@@ -267,7 +267,7 @@ const PullCord = forwardRef(function PullCord(
           s.beadAngVel += (-beadK * (s.beadAngle - targetBead) - beadD * s.beadAngVel) * FIXED_DT;
           s.beadAngle += s.beadAngVel * FIXED_DT;
 
-          s.extAccelX *= 0.85;
+          s.extAccelX *= Math.exp(-16 * FIXED_DT);
           s.accumulator -= FIXED_DT;
           substeps++;
         }
@@ -275,7 +275,7 @@ const PullCord = forwardRef(function PullCord(
         const stretchRatio = Math.min(1.25, stretchDist / TRIGGER_DIST);
         if (!s.hasToggled && stretchDist >= TRIGGER_DIST) {
           s.hasToggled = true;
-          s.detentDip = 9.0;
+          s.detentDip = 6.0;
           playLampSwitchClick({ turningOn: !isLampOnRef.current, variant: 'pull' });
           triggerHaptic();
           callbacksRef.current.onImpulse?.({ angularVel: 52, verticalKick: 24 });
@@ -323,15 +323,15 @@ const PullCord = forwardRef(function PullCord(
 
         const prev = nodes[NODE_COUNT - 2];
         const segAngle = Math.max(
-          -44,
-          Math.min(44, (Math.atan2(tip.x - prev.x, Math.max(2, tip.y - prev.y)) * 180) / Math.PI)
+          -40,
+          Math.min(40, (Math.atan2(tip.x - prev.x, Math.max(2, tip.y - prev.y)) * 180) / Math.PI)
         );
         const tipVx = (tip.x - tip.px) / FIXED_DT;
-        const targetBead = Math.max(-46, Math.min(46, segAngle * 1.15 - tipVx * 0.022));
+        const targetBead = Math.max(-44, Math.min(44, segAngle - tipVx * 0.014));
         s.beadAngVel += (-beadK * (s.beadAngle - targetBead) - beadD * s.beadAngVel) * FIXED_DT;
         s.beadAngle += s.beadAngVel * FIXED_DT;
 
-        s.extAccelX *= 0.86;
+        s.extAccelX *= Math.exp(-14 * FIXED_DT);
         s.accumulator -= FIXED_DT;
         substeps++;
       }
@@ -413,9 +413,9 @@ const PullCord = forwardRef(function PullCord(
       },
       applyExternalAccel(accelX) {
         const s = stateRef.current;
-        if (!Number.isFinite(accelX) || Math.abs(accelX) < 12) return;
-        const clamped = Math.max(-460, Math.min(460, accelX));
-        s.extAccelX = Math.max(-520, Math.min(520, s.extAccelX + clamped * 0.45));
+        if (s.isDragging || !Number.isFinite(accelX) || Math.abs(accelX) < 12) return;
+        const clamped = Math.max(-420, Math.min(420, accelX));
+        s.extAccelX = Math.max(-480, Math.min(480, s.extAccelX + clamped * 0.4));
         ensureLoopRunning();
       },
     }),
@@ -493,10 +493,10 @@ const PullCord = forwardRef(function PullCord(
     let elasticY;
     if (rawDy >= 0) {
       const baseStretch = MAX_EXTRA_STRETCH * Math.tanh(rawDy / 84);
-      // 2-stage mechanical detent: slight resistance swell right before TRIGGER_DIST
+      // Continuous 2-stage mechanical detent: slight resistance swell right before TRIGGER_DIST
       if (!s.hasToggled && baseStretch > TRIGGER_DIST * 0.52 && baseStretch < TRIGGER_DIST) {
         const phase = (baseStretch - TRIGGER_DIST * 0.52) / (TRIGGER_DIST * 0.48);
-        elasticY = baseStretch - 3.4 * Math.sin(phase * Math.PI * 0.92);
+        elasticY = baseStretch - 2.2 * Math.sin(phase * Math.PI);
       } else {
         elasticY = baseStretch;
       }
@@ -565,16 +565,18 @@ const PullCord = forwardRef(function PullCord(
       callbacksRef.current.onImpulse?.({ angularVel: 64, verticalKick: 32 });
       setTimeout(() => callbacksRef.current.onToggle?.(), 0);
     } else {
-      // Inherit flick velocity for natural whip & pendulum follow-through
-      const releaseVx = Math.max(-780, Math.min(780, s.dragVx * 0.72));
-      const releaseVy = Math.max(-520, Math.min(520, s.dragVy * 0.45));
+      // Inherit flick velocity only if pointer moved recently; avoids phantom launch after pause
+      const idleMs = performance.now() - s.lastPointerTime;
+      const flickDecay = idleMs > 75 ? 0 : Math.max(0, 1 - idleMs / 75);
+      const releaseVx = Math.max(-720, Math.min(720, s.dragVx * 0.65 * flickDecay));
+      const releaseVy = Math.max(-460, Math.min(460, s.dragVy * 0.4 * flickDecay));
       for (let i = 1; i < NODE_COUNT; i++) {
         const w = i / SEG_COUNT;
         s.nodes[i].px = s.nodes[i].x - releaseVx * w * FIXED_DT;
         s.nodes[i].py = s.nodes[i].y - releaseVy * w * FIXED_DT;
       }
-      s.extVel = Math.max(-420, Math.min(420, releaseVy * 0.55));
-      s.beadAngVel -= releaseVx * 0.28;
+      s.extVel = Math.max(-360, Math.min(360, releaseVy * 0.48));
+      s.beadAngVel -= releaseVx * 0.2;
 
       const kickDir = relX !== 0 ? -Math.sign(relX) : -1;
       callbacksRef.current.onImpulse?.({
