@@ -34,6 +34,7 @@ const AtelierLamp = memo(
       dimmerStep,
       isMobileViewport,
       cabinetLightRef,
+      pullCordRef,
       forwardedRef: ref,
     });
 

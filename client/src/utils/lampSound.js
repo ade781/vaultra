@@ -186,3 +186,44 @@ export function playCordReturnTick(intensity = 0.5) {
     // Ignore audio context restrictions
   }
 }
+
+let lastRattleMs = 0;
+
+export function playChainRattle(intensity = 0.4) {
+  if (isReducedMotionPreferred() || intensity < 0.25) return;
+
+  const nowMs = Date.now();
+  if (nowMs - lastRattleMs < 220) return;
+  lastRattleMs = nowMs;
+
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const clamped = Math.min(1, Math.max(0.25, intensity));
+
+    // Two tiny staggered brass-bead micro-ticks
+    [0, 0.019].forEach((offset, idx) => {
+      const noiseSrc = ctx.createBufferSource();
+      noiseSrc.buffer = getNoiseBuffer(ctx);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(idx === 0 ? 3600 : 4150, now + offset);
+      filter.Q.setValueAtTime(3.8, now + offset);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.linearRampToValueAtTime(0.009 * clamped * (idx === 0 ? 1 : 0.7), now + offset + 0.0008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.008);
+
+      noiseSrc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noiseSrc.start(now + offset);
+      noiseSrc.stop(now + offset + 0.009);
+    });
+  } catch {
+    // Ignore audio context restrictions
+  }
+}

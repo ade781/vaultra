@@ -24,6 +24,7 @@ export function useAtelierLampEngine({
   dimmerStep,
   isMobileViewport,
   cabinetLightRef,
+  pullCordRef = null,
   forwardedRef,
 }) {
   const domRefs = {
@@ -227,6 +228,7 @@ export function useAtelierLampEngine({
       const totalTargetAngle = s.pullTargetAngle + (mobile ? 0 : s.inspectAngle);
       const totalTargetY = s.pullTargetY;
 
+      const prevAngularVel = s.angularVel;
       s.accumulator = Math.min(s.accumulator + dt, FIXED_DT * MAX_SUBSTEPS);
       let substeps = 0;
       while (s.accumulator >= FIXED_DT && substeps < MAX_SUBSTEPS) {
@@ -238,6 +240,13 @@ export function useAtelierLampEngine({
         s.offsetY += s.velY * FIXED_DT;
         s.accumulator -= FIXED_DT;
         substeps++;
+      }
+
+      if (dt > 0.0001 && pullCordRef?.current?.applyExternalAccel) {
+        const angularAccel = (s.angularVel - prevAngularVel) / dt;
+        if (Math.abs(angularAccel) > 18) {
+          pullCordRef.current.applyExternalAccel(-angularAccel * 0.55);
+        }
       }
 
       s.coreLagAngle += (s.angle - s.coreLagAngle) * (1 - Math.exp(-16 * dt));
@@ -279,8 +288,12 @@ export function useAtelierLampEngine({
       const baseLit = s.isLampOn
         ? (s.dimmerScale + (s.isInspecting ? 0.08 : 0)) * transientMult + transientAdd
         : 0;
+      const prePullTremor =
+        !s.isLampOn && s.prePullRatio > 0.65 && s.prePullRatio < 1.0
+          ? Math.sin(now * 0.095) * 0.025 * (s.prePullRatio - 0.65)
+          : 0;
       const preWarm = !s.isLampOn
-        ? Math.max(s.prePullRatio * 0.34, s.isHovered ? 0.11 : 0)
+        ? Math.max(0, Math.max(s.prePullRatio * 0.34, s.isHovered ? 0.11 : 0) + prePullTremor)
         : 0;
 
       const targetWhite = s.isLampOn ? Math.max(0, baseLit) : 0;
