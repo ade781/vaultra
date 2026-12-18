@@ -107,7 +107,7 @@ export function useAtelierLampEngine({
       }
       if (domRefs.conicBeamRef.current) {
         domRefs.conicBeamRef.current.style.opacity = Math.min(1, beam * 0.94).toFixed(3);
-        const beamScale = 0.92 + Math.min(1, normBeam) * 0.08;
+        const beamScale = 0.92 + Math.min(1.16, beam) * 0.08;
         domRefs.conicBeamRef.current.style.transform = `scale3d(${beamScale.toFixed(3)}, ${beamScale.toFixed(3)}, 1)`;
       }
       if (domRefs.coreConeRef.current) {

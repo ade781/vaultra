@@ -103,21 +103,21 @@ async function deleteUserByAdmin(req, res, next) {
       return res.status(400).json({ error: 'Anda tidak dapat menghapus akun sendiri yang sedang aktif.' });
     }
 
-    const existing = await prisma.user.findUnique({ where: { id: targetId } });
-    if (!existing) {
-      return res.status(404).json({ error: 'Pengguna tidak ditemukan' });
-    }
-
-    if (existing.role === 'admin') {
-      const adminCount = await prisma.user.count({ where: { role: 'admin' } });
-      if (adminCount <= 1) {
-        return res.status(400).json({ error: 'Tidak dapat menghapus satu-satunya akun administrator.' });
+    const result = await prisma.$transaction(async (tx) => {
+      const existing = await tx.user.findUnique({ where: { id: targetId } });
+      if (!existing) {
+        return { errorStatus: 404, error: 'Pengguna tidak ditemukan' };
       }
-    }
 
-    const uname = String(existing.username || '').trim().toLowerCase();
+      if (existing.role === 'admin') {
+        const adminCount = await tx.user.count({ where: { role: 'admin' } });
+        if (adminCount <= 1) {
+          return { errorStatus: 400, error: 'Tidak dapat menghapus satu-satunya akun administrator.' };
+        }
+      }
 
-    await prisma.$transaction(async (tx) => {
+      const uname = String(existing.username || '').trim().toLowerCase();
+
       // 1. Delete user's PRIVATE QuickLinks and detach PUBLIC QuickLinks so shared notes stay intact
       await tx.quickLink.deleteMany({ where: { userId: targetId, isPrivate: true } });
       await tx.quickLink.updateMany({
@@ -151,21 +151,28 @@ async function deleteUserByAdmin(req, res, next) {
           select: { id: true, sharedWith: true },
         });
 
-        for (const it of sharedItems) {
-          const remaining = parseSharedWithList(it.sharedWith).filter((u) => u !== uname);
-          const updatedShared = remaining.length > 0 ? remaining.join(',') : null;
-          await tx.item.update({
-            where: { id: it.id },
-            data: { sharedWith: updatedShared },
-          });
-        }
+        await Promise.all(
+          sharedItems.map((it) => {
+            const remaining = parseSharedWithList(it.sharedWith).filter((u) => u !== uname);
+            const updatedShared = remaining.length > 0 ? remaining.join(',') : null;
+            return tx.item.update({
+              where: { id: it.id },
+              data: { sharedWith: updatedShared },
+            });
+          })
+        );
       }
 
       // 5. Finally delete the user record
       await tx.user.delete({ where: { id: targetId } });
+      return { username: existing.username };
     });
 
-    return res.json({ success: true, id: targetId, message: `Pengguna @${existing.username} berhasil dihapus.` });
+    if (result.error) {
+      return res.status(result.errorStatus).json({ error: result.error });
+    }
+
+    return res.json({ success: true, id: targetId, message: `Pengguna @${result.username} berhasil dihapus.` });
   } catch (error) {
     next(error);
   }

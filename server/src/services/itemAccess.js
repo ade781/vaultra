@@ -7,8 +7,8 @@ function isItemOwner(item, authUser) {
   if (item.ownerId != null) {
     return authUser.id != null && item.ownerId === authUser.id;
   }
-  // Legacy fallback ONLY when ownerId is null: match immutable username ONLY (never display name!)
-  if (typeof item.creator !== 'string') return false;
+  // Legacy fallback ONLY for private items with ownerId=null: match immutable username ONLY (never guest public items or display names)
+  if (!item.isPrivate || typeof item.creator !== 'string') return false;
   const normalizedCreator = item.creator.trim().toLowerCase();
   if (!normalizedCreator) return false;
 
