@@ -131,7 +131,8 @@ export default function RegisterForm({
 
       <div>
         <label htmlFor="reg-password" className={labelClass}>
-          Kata sandi <span className="text-[#E2B574] text-xs">(min. 6 karakter)</span>
+          Kata sandi <span className="text-[#E2B574]">*</span>{' '}
+          <span className="text-[#E2B574] text-xs">(min. 6 karakter)</span>
         </label>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#E2B574]">
@@ -169,22 +170,36 @@ export default function RegisterForm({
         <label htmlFor="reg-confirm" className={labelClass}>
           Konfirmasi kata sandi <span className="text-[#E2B574]">*</span>
         </label>
-        <input
-          id="reg-confirm"
-          ref={confirmRef}
-          type={showPassword ? 'text' : 'password'}
-          required
-          minLength={6}
-          aria-invalid={invalidField === 'reg-confirm'}
-          autoComplete="new-password"
-          value={confirmPassword}
-          onChange={(e) => {
-            setConfirmPassword(e.target.value);
-            if (invalidField === 'reg-confirm') setInvalidField('');
-          }}
-          placeholder="Ulangi kata sandi"
-          className={`${inputClass} px-3.5`}
-        />
+        <div className="relative">
+          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#E2B574]">
+            <Lock className="w-4 h-4" />
+          </div>
+          <input
+            id="reg-confirm"
+            ref={confirmRef}
+            type={showPassword ? 'text' : 'password'}
+            required
+            minLength={6}
+            aria-invalid={invalidField === 'reg-confirm'}
+            autoComplete="new-password"
+            value={confirmPassword}
+            onChange={(e) => {
+              setConfirmPassword(e.target.value);
+              if (invalidField === 'reg-confirm') setInvalidField('');
+            }}
+            placeholder="Ulangi kata sandi"
+            className={`${inputClass} pl-10 pr-12`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-pressed={showPassword}
+            aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+            className="absolute inset-y-0 right-0 min-w-[44px] flex items-center justify-center text-[#F3DEC0] hover:text-[#FAF4EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B574] rounded-r-xl cursor-pointer touch-manipulation"
+          >
+            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
+        </div>
         {confirmPassword.length > 0 && (
           <div className="flex items-center gap-1.5 mt-1.5 text-xs">
             {password === confirmPassword && password.length >= 6 ? (

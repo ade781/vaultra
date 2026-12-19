@@ -139,7 +139,9 @@ export default function CommandPalette({
       {
         id: 'account-settings',
         label: 'Pengaturan Akun & Backup',
-        hint: 'Profil, sandi, ekspor JSON, dan impor bookmark',
+        hint: currentUser
+          ? 'Profil, sandi, ekspor JSON, dan impor bookmark'
+          : 'Perlu masuk — profil, sandi, ekspor JSON & impor bookmark',
         keywords: 'pengaturan akun profil sandi password backup ekspor impor json html',
         icon: Settings,
         run: () => onOpenAccountSettings?.(),

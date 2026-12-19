@@ -182,7 +182,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
   const cardLightOrigin = isMobileViewport ? '50% 0%' : '0% 34%';
 
   return (
-    <main className="min-h-[100dvh] w-full flex items-start md:items-center justify-center pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))] px-4 sm:px-6 md:p-8 bg-[#0D0704] relative overflow-x-clip">
+    <main className="min-h-[100dvh] w-full flex items-start md:items-center justify-center pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))] px-4 sm:px-6 md:p-8 bg-[#0D0704] relative overflow-x-clip md:overflow-hidden">
       {onBack && !isSetupAdminStep && (
         <button
           type="button"
@@ -219,7 +219,7 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
       </div>
 
       {/* Main Stage */}
-      <div className="w-full max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-start md:justify-center gap-5 sm:gap-6 md:gap-8 lg:gap-14 relative z-10">
+      <div className="w-full max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-start md:justify-center gap-10 sm:gap-10 md:gap-8 lg:gap-14 relative z-10">
         <AtelierLamp
           ref={lampRef}
           isLampOn={isLampOn}
@@ -409,15 +409,15 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
                       </linearGradient>
                     </defs>
                     <line
-                      x1="10"
+                      x1="8"
                       y1="14"
-                      x2="48"
+                      x2="37"
                       y2="14"
                       stroke={`url(#${ade7LineId})`}
                       strokeWidth="1.2"
                       strokeLinecap="round"
                     />
-                    <polygon points="53,14 56,11 59,14 56,17" fill="#E2B574" opacity="0.9" />
+                    <polygon points="42,14 45,11 48,14 45,17" fill="#E2B574" opacity="0.9" />
                     <text
                       x="110"
                       y="18"
@@ -430,11 +430,11 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
                     >
                       MADE BY ADE7
                     </text>
-                    <polygon points="161,14 164,11 167,14 164,17" fill="#E2B574" opacity="0.9" />
+                    <polygon points="172,14 175,11 178,14 175,17" fill="#E2B574" opacity="0.9" />
                     <line
-                      x1="172"
+                      x1="183"
                       y1="14"
-                      x2="210"
+                      x2="212"
                       y2="14"
                       stroke={`url(#${ade7LineId})`}
                       strokeWidth="1.2"

@@ -48,6 +48,13 @@ export function extractErrorMessage(error) {
       if (trimmed.includes('FUNCTION_INVOCATION_FAILED')) {
         return VERCEL_500_FRIENDLY_MESSAGE;
       }
+      if (
+        trimmed === 'Network Error' ||
+        trimmed.includes('ERR_CONNECTION_REFUSED') ||
+        trimmed.startsWith('timeout of ')
+      ) {
+        return 'Tidak dapat terhubung ke server brankas. Pastikan koneksi atau backend aktif.';
+      }
       return trimmed.slice(0, 200);
     }
   }

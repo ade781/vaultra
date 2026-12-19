@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutGrid, List, ArrowUpDown } from 'lucide-react';
+import { LayoutGrid, List, ArrowUpDown, ChevronDown } from 'lucide-react';
 
 export default function ViewControls({
   sortBy,
@@ -22,12 +22,16 @@ export default function ViewControls({
           id="vault-sort-select"
           value={sortBy}
           onChange={(e) => onSortChange(e.target.value)}
-          className="min-h-[44px] pl-8 pr-7 py-1.5 rounded-xl bg-[#EFE9DF] dark:bg-[#171311] border border-[#D8CBB8] dark:border-[#332B25] text-xs font-semibold text-[#1E1713] dark:text-[#F4F1EC] hover:bg-[#E6D8C5]/75 dark:hover:bg-[#201B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
+          className="appearance-none min-h-[44px] pl-8 pr-8 py-1.5 rounded-xl bg-[#EFE9DF] dark:bg-[#201B18] border border-[#D8CBB8] dark:border-[#332B25] text-xs font-semibold text-[#1E1713] dark:text-[#F4F1EC] hover:bg-[#E6D8C5]/75 dark:hover:bg-[#29231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer"
         >
           <option value="newest">Terbaru</option>
           <option value="oldest">Terlama</option>
           <option value="title">A-Z</option>
         </select>
+        <ChevronDown
+          aria-hidden="true"
+          className="w-3.5 h-3.5 text-[#746457] dark:text-[#968B81] absolute right-2.5 pointer-events-none"
+        />
       </div>
 
       {/* Grid / List View Segmented Toggle */}

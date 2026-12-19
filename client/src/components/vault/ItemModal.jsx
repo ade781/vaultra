@@ -326,7 +326,7 @@ export default function ItemModal({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-0.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 sm:items-end gap-3.5 pt-0.5">
             <div>
               {currentUser ? (
                 <div>
@@ -474,7 +474,7 @@ export default function ItemModal({
             </div>
 
             {!currentUser && (
-              <p className="mt-2 text-xs text-[#746457] dark:text-[#968B81]">
+              <p className="mt-2 pb-1 text-xs text-[#746457] dark:text-[#968B81]">
                 Masuk ke akun terlebih dahulu untuk menyimpan tautan privat.
               </p>
             )}
@@ -490,7 +490,7 @@ export default function ItemModal({
             />
           )}
 
-          <div className="sticky bottom-0 bg-[#FFFDF9] dark:bg-[#201B18] flex items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 border-t border-[#DFD5C6] dark:border-[#332B25] shrink-0 mt-4 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 pb-[max(0.875rem,env(safe-area-inset-bottom))] z-10">
+          <div className="sticky bottom-0 bg-[#FFFDF9] dark:bg-[#201B18] flex items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 border-t border-[#DFD5C6] dark:border-[#332B25] shrink-0 mt-6 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 pb-[max(0.875rem,env(safe-area-inset-bottom))] z-10">
             <button
               type="button"
               onClick={onClose}
