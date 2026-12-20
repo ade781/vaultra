@@ -237,10 +237,12 @@ export default function LoginPage({ onBack, onLoginSuccess, initialAdminUser = n
             aria-label="Autentikasi akun Vaultra"
             aria-hidden={!isLampOn}
             inert={!isLampOn}
-                    ? 'vaultra-card-popup pointer-events-auto border-[#B5813D] shadow-[inset_0_0_0_5px_#1d0d0a,inset_0_0_0_6.5px_rgba(242,210,152,0.40),0_30px_64px_rgba(0,0,0,0.88)]'
-                    : hasInteractedLamp
-                      ? 'vaultra-card-dismiss pointer-events-none border-[#472D1C] shadow-none'
-                      : 'vaultra-card-hidden pointer-events-none border-[#472D1C] shadow-none'
+            className={`w-full px-6 sm:px-8 pt-11 sm:pt-12 pb-6 sm:pb-7 relative overflow-hidden border will-change-[transform,opacity] ${
+              isLampOn
+                ? 'vaultra-card-popup pointer-events-auto border-[#B5813D] shadow-[inset_0_0_0_5px_#1d0d0a,inset_0_0_0_6.5px_rgba(242,210,152,0.40),0_30px_64px_rgba(0,0,0,0.88)]'
+                : hasInteractedLamp
+                  ? 'vaultra-card-dismiss pointer-events-none border-[#472D1C] shadow-none'
+                  : 'vaultra-card-hidden pointer-events-none border-[#472D1C] shadow-none'
             }`}
             style={{
           borderRadius: '190px 190px 24px 24px / 70px 70px 24px 24px',
