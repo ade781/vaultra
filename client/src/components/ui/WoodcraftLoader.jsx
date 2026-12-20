@@ -71,11 +71,15 @@ export default function WoodcraftLoader({
   fullScreen = false,
   size = 'md',
   className = '',
+  loopCount = null,
+  onLoopsComplete = null,
 }) {
   // Lock one animation for the lifetime of this loading mount so a background
   // server-time sync never destroys & swaps the spinner mid-load.
   const [activeEntry] = useState(() => getActiveLoaderEntry());
   const stageRef = useRef(null);
+  const onLoopsCompleteRef = useRef(onLoopsComplete);
+  onLoopsCompleteRef.current = onLoopsComplete;
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
@@ -119,6 +123,20 @@ export default function WoodcraftLoader({
 
         if (prefersReduced) {
           animInstance.goToAndStop(midFrame, true);
+          if (loopCount > 0) {
+            onLoopsCompleteRef.current?.();
+          }
+        } else if (loopCount > 0) {
+          let completedLoops = 0;
+          animInstance.addEventListener('loopComplete', () => {
+            if (cancelled) return;
+            completedLoops += 1;
+            if (completedLoops >= loopCount) {
+              animInstance.loop = false;
+              animInstance.pause();
+              onLoopsCompleteRef.current?.();
+            }
+          });
         }
 
         if (mq && typeof mq.addEventListener === 'function') {
@@ -140,6 +158,9 @@ export default function WoodcraftLoader({
       })
       .catch(() => {
         // Keep lightweight CSS ring fallback active if chunk fails offline
+        if (!cancelled && loopCount > 0) {
+          onLoopsCompleteRef.current?.();
+        }
       });
 
     return () => {
@@ -152,7 +173,7 @@ export default function WoodcraftLoader({
         animInstance = null;
       }
     };
-  }, [activeEntry]);
+  }, [activeEntry, loopCount]);
 
   const wrapperClass = fullScreen
     ? `min-h-[100dvh] w-full bg-[#F3EEE6] dark:bg-[#110E0C] text-[#1E1713] dark:text-[#F4F1EC] flex items-center justify-center p-6 ${className}`.trim()

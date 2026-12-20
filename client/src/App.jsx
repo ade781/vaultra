@@ -117,7 +117,18 @@ export default function App() {
   const [isAccountSettingsOpen, setIsAccountSettingsOpen] = useState(false);
   const [accountSettingsTab, setAccountSettingsTab] = useState('profile');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [loginIntroDone, setLoginIntroDone] = useState(false);
   const [toast, setToast] = useState(EMPTY_TOAST);
+
+  useEffect(() => {
+    if (currentView !== 'login') {
+      setLoginIntroDone(false);
+    }
+  }, [currentView]);
+
+  const handleLoginIntroComplete = useCallback(() => {
+    setLoginIntroDone(true);
+  }, []);
 
   const searchInputRef = useRef(null);
 
@@ -418,6 +429,17 @@ export default function App() {
   };
 
   if (currentView === 'login') {
+    if (!loginIntroDone) {
+      return (
+        <WoodcraftLoader
+          fullScreen
+          size="lg"
+          label="Memuat halaman masuk..."
+          loopCount={2}
+          onLoopsComplete={handleLoginIntroComplete}
+        />
+      );
+    }
     const initialAdminUser =
       currentUser?.isInitial && currentUser?.role === 'admin' ? currentUser : null;
     return (
