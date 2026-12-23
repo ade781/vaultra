@@ -72,6 +72,7 @@ export default function WoodcraftLoader({
   size = 'md',
   className = '',
   loopCount = null,
+  maxDurationMs = null,
   onLoopsComplete = null,
 }) {
   // Lock one animation for the lifetime of this loading mount so a background
@@ -93,6 +94,22 @@ export default function WoodcraftLoader({
     let cancelled = false;
     let animInstance = null;
     let removeMotionListener = null;
+    let durationTimer = null;
+    let completed = false;
+
+    const finishIntro = () => {
+      if (cancelled || completed) return;
+      completed = true;
+      if (durationTimer) {
+        clearTimeout(durationTimer);
+        durationTimer = null;
+      }
+      if (animInstance) {
+        animInstance.loop = false;
+        animInstance.pause();
+      }
+      onLoopsCompleteRef.current?.();
+    };
 
     setIsReady(false);
 
@@ -123,20 +140,23 @@ export default function WoodcraftLoader({
 
         if (prefersReduced) {
           animInstance.goToAndStop(midFrame, true);
-          if (loopCount > 0) {
-            onLoopsCompleteRef.current?.();
+          if (loopCount > 0 || maxDurationMs > 0) {
+            finishIntro();
           }
-        } else if (loopCount > 0) {
-          let completedLoops = 0;
-          animInstance.addEventListener('loopComplete', () => {
-            if (cancelled) return;
-            completedLoops += 1;
-            if (completedLoops >= loopCount) {
-              animInstance.loop = false;
-              animInstance.pause();
-              onLoopsCompleteRef.current?.();
-            }
-          });
+        } else {
+          if (loopCount > 0) {
+            let completedLoops = 0;
+            animInstance.addEventListener('loopComplete', () => {
+              if (cancelled || completed) return;
+              completedLoops += 1;
+              if (completedLoops >= loopCount) {
+                finishIntro();
+              }
+            });
+          }
+          if (maxDurationMs > 0) {
+            durationTimer = setTimeout(finishIntro, maxDurationMs);
+          }
         }
 
         if (mq && typeof mq.addEventListener === 'function') {
@@ -158,13 +178,17 @@ export default function WoodcraftLoader({
       })
       .catch(() => {
         // Keep lightweight CSS ring fallback active if chunk fails offline
-        if (!cancelled && loopCount > 0) {
-          onLoopsCompleteRef.current?.();
+        if (!cancelled && (loopCount > 0 || maxDurationMs > 0)) {
+          finishIntro();
         }
       });
 
     return () => {
       cancelled = true;
+      if (durationTimer) {
+        clearTimeout(durationTimer);
+        durationTimer = null;
+      }
       if (removeMotionListener) {
         removeMotionListener();
       }
@@ -173,7 +197,7 @@ export default function WoodcraftLoader({
         animInstance = null;
       }
     };
-  }, [activeEntry, loopCount]);
+  }, [activeEntry, loopCount, maxDurationMs]);
 
   const wrapperClass = fullScreen
     ? `min-h-[100dvh] w-full bg-[#F3EEE6] dark:bg-[#110E0C] text-[#1E1713] dark:text-[#F4F1EC] flex items-center justify-center p-6 ${className}`.trim()

@@ -436,6 +436,7 @@ export default function App() {
           size="lg"
           label="Memuat halaman masuk..."
           loopCount={2}
+          maxDurationMs={7000}
           onLoopsComplete={handleLoginIntroComplete}
         />
       );
