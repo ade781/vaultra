@@ -1,0 +1,530 @@
+/* ==========================================================================
+   CARD 06: Tambour Roll-Top
+   Dark Mode: Burmese Teak cylindrical slats, dark rails, brass pull handle
+   Light Mode: Sun-Bleached Teak & Terracotta
+   ========================================================================== */
+
+.wc-card-06 {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: #1c1510;
+  background-image:
+    linear-gradient(180deg, rgba(28, 21, 16, 0.94), rgba(21, 15, 11, 0.98)),
+    url("../../../../client/src/assets/wood/wood-grain-walnut.webp");
+  background-size: cover;
+  border: 1px solid #4a3525;
+  color: #f4efe8;
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(226, 181, 116, 0.14);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.wc-card-06:hover {
+  transform: translateY(-4px);
+  border-color: #7c5636;
+  box-shadow:
+    0 20px 38px rgba(0, 0, 0, 0.54),
+    0 0 0 1px rgba(226, 181, 116, 0.16),
+    inset 0 1px 0 rgba(226, 181, 116, 0.22);
+}
+
+/* Tambour Roll-Top Canopy */
+.wc-06-canopy {
+  position: relative;
+  height: 50px;
+  background: linear-gradient(180deg, #110c08 0%, #241911 100%);
+  border-bottom: 2px solid #3c291b;
+  overflow: hidden;
+}
+
+/* Warm interior recess revealed as slats roll upward */
+.wc-06-recess {
+  position: absolute;
+  inset: 0 14px 0 14px;
+  background: linear-gradient(
+    180deg,
+    #140d08 0%,
+    #2d1d11 55%,
+    #52351e 88%,
+    #784d2a 100%
+  );
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.72);
+  opacity: 0.9;
+}
+
+/* Dark side track rails */
+.wc-06-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  z-index: 3;
+  background-image:
+    linear-gradient(90deg, rgba(24, 16, 11, 0.92), rgba(45, 31, 21, 0.85), rgba(18, 12, 8, 0.95)),
+    url("../../../../client/src/assets/wood/wood-smoked.webp");
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px rgba(255, 224, 180, 0.06);
+}
+
+.wc-06-rail-l {
+  left: 0;
+  border-right: 1px solid #0e0906;
+}
+
+.wc-06-rail-r {
+  right: 0;
+  border-left: 1px solid #0e0906;
+}
+
+/* Burmese Teak Cylindrical Slats */
+.wc-06-slats {
+  position: absolute;
+  inset: 0 14px 0 14px;
+  z-index: 2;
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      #342013 0px,
+      #7c5130 2px,
+      #a87446 4px,
+      #6a4326 7px,
+      #25150b 9px,
+      #1a0f08 10px
+    ),
+    url("../../../../client/src/assets/wood/wood-grain-walnut.webp");
+  background-blend-mode: multiply, normal;
+  background-size: auto, cover;
+  border-bottom: 2px solid #2b1a0e;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+  transform-origin: top center;
+  will-change: transform;
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 5px;
+}
+
+/* Brass pull handle */
+.wc-06-grip {
+  width: 58px;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f3d296 0%, #c99449 52%, #7d5420 100%);
+  border: 1px solid rgba(40, 24, 10, 0.72);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 248, 226, 0.65);
+  will-change: transform;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wc-card-06:hover .wc-06-slats {
+  transform: scaleY(0.76);
+}
+
+.wc-card-06:hover .wc-06-grip {
+  transform: scaleX(1.16);
+}
+
+/* Body */
+.wc-06-body {
+  padding: 16px 18px 17px;
+  position: relative;
+}
+
+.wc-card-06 .wc-domain-ico {
+  background-color: #2b2016;
+  border-color: #5d4229;
+  color: #e2b574;
+}
+
+.wc-card-06 .wc-progress-fill {
+  background: linear-gradient(90deg, #9b642c, #e2b574);
+}
+
+/* ================= MODE SIANG: Sun-Bleached Teak & Terracotta ================= */
+html[data-theme="light"] .wc-card-06 {
+  background-color: #fdfaf4;
+  background-image:
+    linear-gradient(180deg, rgba(253, 250, 244, 0.96), rgba(248, 241, 229, 0.98)),
+    url("../../../../client/src/assets/wood/wood-oak.webp");
+  border-color: #d9bfa0;
+  color: #241913;
+  box-shadow:
+    0 10px 24px rgba(108, 66, 34, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme="light"] .wc-card-06:hover {
+  border-color: #b55433;
+  box-shadow:
+    0 16px 32px rgba(135, 72, 42, 0.16),
+    0 0 0 1px rgba(181, 84, 51, 0.18);
+}
+
+html[data-theme="light"] .wc-card-06 .wc-06-canopy {
+  background: linear-gradient(180deg, #e7d4b8 0%, #f5e9d4 100%);
+  border-bottom-color: #b55433;
+}
+
+html[data-theme="light"] .wc-card-06 .wc-06-recess {
+  background: linear-gradient(
+    180deg,
+    #d2ad80 0%,
+    #ecd5b4 55%,
+    #f9ead2 100%
+  );
+  box-shadow: inset 0 5px 10px rgba(132, 82, 42, 0.25);
+}
+
+html[data-theme="light"] .wc-card-06 .wc-06-rail {
+  background-image:
+    linear-gradient(90deg, rgba(168, 116, 62, 0.9), rgba(201, 152, 94, 0.88), rgba(154, 102, 52, 0.92)),
+    url("../../../../client/src/assets/wood/wood-oak.webp");
+  border-color: #a67240;
+}
+
+html[data-theme="light"] .wc-card-06 .wc-06-slats {
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      #a8743e 0px,
+      #c9985e 2px,
+      #ecd1a8 4.5px,
+      #c9985e 7.5px,
+      #a8743e 9.2px,
+      #8e5e2e 10px
+    ),
+    url("../../../../client/src/assets/wood/wood-oak.webp");
+  background-blend-mode: soft-light, normal;
+  border-bottom-color: #9e6a37;
+  box-shadow: 0 3px 8px rgba(112, 68, 32, 0.22);
+}
+
+html[data-theme="light"] .wc-card-06 .wc-06-grip {
+  background: linear-gradient(180deg, #d6724f 0%, #b55433 55%, #8a3a20 100%);
+  border-color: #7a321a;
+  box-shadow:
+    0 2px 5px rgba(115, 48, 25, 0.3),
+    inset 0 1px 0 rgba(255, 224, 210, 0.5);
+}
+
+html[data-theme="light"] .wc-card-06 .wc-domain-ico {
+  background-color: #fae8e0;
+  border-color: #e4b19d;
+  color: #b55433;
+}
+
+html[data-theme="light"] .wc-card-06 .wc-progress-track {
+  background-color: rgba(181, 84, 51, 0.14);
+}
+
+html[data-theme="light"] .wc-card-06 .wc-progress-fill {
+  background: linear-gradient(90deg, #b55433, #df8558);
+}
+
+html[data-theme="light"] .wc-card-06 .wc-tag {
+  background-color: rgba(181, 84, 51, 0.1);
+  border-color: rgba(181, 84, 51, 0.28);
+  color: #9c4325;
+}
+
+html[data-theme="light"] .wc-card-06 .wc-url-box {
+  background-color: #f6efe4;
+  border-color: rgba(181, 84, 51, 0.22);
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .wc-card-06,
+  .wc-06-slats,
+  .wc-06-grip {
+    transition: none;
+  }
+  .wc-card-06:hover,
+  .wc-card-06:hover .wc-06-slats,
+  .wc-card-06:hover .wc-06-grip {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   POPUP 06: Roll-Top Desk Cabinet (.wc-pop-06)
+   Dark Mode: Burmese Teak tambour roll-top hood + brass pull rail
+   Light Mode: Sun-Bleached Teak & Terracotta
+   ========================================================================== */
+
+@keyframes wcPopIn06 {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes wcPop06Slats {
+  0% {
+    transform: scaleY(1.22);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+.wc-pop-06 {
+  width: 100%;
+  max-width: 580px;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #1c1510;
+  background-image:
+    linear-gradient(180deg, rgba(28, 21, 16, 0.95), rgba(19, 14, 10, 0.98)),
+    url("../../../../client/src/assets/wood/wood-grain-walnut.webp");
+  background-size: cover;
+  border: 1px solid #593f2b;
+  color: #f4efe8;
+  box-shadow:
+    0 26px 56px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(226, 181, 116, 0.14),
+    inset 0 1px 0 rgba(226, 181, 116, 0.2);
+  animation: wcPopIn06 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wc-pop-06-hood {
+  position: relative;
+  min-height: 76px;
+  background: linear-gradient(180deg, #100b07 0%, #241911 100%);
+  border-bottom: 2px solid #422d1d;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.wc-pop-06-recess {
+  position: absolute;
+  inset: 0 18px 0 18px;
+  background: linear-gradient(
+    180deg,
+    #140d08 0%,
+    #2f1e12 52%,
+    #583921 88%,
+    #7d502c 100%
+  );
+  box-shadow: inset 0 8px 16px rgba(0, 0, 0, 0.72);
+  z-index: 1;
+}
+
+.wc-pop-06-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  z-index: 4;
+  background-image:
+    linear-gradient(90deg, rgba(24, 16, 11, 0.94), rgba(48, 33, 22, 0.86), rgba(16, 11, 7, 0.96)),
+    url("../../../../client/src/assets/wood/wood-smoked.webp");
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px rgba(255, 224, 180, 0.07);
+}
+
+.wc-pop-06-rail-l {
+  left: 0;
+  border-right: 1px solid #0d0805;
+}
+
+.wc-pop-06-rail-r {
+  right: 0;
+  border-left: 1px solid #0d0805;
+}
+
+.wc-pop-06-slats {
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 36px;
+  z-index: 2;
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      #342013 0px,
+      #7c5130 2px,
+      #a87446 4px,
+      #6a4326 7px,
+      #25150b 9px,
+      #1a0f08 10px
+    ),
+    url("../../../../client/src/assets/wood/wood-grain-walnut.webp");
+  background-blend-mode: multiply, normal;
+  background-size: auto, cover;
+  border-bottom: 2px solid #2b1a0e;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.62);
+  transform-origin: top center;
+  animation: wcPop06Slats 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wc-pop-06-bar {
+  position: relative;
+  z-index: 3;
+  margin-top: 34px;
+  padding: 6px 26px 8px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.wc-pop-06-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(236, 198, 140, 0.85);
+}
+
+.wc-pop-06-grip {
+  width: 82px;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f3d296 0%, #c99449 52%, #7d5420 100%);
+  border: 1px solid rgba(40, 24, 10, 0.78);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 248, 226, 0.65);
+}
+
+.wc-pop-06-close {
+  justify-self: end;
+}
+
+.wc-pop-06 .wc-modal-close {
+  background-color: rgba(34, 24, 16, 0.9);
+  border-color: #6b4b2e;
+  color: #e6c289;
+}
+
+.wc-pop-06 .wc-modal-close:hover {
+  background-color: #3a2819;
+  border-color: #e2b574;
+  color: #fff4e0;
+}
+
+.wc-pop-06-body {
+  padding: 20px 24px 22px;
+}
+
+.wc-pop-06 .wc-detail-url-box {
+  background-color: rgba(15, 11, 8, 0.68);
+  border-color: rgba(226, 181, 116, 0.22);
+}
+
+/* Mode Siang: Sun-Bleached Teak & Terracotta */
+html[data-theme="light"] .wc-pop-06 {
+  background-color: #fdfaf4;
+  background-image:
+    linear-gradient(180deg, rgba(253, 250, 244, 0.97), rgba(248, 241, 229, 0.99)),
+    url("../../../../client/src/assets/wood/wood-oak.webp");
+  border-color: #d6b692;
+  color: #241913;
+  box-shadow:
+    0 24px 52px rgba(96, 56, 28, 0.22),
+    0 0 0 1px rgba(181, 84, 51, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+html[data-theme="light"] .wc-pop-06 .wc-pop-06-hood {
+  background: linear-gradient(180deg, #e7d4b8 0%, #f5e9d4 100%);
+  border-bottom-color: #b55433;
+}
+
+html[data-theme="light"] .wc-pop-06 .wc-pop-06-recess {
+  background: linear-gradient(
+    180deg,
+    #d2ad80 0%,
+    #ecd5b4 55%,
+    #f9ead2 100%
+  );
+  box-shadow: inset 0 6px 12px rgba(132, 82, 42, 0.24);
+}
+
+html[data-theme="light"] .wc-pop-06 .wc-pop-06-rail {
+  background-image:
+    linear-gradient(90deg, rgba(168, 116, 62, 0.92), rgba(201, 152, 94, 0.88), rgba(154, 102, 52, 0.92)),
+    url("../../../../client/src/assets/wood/wood-oak.webp");
+  border-color: #a67240;
+}
+
+html[data-theme="light"] .wc-pop-06 .wc-pop-06-slats {
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      #a8743e 0px,
+      #c9985e 2px,
+      #ecd1a8 4.5px,
+      #c9985e 7.5px,
+      #a8743e 9.2px,
+      #8e5e2e 10px
+    ),
+    url("../../../../client/src/assets/wood/wood-oak.webp");
+  background-blend-mode: soft-light, normal;
+  border-bottom-color: #9e6a37;
+  box-shadow: 0 3px 9px rgba(112, 68, 32, 0.24);
+}
+
+html[data-theme="light"] .wc-pop-06 .wc-pop-06-label {
+  color: #8c4124;
+}
+
+html[data-theme="light"] .wc-pop-06 .wc-pop-06-grip {
+  background: linear-gradient(180deg, #d6724f 0%, #b55433 55%, #8a3a20 100%);
+  border-color: #7a321a;
+  box-shadow:
+    0 2px 5px rgba(115, 48, 25, 0.32),
+    inset 0 1px 0 rgba(255, 224, 210, 0.55);
+}
+
+html[data-theme="light"] .wc-pop-06 .wc-modal-close {
+  background-color: #fcf4ea;
+  border-color: #d8a68e;
+  color: #9c4325;
+}
+
+html[data-theme="light"] .wc-pop-06 .wc-modal-close:hover {
+  background-color: #b55433;
+  border-color: #9c4325;
+  color: #ffffff;
+}
+
+html[data-theme="light"] .wc-pop-06 .wc-detail-url-box {
+  background-color: #f6efe4;
+  border-color: rgba(181, 84, 51, 0.24);
+}
+
+html[data-theme="light"] .wc-pop-06 .wc-tag {
+  background-color: rgba(181, 84, 51, 0.1);
+  border-color: rgba(181, 84, 51, 0.28);
+  color: #9c4325;
+}
+
+html[data-theme="light"] .wc-pop-06 .wc-detail-qr-mount {
+  border-color: rgba(181, 84, 51, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-pop-06,
+  .wc-pop-06-slats {
+    animation: none;
+  }
+}

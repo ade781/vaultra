@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10 Container Card Kayu | Woodcraft Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/studio.css">
+  <link rel="stylesheet" href="./styles/cards/01-apothecary-drawer.css">
+  <link rel="stylesheet" href="./styles/cards/02-shoji-kumiko.css">
+  <link rel="stylesheet" href="./styles/cards/03-dovetail-box.css">
+  <link rel="stylesheet" href="./styles/cards/04-luthier-soundboard.css">
+  <link rel="stylesheet" href="./styles/cards/05-workshop-clipboard.css">
+  <link rel="stylesheet" href="./styles/cards/06-tambour-rolltop.css">
+  <link rel="stylesheet" href="./styles/cards/07-live-edge-bowtie.css">
+  <link rel="stylesheet" href="./styles/cards/08-mortise-pegged-beam.css">
+  <link rel="stylesheet" href="./styles/cards/09-marquetry-parquet.css">
+  <link rel="stylesheet" href="./styles/cards/10-stamped-crate.css">
+</head>
+<body>
+  <header class="studio-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true">WC</span>
+        <h1 class="brand-title">Container Card Kayu</h1>
+        <span class="count-badge" id="countBadge">10 Card</span>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Cari card..."
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="select-wrap">
+          <select id="categorySelect" class="filter-select" aria-label="Filter kategori">
+            <option value="all">Kategori: Semua</option>
+            <option value="joinery">Joinery &amp; Kabinet</option>
+            <option value="artisan">Arsitektur &amp; Inlay</option>
+            <option value="workshop">Bengkel &amp; Kargo</option>
+          </select>
+          <span class="select-chevron" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+        </div>
+
+        <div class="select-wrap">
+          <select id="contentSelect" class="filter-select" aria-label="Pilih isi konten">
+            <option value="link">Konten: Tautan</option>
+            <option value="kpi">Konten: Metrik</option>
+            <option value="note">Konten: Catatan</option>
+          </select>
+          <span class="select-chevron" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+        </div>
+
+        <div class="select-wrap">
+          <select id="surfaceSelect" class="filter-select" aria-label="Latar panggung">
+            <option value="auto">Panggung: Otomatis</option>
+            <option value="dark">Panggung: Gelap</option>
+            <option value="light">Panggung: Terang</option>
+            <option value="grid">Panggung: Grid</option>
+          </select>
+          <span class="select-chevron" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+        </div>
+
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Ganti tema siang atau malam">
+          <span id="themeIcon" aria-hidden="true"></span>
+          <span id="themeLabel">Siang</span>
+        </button>
+
+        <a href="../index.html" class="icon-btn" title="Kembali ke Galeri Loading">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Loading</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="cards-grid" id="cardsGrid" aria-label="Koleksi 10 container card kayu"></section>
+    <div class="empty-state" id="emptyState">Tidak ada card yang cocok.</div>
+  </main>
+
+  <div
+    id="cardModalBackdrop"
+    class="wc-modal-backdrop"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="wcModalHeading"
+  >
+    <div id="cardModalSlot" class="wc-modal-slot"></div>
+  </div>
+
+  <script src="./components/01-apothecary-drawer.js"></script>
+  <script src="./components/02-shoji-kumiko.js"></script>
+  <script src="./components/03-dovetail-box.js"></script>
+  <script src="./components/04-luthier-soundboard.js"></script>
+  <script src="./components/05-workshop-clipboard.js"></script>
+  <script src="./components/06-tambour-rolltop.js"></script>
+  <script src="./components/07-live-edge-bowtie.js"></script>
+  <script src="./components/08-mortise-pegged-beam.js"></script>
+  <script src="./components/09-marquetry-parquet.js"></script>
+  <script src="./components/10-stamped-crate.js"></script>
+  <script src="./scripts/app.js"></script>
+</body>
+</html>

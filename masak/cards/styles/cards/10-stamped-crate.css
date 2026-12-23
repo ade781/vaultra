@@ -1,0 +1,426 @@
+/* ==========================================================================
+   CARD 10: Stamped Timber Crate
+   Dark Mode: Pine batten frame, 4 forged corner nails, CRATE // 10, pyrography stamp
+   Light Mode: Natural Pine & Indigo Freight Stencil + Burnt Sienna stamp
+   ========================================================================== */
+
+.wc-card-10 {
+  position: relative;
+  border-radius: 10px;
+  padding: 10px;
+  background-color: #382517;
+  background-image:
+    linear-gradient(135deg, rgba(84, 57, 35, 0.78), rgba(45, 29, 17, 0.88)),
+    url("../../../../client/src/assets/wood/wood-cedar.webp");
+  background-size: cover;
+  border: 1px solid #5f422a;
+  color: #f4efe8;
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 224, 180, 0.22),
+    inset 0 -2px 0 rgba(14, 9, 5, 0.55);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.wc-card-10:hover {
+  transform: translateY(-4px);
+  border-color: #8b623c;
+  box-shadow:
+    0 20px 38px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 232, 198, 0.28);
+}
+
+/* 4 Forged Corner Nail Heads */
+.wc-10-nail {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  z-index: 3;
+  background: radial-gradient(circle at 32% 30%, #9b9288 0%, #443e38 56%, #181412 100%);
+  border: 1px solid #120e0c;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.7),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32);
+  will-change: transform;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 220ms ease;
+}
+
+.wc-10-tl { top: 4px; left: 4px; }
+.wc-10-tr { top: 4px; right: 4px; }
+.wc-10-bl { bottom: 4px; left: 4px; }
+.wc-10-br { bottom: 4px; right: 4px; }
+
+.wc-card-10:hover .wc-10-nail {
+  transform: scale(1.22);
+  filter: brightness(1.45);
+}
+
+/* Recessed Crate Interior Panel */
+.wc-10-panel {
+  border-radius: 6px;
+  background-color: #1a1410;
+  border: 1px solid #2e2118;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.56);
+  overflow: hidden;
+}
+
+/* Stencil Header & Pyrography Stamp */
+.wc-10-header {
+  padding: 7px 14px;
+  border-bottom: 1px dashed rgba(226, 181, 116, 0.26);
+  background-color: rgba(34, 24, 17, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wc-10-stencil {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d6aa6b;
+}
+
+.wc-10-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1.5px solid #c67643;
+  background-color: rgba(198, 118, 67, 0.12);
+  color: #e29562;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  transform-origin: center center;
+  will-change: transform;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wc-card-10:hover .wc-10-stamp {
+  transform: rotate(-6deg) scale(1.1);
+}
+
+.wc-10-body {
+  padding: 14px 15px 15px;
+}
+
+.wc-card-10 .wc-domain-ico {
+  background-color: #291f16;
+  border-color: #5c432b;
+  color: #dfa968;
+}
+
+.wc-card-10 .wc-progress-fill {
+  background: linear-gradient(90deg, #a65d30, #e2a765);
+}
+
+/* ================= MODE SIANG: Natural Pine & Indigo Freight Stencil ================= */
+html[data-theme="light"] .wc-card-10 {
+  background-color: #d8b582;
+  background-image:
+    linear-gradient(135deg, rgba(231, 203, 157, 0.88), rgba(207, 169, 114, 0.92)),
+    url("../../../../client/src/assets/wood/wood-maple.webp");
+  border-color: #b78f58;
+  color: #1f1b16;
+  box-shadow:
+    0 10px 24px rgba(102, 74, 38, 0.14),
+    inset 0 1px 0 rgba(255, 248, 234, 0.82),
+    inset 0 -2px 0 rgba(145, 108, 60, 0.35);
+}
+
+html[data-theme="light"] .wc-card-10:hover {
+  border-color: #26446b;
+  box-shadow:
+    0 16px 32px rgba(38, 68, 107, 0.16),
+    inset 0 1px 0 rgba(255, 250, 238, 0.9);
+}
+
+html[data-theme="light"] .wc-card-10 .wc-10-nail {
+  background: radial-gradient(circle at 32% 30%, #c6c0b8 0%, #635c55 56%, #2f2a26 100%);
+  border-color: #4a4036;
+  box-shadow:
+    0 1px 2px rgba(72, 50, 26, 0.38),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+html[data-theme="light"] .wc-card-10 .wc-10-panel {
+  background-color: #fbf5e8;
+  border-color: #cfb48a;
+  box-shadow: inset 0 2px 6px rgba(132, 96, 52, 0.14);
+}
+
+html[data-theme="light"] .wc-card-10 .wc-10-header {
+  background-color: #f3ead6;
+  border-bottom-color: rgba(38, 68, 107, 0.24);
+}
+
+html[data-theme="light"] .wc-card-10 .wc-10-stencil {
+  color: #26446b;
+}
+
+html[data-theme="light"] .wc-card-10 .wc-10-stamp {
+  border-color: #b84326;
+  background-color: rgba(184, 67, 38, 0.09);
+  color: #b84326;
+}
+
+html[data-theme="light"] .wc-card-10 .wc-domain-ico {
+  background-color: #e6edf5;
+  border-color: #b7cadf;
+  color: #26446b;
+}
+
+html[data-theme="light"] .wc-card-10 .wc-progress-track {
+  background-color: rgba(38, 68, 107, 0.14);
+}
+
+html[data-theme="light"] .wc-card-10 .wc-progress-fill {
+  background: linear-gradient(90deg, #26446b, #b84326);
+}
+
+html[data-theme="light"] .wc-card-10 .wc-tag {
+  background-color: rgba(38, 68, 107, 0.09);
+  border-color: rgba(38, 68, 107, 0.26);
+  color: #26446b;
+}
+
+html[data-theme="light"] .wc-card-10 .wc-url-box {
+  background-color: #f3ecdc;
+  border-color: rgba(38, 68, 107, 0.2);
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .wc-card-10,
+  .wc-10-nail,
+  .wc-10-stamp {
+    transition: none;
+  }
+  .wc-card-10:hover,
+  .wc-card-10:hover .wc-10-nail {
+    transform: none;
+    filter: none;
+  }
+  .wc-card-10:hover .wc-10-stamp {
+    transform: rotate(-2deg);
+  }
+}
+
+/* ==========================================================================
+   POPUP 10: Freight Manifest Crate (.wc-pop-10)
+   Dark Mode: 12px Pine batten frame, 4 forged nails, MANIFEST // CRATE-10
+   Light Mode: Natural Pine + Indigo Freight Stencil + Burnt Sienna stamp
+   ========================================================================== */
+
+@keyframes wcPopIn10 {
+  0% {
+    opacity: 0;
+    transform: scale(1.04) translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.wc-pop-10 {
+  width: 100%;
+  max-width: 580px;
+  position: relative;
+  border-radius: 12px;
+  padding: 12px;
+  background-color: #382517;
+  background-image:
+    linear-gradient(135deg, rgba(84, 57, 35, 0.8), rgba(45, 29, 17, 0.9)),
+    url("../../../../client/src/assets/wood/wood-cedar.webp");
+  background-size: cover;
+  border: 1px solid #6b4b2f;
+  color: #f4efe8;
+  box-shadow:
+    0 26px 56px rgba(0, 0, 0, 0.66),
+    inset 0 1px 0 rgba(255, 224, 180, 0.24),
+    inset 0 -2px 0 rgba(14, 9, 5, 0.6);
+  animation: wcPopIn10 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wc-pop-10-nail {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  z-index: 3;
+  background: radial-gradient(circle at 32% 30%, #9b9288 0%, #443e38 56%, #181412 100%);
+  border: 1px solid #120e0c;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.72),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32);
+}
+
+.wc-pop-10-tl { top: 4px; left: 4px; }
+.wc-pop-10-tr { top: 4px; right: 4px; }
+.wc-pop-10-bl { bottom: 4px; left: 4px; }
+.wc-pop-10-br { bottom: 4px; right: 4px; }
+
+.wc-pop-10-panel {
+  border-radius: 7px;
+  background-color: #1a1410;
+  border: 1px solid #312319;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.wc-pop-10-header {
+  padding: 10px 16px;
+  border-bottom: 1px dashed rgba(226, 181, 116, 0.28);
+  background-color: rgba(34, 24, 17, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wc-pop-10-stencil {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d6aa6b;
+}
+
+.wc-pop-10-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wc-pop-10-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1.5px solid #c67643;
+  background-color: rgba(198, 118, 67, 0.14);
+  color: #e49a68;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+
+.wc-pop-10 .wc-modal-close {
+  width: 32px;
+  height: 32px;
+  background-color: #261c14;
+  border-color: #5c432b;
+  color: #dfa968;
+}
+
+.wc-pop-10 .wc-modal-close:hover {
+  background-color: #3a2a1d;
+  border-color: #e2b574;
+  color: #ffffff;
+}
+
+.wc-pop-10-body {
+  padding: 18px 20px 20px;
+}
+
+.wc-pop-10 .wc-detail-url-box {
+  background-color: rgba(14, 10, 7, 0.7);
+  border-color: rgba(226, 181, 116, 0.22);
+}
+
+/* Mode Siang: Natural Pine + Indigo Freight Stencil + Burnt Sienna Stamp */
+html[data-theme="light"] .wc-pop-10 {
+  background-color: #d8b582;
+  background-image:
+    linear-gradient(135deg, rgba(231, 203, 157, 0.9), rgba(207, 169, 114, 0.94)),
+    url("../../../../client/src/assets/wood/wood-maple.webp");
+  border-color: #b78f58;
+  color: #1f1b16;
+  box-shadow:
+    0 24px 52px rgba(88, 62, 30, 0.24),
+    inset 0 1px 0 rgba(255, 248, 234, 0.85),
+    inset 0 -2px 0 rgba(145, 108, 60, 0.38);
+}
+
+html[data-theme="light"] .wc-pop-10 .wc-pop-10-nail {
+  background: radial-gradient(circle at 32% 30%, #c6c0b8 0%, #635c55 56%, #2f2a26 100%);
+  border-color: #4a4036;
+  box-shadow:
+    0 1px 2px rgba(72, 50, 26, 0.38),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+html[data-theme="light"] .wc-pop-10 .wc-pop-10-panel {
+  background-color: #fbf5e8;
+  border-color: #cfb48a;
+  box-shadow: inset 0 2px 8px rgba(132, 96, 52, 0.16);
+}
+
+html[data-theme="light"] .wc-pop-10 .wc-pop-10-header {
+  background-color: #f3ead6;
+  border-bottom-color: rgba(38, 68, 107, 0.26);
+}
+
+html[data-theme="light"] .wc-pop-10 .wc-pop-10-stencil {
+  color: #26446b;
+}
+
+html[data-theme="light"] .wc-pop-10 .wc-pop-10-stamp {
+  border-color: #b84326;
+  background-color: rgba(184, 67, 38, 0.1);
+  color: #b84326;
+}
+
+html[data-theme="light"] .wc-pop-10 .wc-modal-close {
+  background-color: #e9eff6;
+  border-color: #b7cadf;
+  color: #26446b;
+}
+
+html[data-theme="light"] .wc-pop-10 .wc-modal-close:hover {
+  background-color: #26446b;
+  border-color: #1c3454;
+  color: #ffffff;
+}
+
+html[data-theme="light"] .wc-pop-10 .wc-detail-url-box {
+  background-color: #f3ecdc;
+  border-color: rgba(38, 68, 107, 0.22);
+}
+
+html[data-theme="light"] .wc-pop-10 .wc-tag {
+  background-color: rgba(38, 68, 107, 0.09);
+  border-color: rgba(38, 68, 107, 0.26);
+  color: #26446b;
+}
+
+html[data-theme="light"] .wc-pop-10 .wc-detail-qr-mount {
+  border-color: rgba(38, 68, 107, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-pop-10 {
+    animation: none;
+  }
+}

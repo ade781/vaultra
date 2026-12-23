@@ -1,0 +1,413 @@
+/* ================= CARD 03: DOVETAIL BOX ================= */
+.wc-card-03 {
+  --dt-tail: #342116;
+  --dt-pin: #cda672;
+  --dt-seam: rgba(14, 9, 5, 0.62);
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 22px;
+  border-radius: 8px;
+  overflow: hidden;
+  color: #f4efe8;
+  background-color: #211711;
+  border: 1px solid rgba(205, 166, 114, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 217, 174, 0.22),
+    0 14px 28px rgba(0, 0, 0, 0.46);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.wc-c03-glint {
+  position: absolute;
+  top: 0;
+  left: -45%;
+  width: 42%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 224, 158, 0.92) 50%,
+    transparent 100%
+  );
+  opacity: 0;
+  z-index: 4;
+  pointer-events: none;
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  will-change: transform, opacity;
+}
+
+.wc-c03-rail {
+  position: relative;
+  z-index: 2;
+  background-color: var(--dt-tail);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.wc-c03-rail svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wc-c03-rail-left {
+  border-right: 1px solid var(--dt-seam);
+}
+
+.wc-c03-rail-right {
+  border-left: 1px solid var(--dt-seam);
+}
+
+.wc-c03-tail {
+  fill: var(--dt-tail);
+}
+
+.wc-c03-pin {
+  fill: var(--dt-pin);
+}
+
+.wc-c03-seam {
+  stroke: var(--dt-seam);
+  stroke-width: 1;
+}
+
+.wc-c03-body {
+  position: relative;
+  z-index: 1;
+  padding: 16px 16px 15px;
+  background-color: #231811;
+  background-image:
+    linear-gradient(160deg, rgba(48, 32, 21, 0.78) 0%, rgba(25, 17, 11, 0.9) 100%),
+    url("../../../../client/src/assets/wood/wood-grain-walnut.webp");
+  background-size: cover;
+  background-position: center;
+  box-shadow:
+    inset 0 1px 0 rgba(242, 206, 152, 0.14),
+    inset 0 -1px 0 rgba(8, 5, 3, 0.65);
+}
+
+/* Signature Hover Animation */
+.wc-card-03:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 217, 174, 0.3),
+    0 20px 34px rgba(0, 0, 0, 0.54);
+}
+
+.wc-card-03:hover .wc-c03-rail-left {
+  transform: translateX(2px);
+}
+
+.wc-card-03:hover .wc-c03-rail-right {
+  transform: translateX(-2px);
+}
+
+.wc-card-03:hover .wc-c03-glint {
+  opacity: 1;
+  transform: translateX(350%);
+}
+
+/* ================= MODE SIANG: WHITE BIRCH × WARM CHERRY ================= */
+html[data-theme="light"] .wc-card-03 {
+  --dt-tail: #9e4731;
+  --dt-pin: #f4e8d4;
+  --dt-seam: rgba(94, 34, 20, 0.42);
+  color: #241612;
+  background-color: #fdfaf5;
+  border-color: #c5846e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 12px 24px rgba(102, 42, 26, 0.13);
+}
+
+html[data-theme="light"] .wc-card-03:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 18px 30px rgba(102, 42, 26, 0.19);
+}
+
+html[data-theme="light"] .wc-card-03 .wc-c03-body {
+  background-color: #fdfaf5;
+  background-image:
+    linear-gradient(160deg, rgba(253, 250, 245, 0.92) 0%, rgba(246, 237, 224, 0.86) 100%),
+    url("../../../../client/src/assets/wood/wood-maple.webp");
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(158, 71, 49, 0.14);
+}
+
+html[data-theme="light"] .wc-card-03 .wc-c03-glint {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(217, 134, 68, 0.95) 50%,
+    transparent 100%
+  );
+}
+
+html[data-theme="light"] .wc-card-03 .wc-domain-ico {
+  background-color: #f9ebe6;
+  border-color: #e3b8aa;
+  color: #9e4731;
+}
+
+html[data-theme="light"] .wc-card-03 .wc-url-box {
+  background-color: #f7ece7;
+  border-color: #e2bfb3;
+}
+
+html[data-theme="light"] .wc-card-03 .wc-url-text {
+  color: #7a3120;
+}
+
+html[data-theme="light"] .wc-card-03 .wc-progress-track {
+  background-color: rgba(158, 71, 49, 0.14);
+}
+
+html[data-theme="light"] .wc-card-03 .wc-progress-fill {
+  background: linear-gradient(90deg, #7a3120, #c96f4e);
+}
+
+html[data-theme="light"] .wc-card-03 .wc-meta-row {
+  border-top-color: rgba(158, 71, 49, 0.16);
+  color: #6b4c43;
+}
+
+html[data-theme="light"] .wc-card-03 .wc-kpi-sub,
+html[data-theme="light"] .wc-card-03 .wc-note-body {
+  color: #543b34;
+}
+
+html[data-theme="light"] .wc-card-03 .wc-tag {
+  background-color: #f9ebe6;
+  border-color: #e3b9ab;
+  color: #8b3a26;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-card-03,
+  .wc-c03-rail,
+  .wc-c03-glint {
+    transition: none;
+  }
+  .wc-card-03:hover,
+  .wc-card-03:hover .wc-c03-rail-left,
+  .wc-card-03:hover .wc-c03-rail-right,
+  .wc-card-03:hover .wc-c03-glint {
+    transform: none;
+    opacity: 0;
+  }
+}
+
+/* ================= POPUP 03: INTERLOCKED KEEPSAKE CHEST ================= */
+@keyframes wcPopIn03 {
+  from {
+    opacity: 0;
+    transform: scaleX(0.91) scaleY(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1) scaleY(1);
+  }
+}
+
+.wc-pop-03 {
+  --dt-tail: #342116;
+  --dt-pin: #cda672;
+  --dt-seam: rgba(14, 9, 5, 0.62);
+  width: 100%;
+  max-width: 580px;
+  position: relative;
+  padding-top: 8px;
+  color: #f4efe8;
+  animation: wcPopIn03 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wc-p03-hinges {
+  position: absolute;
+  top: 0;
+  left: 64px;
+  right: 64px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.wc-p03-hinge {
+  position: relative;
+  width: 48px;
+  height: 11px;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, #f1cf8c 0%, #bd893d 55%, #7c541c 100%);
+  border: 1px solid rgba(74, 46, 14, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.65),
+    0 3px 6px rgba(0, 0, 0, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 7px;
+}
+
+.wc-p03-hinge::before,
+.wc-p03-hinge::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff0c8, #5c3a10);
+  box-shadow: 0 0 0 0.5px rgba(24, 14, 5, 0.45);
+}
+
+.wc-p03-chest {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 22px;
+  border-radius: 9px;
+  overflow: hidden;
+  background-color: #211711;
+  border: 1px solid rgba(205, 166, 114, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 217, 174, 0.24),
+    0 26px 56px rgba(0, 0, 0, 0.68);
+}
+
+.wc-p03-rail {
+  position: relative;
+  z-index: 2;
+  background-color: var(--dt-tail);
+}
+
+.wc-p03-rail svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wc-p03-rail-left {
+  border-right: 1px solid var(--dt-seam);
+}
+
+.wc-p03-rail-right {
+  border-left: 1px solid var(--dt-seam);
+}
+
+.wc-p03-tail {
+  fill: var(--dt-tail);
+}
+
+.wc-p03-pin {
+  fill: var(--dt-pin);
+}
+
+.wc-p03-seam {
+  stroke: var(--dt-seam);
+  stroke-width: 1;
+}
+
+.wc-p03-interior {
+  position: relative;
+  z-index: 1;
+  padding: 18px 20px 20px;
+  background-color: #20150f;
+  background-image:
+    linear-gradient(160deg, rgba(46, 30, 19, 0.8) 0%, rgba(22, 14, 9, 0.94) 100%),
+    url("../../../../client/src/assets/wood/wood-grain-walnut.webp");
+  background-size: cover;
+  background-position: center;
+  box-shadow:
+    inset 0 3px 14px rgba(0, 0, 0, 0.56),
+    inset 0 0 0 1px rgba(242, 206, 152, 0.14);
+}
+
+.wc-p03-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(205, 166, 114, 0.22);
+}
+
+.wc-p03-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d9b47c;
+}
+
+/* Mode Siang: White Birch x Warm Cherry */
+html[data-theme="light"] .wc-pop-03 {
+  --dt-tail: #9e4731;
+  --dt-pin: #f4e8d4;
+  --dt-seam: rgba(94, 34, 20, 0.42);
+  color: #241612;
+}
+
+html[data-theme="light"] .wc-pop-03 .wc-p03-hinge {
+  background: linear-gradient(180deg, #e7c07c 0%, #b97d3b 58%, #7d4c1c 100%);
+  border-color: rgba(112, 62, 24, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 224, 0.72),
+    0 2px 5px rgba(96, 40, 22, 0.24);
+}
+
+html[data-theme="light"] .wc-pop-03 .wc-p03-chest {
+  background-color: #fdfaf5;
+  border-color: #c5846e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 24px 48px rgba(102, 42, 26, 0.22);
+}
+
+html[data-theme="light"] .wc-pop-03 .wc-p03-interior {
+  background-color: #fdfaf5;
+  background-image:
+    linear-gradient(160deg, rgba(253, 250, 245, 0.94) 0%, rgba(246, 237, 224, 0.88) 100%),
+    url("../../../../client/src/assets/wood/wood-maple.webp");
+  box-shadow:
+    inset 0 2px 10px rgba(158, 71, 49, 0.1),
+    inset 0 0 0 1px rgba(158, 71, 49, 0.16);
+}
+
+html[data-theme="light"] .wc-pop-03 .wc-p03-bar {
+  border-bottom-color: rgba(158, 71, 49, 0.18);
+}
+
+html[data-theme="light"] .wc-pop-03 .wc-p03-kicker {
+  color: #9e4731;
+}
+
+html[data-theme="light"] .wc-pop-03 .wc-detail-url-box {
+  background-color: #f7ece7;
+  border-color: #e2bfb3;
+}
+
+html[data-theme="light"] .wc-pop-03 .wc-detail-url-text {
+  color: #7a3120;
+}
+
+html[data-theme="light"] .wc-pop-03 .wc-detail-note {
+  color: #543b34;
+}
+
+html[data-theme="light"] .wc-pop-03 .wc-detail-meta {
+  color: #6b4c43;
+}
+
+html[data-theme="light"] .wc-pop-03 .wc-tag {
+  background-color: #f9ebe6;
+  border-color: #e3b9ab;
+  color: #8b3a26;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-pop-03 {
+    animation: none;
+  }
+}
