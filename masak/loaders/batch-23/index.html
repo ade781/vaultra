@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Koleksi 10 Animasi Loading Kayu | Woodcraft Lottie JSON</title>
+  <style>
+    :root {
+      --bg-page: #13100d;
+      --bg-header: #1a1511;
+      --bg-card: #201a15;
+      --bg-card-hover: #27201a;
+      --bg-control: #2a221b;
+      --bg-control-hover: #352b22;
+      --bg-pill: rgba(212, 163, 89, 0.13);
+      --border-subtle: #332921;
+      --border-strong: #4a3b2e;
+      --text-primary: #f5efe6;
+      --text-secondary: #bfb2a0;
+      --text-muted: #8c7e6d;
+      --accent: #d4a359;
+      --accent-strong: #e5b971;
+      --accent-copper: #b66e3d;
+      --accent-text: #16110d;
+      --timber-strip: repeating-linear-gradient(
+        90deg,
+        #3b281a 0px,
+        #5c3d26 18px,
+        #4a311e 28px,
+        #7a5230 46px,
+        #b66e3d 54px,
+        #533621 68px,
+        #d4a359 74px,
+        #3e2a1b 92px
+      );
+      --timber-card-strip: repeating-linear-gradient(
+        90deg,
+        #462f1e 0px,
+        #6d492c 22px,
+        #553822 36px,
+        #8e5f37 54px,
+        #d4a359 60px,
+        #4e3420 76px
+      );
+      --danger-bg: rgba(196, 86, 68, 0.14);
+      --danger-border: rgba(196, 86, 68, 0.45);
+      --danger-text: #f3a698;
+      --success-bg: rgba(94, 173, 122, 0.16);
+      --success-border: rgba(94, 173, 122, 0.45);
+      --success-text: #8ee0aa;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.36);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f5efe4;
+      --bg-header: #fcf8f0;
+      --bg-card: #fffdf9;
+      --bg-card-hover: #fbf6ec;
+      --bg-control: #f2e9da;
+      --bg-control-hover: #e7dbc7;
+      --bg-pill: rgba(166, 106, 36, 0.12);
+      --border-subtle: #e4d7c3;
+      --border-strong: #ccb99e;
+      --text-primary: #231a12;
+      --text-secondary: #5c4c3c;
+      --text-muted: #82705d;
+      --accent: #a66a24;
+      --accent-strong: #8c5618;
+      --accent-copper: #9b5a2e;
+      --accent-text: #ffffff;
+      --timber-strip: repeating-linear-gradient(
+        90deg,
+        #c89b63 0px,
+        #deb882 18px,
+        #b58249 30px,
+        #d8b077 48px,
+        #9b6734 56px,
+        #cca16a 72px,
+        #a66a24 80px,
+        #d5ad75 96px
+      );
+      --timber-card-strip: repeating-linear-gradient(
+        90deg,
+        #cf9f66 0px,
+        #e4c08b 22px,
+        #bc894f 36px,
+        #d9b179 54px,
+        #a66a24 60px,
+        #c99a62 78px
+      );
+      --danger-bg: rgba(185, 62, 46, 0.08);
+      --danger-border: rgba(185, 62, 46, 0.35);
+      --danger-text: #9d2e20;
+      --success-bg: rgba(34, 134, 74, 0.1);
+      --success-border: rgba(34, 134, 74, 0.35);
+      --success-text: #1c6b3b;
+      --shadow-card: 0 8px 24px rgba(58, 39, 20, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(212, 163, 89, 0.11), transparent 44%),
+        radial-gradient(circle at 88% 8%, rgba(182, 110, 61, 0.09), transparent 40%),
+        repeating-linear-gradient(
+          180deg,
+          transparent 0px,
+          transparent 34px,
+          rgba(166, 106, 36, 0.025) 35px,
+          transparent 36px
+        );
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .studio-header {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .studio-header::before {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 4px;
+      background-image: var(--timber-strip);
+    }
+
+    .header-inner {
+      padding: 20px 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-copper));
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .title-text h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .title-text p {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--bg-pill);
+      border: 1px solid rgba(212, 163, 89, 0.3);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-control);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .theme-btn:hover {
+      background-color: var(--bg-control-hover);
+      border-color: var(--border-strong);
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 210px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: inline-flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px 0 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-control);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      outline: none;
+      transition: background-color 100ms ease, border-color 100ms ease, color 100ms ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background-color: var(--bg-card);
+    }
+
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background-color: var(--bg-control);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .surface-seg .seg-btn {
+      font-family: var(--font-sans);
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .primary-btn:hover {
+      background-color: var(--accent-strong);
+    }
+
+    /* Alert Banner */
+    .status-banner {
+      margin-top: 20px;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--danger-border);
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      font-size: 0.86rem;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .status-banner.visible {
+      display: flex;
+    }
+
+    .status-banner strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Gallery Grid */
+    main {
+      padding: 26px 0 56px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .anim-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .anim-card::before {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 3px;
+      background-image: var(--timber-card-strip);
+      flex-shrink: 0;
+    }
+
+    .anim-card:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-card-hover);
+    }
+
+    .card-head {
+      padding: 16px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .num-badge {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background-color: var(--bg-control);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .cat-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: var(--bg-pill);
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 72%;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      min-height: 2.9em;
+    }
+
+    /* Lottie Stage */
+    .stage-wrap {
+      margin: 0 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      height: 224px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .stage-wrap[data-surface="dark"] {
+      background-color: #15110d;
+      background-image: radial-gradient(circle at 50% 45%, rgba(212, 163, 89, 0.06), transparent 68%);
+    }
+
+    .stage-wrap[data-surface="light"] {
+      background-color: #f7f1e6;
+      background-image: radial-gradient(circle at 50% 45%, rgba(166, 106, 36, 0.06), transparent 68%);
+    }
+
+    .stage-wrap[data-surface="checker"] {
+      background-color: #24211e;
+      background-image:
+        linear-gradient(45deg, #322e29 25%, transparent 25%),
+        linear-gradient(-45deg, #322e29 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #322e29 75%),
+        linear-gradient(-45deg, transparent 75%, #322e29 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    html[data-theme="light"] .stage-wrap[data-surface="checker"] {
+      background-color: #e9e4dc;
+      background-image:
+        linear-gradient(45deg, #d7d0c5 25%, transparent 25%),
+        linear-gradient(-45deg, #d7d0c5 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d7d0c5 75%),
+        linear-gradient(-45deg, transparent 75%, #d7d0c5 75%);
+    }
+
+    .lottie-box {
+      width: 200px;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-status {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      gap: 6px;
+    }
+
+    .stage-status.hidden {
+      display: none;
+    }
+
+    .stage-status.is-error {
+      color: var(--danger-text);
+    }
+
+    .state-dot {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background-color: rgba(17, 16, 14, 0.74);
+      color: #f4efe6;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      letter-spacing: 0.03em;
+    }
+
+    /* Technical Metadata Row */
+    .meta-grid {
+      margin: 12px 16px 0;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-control);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .meta-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .meta-k {
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .meta-v {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Card Actions */
+    .card-actions {
+      padding: 12px 16px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .card-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-control);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .card-btn:hover:not(:disabled) {
+      background-color: var(--bg-control-hover);
+      border-color: var(--border-strong);
+    }
+
+    .card-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .card-btn.is-playing {
+      border-color: rgba(212, 163, 89, 0.45);
+      color: var(--accent);
+    }
+
+    .card-btn.is-copied {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 54px 20px;
+      border-radius: var(--radius-lg);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 0.86rem;
+    }
+
+    /* Footer */
+    .studio-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 20px 0 32px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .studio-footer code {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 14px;
+      }
+      .meta-grid {
+        grid-template-columns: repeat(3, 1fr);
+        row-gap: 8px;
+      }
+      .card-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="studio-header">
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="title-group">
+          <span class="brand-mark" aria-hidden="true">WK</span>
+          <div class="title-text">
+            <h1>Koleksi 10 Animasi Loading Kayu — Batch 23</h1>
+            <p>Foundry, Steam &amp; Precision Workshops — kayu 20–35% · 100% aktif · 300 frame (5.0s)</p>
+          </div>
+          <span class="count-badge" id="countBadge">10 Animasi</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a href="../../cards/index.html" class="theme-btn" style="text-decoration:none;">
+            <span>10 Desain Card Kayu</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+          <button type="button" class="theme-btn" id="themeToggle" aria-label="Ganti tema halaman">
+            <span id="themeIcon" aria-hidden="true"></span>
+            <span id="themeLabel">Mode Terang</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Cari judul, kategori, deskripsi, atau nama file..."
+            autocomplete="off"
+          >
+        </div>
+
+        <button type="button" class="primary-btn" id="globalPlayBtn">
+          <span id="globalPlayIcon" aria-hidden="true"></span>
+          <span id="globalPlayLabel">Jeda Semua</span>
+        </button>
+
+        <div class="control-group" role="group" aria-label="Kecepatan animasi">
+          <span class="control-label">Kecepatan</span>
+          <div class="segmented" id="speedControl">
+            <button type="button" class="seg-btn" data-speed="0.5">0.5x</button>
+            <button type="button" class="seg-btn active" data-speed="1">1x</button>
+            <button type="button" class="seg-btn" data-speed="1.5">1.5x</button>
+            <button type="button" class="seg-btn" data-speed="2">2x</button>
+          </div>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Permukaan kanvas">
+          <span class="control-label">Kanvas</span>
+          <div class="segmented surface-seg" id="surfaceControl">
+            <button type="button" class="seg-btn active" data-surface="dark">Gelap</button>
+            <button type="button" class="seg-btn" data-surface="light">Terang</button>
+            <button type="button" class="seg-btn" data-surface="checker">Kotak-Kotak</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="status-banner" id="cdnBanner" role="alert">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <div>
+        <strong>Pustaka lottie-web tidak dapat dimuat dari CDN</strong>
+        <span>Pastikan perangkat terhubung ke internet untuk merender pratinjau animasi. Metadata JSON, tombol Salin JSON, dan tombol Unduh .json tetap berfungsi jika bundel lokal tersedia.</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <section class="gallery-grid" id="galleryGrid" aria-label="Daftar animasi loading Lottie"></section>
+    <div class="empty-state" id="emptyState">
+      <h2>Tidak ada animasi yang cocok</h2>
+      <p>Coba kata kunci lain seperti "kursi", "ketam", "gergaji", "dovetail", "bubut", "pernis", atau kosongkan kolom pencarian.</p>
+    </div>
+  </main>
+
+  <footer class="container studio-footer">
+    <span>Sumber berkas: <code>./*.json</code> (Batch 13 · didukung mode offline via <code>./bundle.js</code>)</span>
+    <span>Engine: <code>lottie-web v5.12.2</code></span>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+  <script src="./bundle.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const ANIMATIONS = [
+        {
+                "num": "01",
+                "file": "01-vertical-steam-piston.json",
+                "title": "Mesin Uap Piston Vertikal",
+                "category": "Uap & Tekan Rod",
+                "description": "Katup uap mendorong piston memutar flywheel besi merah & governor kuningan mini."
+        },
+        {
+                "num": "02",
+                "file": "02-crucible-molten-pour.json",
+                "title": "Kuali Cor Logam Panas",
+                "category": "Miring & Tuang Bara",
+                "description": "Kuali grafit miring menuang aliran logam oranye panas ke cetakan ingot dengan percikan."
+        },
+        {
+                "num": "03",
+                "file": "03-stone-pottery-kiln.json",
+                "title": "Tungku Bata Keramik",
+                "category": "Panggang & Pijar",
+                "description": "Api tungku memanaskan vas pucat → merah pijar → glasir biru mengilap."
+        },
+        {
+                "num": "04",
+                "file": "04-hydraulic-ram-pump.json",
+                "title": "Pompa Ram Hidrolik",
+                "category": "Hentak & Pompa",
+                "description": "Katup hentak mengisi kubah udara kaca memompa semprotan air ke pipa tembaga."
+        },
+        {
+                "num": "05",
+                "file": "05-centrifugal-governor-fly.json",
+                "title": "Governor Bola Sentrifugal",
+                "category": "Laju & Mekar",
+                "description": "Putaran cepat melempar dua bola kuningan melebar naik mengendalikan katup uap."
+        },
+        {
+                "num": "06",
+                "file": "06-bench-drill-press.json",
+                "title": "Mesin Bor Meja Industri",
+                "category": "Turun & Bor Logam",
+                "description": "Roda 3 jari menurunkan bor spiral menembus pelat perunggu dengan serpihan baja."
+        },
+        {
+                "num": "07",
+                "file": "07-metal-shears-lever.json",
+                "title": "Gunting Logam Tuas",
+                "category": "Gunting & Putus",
+                "description": "Tuas merah menekan rahang baja memotong batang kuningan hingga potongan memantul."
+        },
+        {
+                "num": "08",
+                "file": "08-steam-whistle-brass.json",
+                "title": "Peluit Uap Kuningan",
+                "category": "Sembur & Dengung",
+                "description": "Tuas menarik katup meledakkan uap putih tebal & 4 cincin gelombang suara emas."
+        },
+        {
+                "num": "09",
+                "file": "09-rivet-drop-press.json",
+                "title": "Pres Keling Fly-Screw",
+                "category": "Hantam & Keling",
+                "description": "Roda pemberat berputar menekan paku keling membara hingga pipih bulat berpercik."
+        },
+        {
+                "num": "10",
+                "file": "10-clockmaker-lathe-cut.json",
+                "title": "Bubut Mikro Jam",
+                "category": "Bubut & Serpih",
+                "description": "Chuck berputar menyayat roda gigi kuningan mini di bawah kaca pembesar loupe."
+        }
+];
+
+      const ICONS = {
+        play: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>',
+        pause: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>',
+        copy: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+        check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+        download: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
+        sun: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>',
+        moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>'
+      };
+
+      const state = {
+        globalPlaying: true,
+        speed: 1,
+        surface: "dark",
+        theme: "dark",
+        query: ""
+      };
+
+      const cards = [];
+      const lottieAvailable = typeof window.lottie !== "undefined" && typeof window.lottie.loadAnimation === "function";
+
+      const gridEl = document.getElementById("galleryGrid");
+      const emptyEl = document.getElementById("emptyState");
+      const countBadgeEl = document.getElementById("countBadge");
+      const cdnBannerEl = document.getElementById("cdnBanner");
+      const searchInputEl = document.getElementById("searchInput");
+      const globalPlayBtn = document.getElementById("globalPlayBtn");
+      const globalPlayIcon = document.getElementById("globalPlayIcon");
+      const globalPlayLabel = document.getElementById("globalPlayLabel");
+      const speedControl = document.getElementById("speedControl");
+      const surfaceControl = document.getElementById("surfaceControl");
+      const themeToggle = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function cloneJson(data) {
+        if (typeof structuredClone === "function") {
+          return structuredClone(data);
+        }
+        return JSON.parse(JSON.stringify(data));
+      }
+
+      function computeMetadata(json) {
+        const fr = Number(json.fr) || 0;
+        const ip = Number(json.ip) || 0;
+        const op = Number(json.op) || 0;
+        const frames = Math.max(0, Math.round(op - ip));
+        const duration = fr > 0 ? (frames / fr).toFixed(2) + "s" : "-";
+        const layers = Array.isArray(json.layers) ? json.layers.length : 0;
+        const serialized = JSON.stringify(json);
+        const bytes = typeof Blob !== "undefined" ? new Blob([serialized]).size : serialized.length;
+        const kb = (bytes / 1024).toFixed(1) + " KB";
+        return {
+          fps: fr > 0 ? String(Math.round(fr)) : "-",
+          frames: String(frames),
+          duration: duration,
+          layers: String(layers),
+          size: kb
+        };
+      }
+
+      function loadAnimationData(file) {
+        const bundle = window.MASAK_LOTTIE_BUNDLE;
+        if (bundle && Object.prototype.hasOwnProperty.call(bundle, file) && bundle[file]) {
+          return Promise.resolve(bundle[file]);
+        }
+        return fetch("./" + file).then(function (res) {
+          if (!res.ok) {
+            throw new Error("HTTP " + res.status + " saat memuat " + file);
+          }
+          return res.json();
+        });
+      }
+
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          return navigator.clipboard.writeText(text).catch(function () {
+            return fallbackCopy(text);
+          });
+        }
+        return fallbackCopy(text);
+      }
+
+      function fallbackCopy(text) {
+        return new Promise(function (resolve, reject) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.top = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            if (ok) {
+              resolve();
+            } else {
+              reject(new Error("Gagal menyalin ke papan klip"));
+            }
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function downloadJsonFile(filename, rawJson) {
+        const pretty = JSON.stringify(rawJson, null, 2);
+        const blob = new Blob([pretty], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename.split("/").pop();
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }
+
+      function updateThemeUI() {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        if (state.theme === "dark") {
+          themeIcon.innerHTML = ICONS.sun;
+          themeLabel.textContent = "Mode Terang";
+        } else {
+          themeIcon.innerHTML = ICONS.moon;
+          themeLabel.textContent = "Mode Gelap";
+        }
+      }
+
+      function updateGlobalPlayUI() {
+        if (state.globalPlaying) {
+          globalPlayIcon.innerHTML = ICONS.pause;
+          globalPlayLabel.textContent = "Jeda Semua";
+        } else {
+          globalPlayIcon.innerHTML = ICONS.play;
+          globalPlayLabel.textContent = "Putar Semua";
+        }
+      }
+
+      function updateCardPlayUI(card) {
+        if (card.isPlaying) {
+          card.playBtn.classList.add("is-playing");
+          card.playBtn.innerHTML = ICONS.pause + "<span>Jeda</span>";
+          card.stateDot.textContent = "PUTAR";
+        } else {
+          card.playBtn.classList.remove("is-playing");
+          card.playBtn.innerHTML = ICONS.play + "<span>Putar</span>";
+          card.stateDot.textContent = "JEDA";
+        }
+      }
+
+      function syncGlobalPlayState() {
+        const activeCards = cards.filter(function (c) { return Boolean(c.instance); });
+        if (activeCards.length === 0) {
+          return;
+        }
+        const anyPlaying = activeCards.some(function (c) { return c.isPlaying; });
+        state.globalPlaying = anyPlaying;
+        updateGlobalPlayUI();
+      }
+
+      function createCardElement(item) {
+        const article = document.createElement("article");
+        article.className = "anim-card";
+        article.setAttribute("data-file", item.file);
+
+        article.innerHTML =
+          '<div class="card-head">' +
+            '<div class="card-meta-top">' +
+              '<span class="num-badge">' + item.num + '</span>' +
+              '<span class="cat-pill">' + item.category + '</span>' +
+            '</div>' +
+            '<h2 class="card-title">' + item.title + '</h2>' +
+            '<p class="card-desc">' + item.description + '</p>' +
+          '</div>' +
+          '<div class="stage-wrap" data-surface="' + state.surface + '">' +
+            '<div class="lottie-box"></div>' +
+            '<div class="stage-status">Memuat animasi...</div>' +
+            '<span class="state-dot">MUAT</span>' +
+          '</div>' +
+          '<div class="meta-grid">' +
+            '<div class="meta-cell"><span class="meta-k">FPS</span><span class="meta-v" data-meta="fps">-</span></div>' +
+            '<div class="meta-cell"><span class="meta-k">Frame</span><span class="meta-v" data-meta="frames">-</span></div>' +
+            '<div class="meta-cell"><span class="meta-k">Durasi</span><span class="meta-v" data-meta="duration">-</span></div>' +
+            '<div class="meta-cell"><span class="meta-k">Layer</span><span class="meta-v" data-meta="layers">-</span></div>' +
+            '<div class="meta-cell"><span class="meta-k">Ukuran</span><span class="meta-v" data-meta="size">-</span></div>' +
+          '</div>' +
+          '<div class="card-actions">' +
+            '<button type="button" class="card-btn" data-action="toggle" disabled>' + ICONS.pause + '<span>Jeda</span></button>' +
+            '<button type="button" class="card-btn" data-action="copy" disabled>' + ICONS.copy + '<span>Salin JSON</span></button>' +
+            '<button type="button" class="card-btn" data-action="download" disabled>' + ICONS.download + '<span>Unduh .json</span></button>' +
+          '</div>';
+
+        const card = {
+          item: item,
+          el: article,
+          stageWrap: article.querySelector(".stage-wrap"),
+          lottieBox: article.querySelector(".lottie-box"),
+          stageStatus: article.querySelector(".stage-status"),
+          stateDot: article.querySelector(".state-dot"),
+          playBtn: article.querySelector('[data-action="toggle"]'),
+          copyBtn: article.querySelector('[data-action="copy"]'),
+          downloadBtn: article.querySelector('[data-action="download"]'),
+          metaEls: {
+            fps: article.querySelector('[data-meta="fps"]'),
+            frames: article.querySelector('[data-meta="frames"]'),
+            duration: article.querySelector('[data-meta="duration"]'),
+            layers: article.querySelector('[data-meta="layers"]'),
+            size: article.querySelector('[data-meta="size"]')
+          },
+          rawJson: null,
+          instance: null,
+          isPlaying: state.globalPlaying,
+          copyTimer: null
+        };
+
+        card.playBtn.addEventListener("click", function () {
+          if (!card.instance) {
+            return;
+          }
+          if (card.isPlaying) {
+            card.instance.pause();
+            card.isPlaying = false;
+          } else {
+            card.instance.play();
+            card.isPlaying = true;
+          }
+          updateCardPlayUI(card);
+          syncGlobalPlayState();
+        });
+
+        card.copyBtn.addEventListener("click", function () {
+          if (!card.rawJson) {
+            return;
+          }
+          const formatted = JSON.stringify(card.rawJson, null, 2);
+          copyTextToClipboard(formatted).then(function () {
+            card.copyBtn.classList.add("is-copied");
+            card.copyBtn.innerHTML = ICONS.check + "<span>Tersalin!</span>";
+            clearTimeout(card.copyTimer);
+            card.copyTimer = setTimeout(function () {
+              card.copyBtn.classList.remove("is-copied");
+              card.copyBtn.innerHTML = ICONS.copy + "<span>Salin JSON</span>";
+            }, 1800);
+          }).catch(function () {
+            card.copyBtn.innerHTML = ICONS.copy + "<span>Gagal</span>";
+            clearTimeout(card.copyTimer);
+            card.copyTimer = setTimeout(function () {
+              card.copyBtn.innerHTML = ICONS.copy + "<span>Salin JSON</span>";
+            }, 1800);
+          });
+        });
+
+        card.downloadBtn.addEventListener("click", function () {
+          if (!card.rawJson) {
+            return;
+          }
+          downloadJsonFile(item.file, card.rawJson);
+        });
+
+        return card;
+      }
+
+      function initCardData(card) {
+        loadAnimationData(card.item.file)
+          .then(function (data) {
+            card.rawJson = data;
+            const meta = computeMetadata(data);
+            card.metaEls.fps.textContent = meta.fps;
+            card.metaEls.frames.textContent = meta.frames;
+            card.metaEls.duration.textContent = meta.duration;
+            card.metaEls.layers.textContent = meta.layers;
+            card.metaEls.size.textContent = meta.size;
+
+            card.copyBtn.disabled = false;
+            card.downloadBtn.disabled = false;
+
+            if (!lottieAvailable) {
+              card.stageStatus.textContent = "Pratinjau tidak tersedia offline (CDN lottie-web tidak terjangkau).";
+              card.stageStatus.classList.add("is-error");
+              card.stateDot.textContent = "OFFLINE";
+              return;
+            }
+
+            const anim = window.lottie.loadAnimation({
+              container: card.lottieBox,
+              renderer: "svg",
+              loop: true,
+              autoplay: state.globalPlaying,
+              animationData: cloneJson(data)
+            });
+
+            anim.setSpeed(state.speed);
+            card.instance = anim;
+            card.isPlaying = state.globalPlaying;
+            card.playBtn.disabled = false;
+            card.stageStatus.classList.add("hidden");
+            updateCardPlayUI(card);
+          })
+          .catch(function () {
+            card.stageStatus.textContent = "Gagal memuat " + card.item.file + ". Jalankan lewat server lokal atau pastikan animations-bundle.js tersedia.";
+            card.stageStatus.classList.add("is-error");
+            card.stateDot.textContent = "GALAT";
+          });
+      }
+
+      function applySearchFilter() {
+        const q = state.query.trim().toLowerCase();
+        let visibleCount = 0;
+
+        cards.forEach(function (card) {
+          const haystack = [
+            card.item.num,
+            card.item.title,
+            card.item.category,
+            card.item.description,
+            card.item.file
+          ].join(" ").toLowerCase();
+
+          const match = q === "" || haystack.indexOf(q) !== -1;
+          card.el.style.display = match ? "" : "none";
+          if (match) {
+            visibleCount += 1;
+          }
+        });
+
+        if (q === "") {
+          countBadgeEl.textContent = ANIMATIONS.length + " Animasi";
+        } else {
+          countBadgeEl.textContent = visibleCount + " / " + ANIMATIONS.length + " Animasi";
+        }
+
+        emptyEl.classList.toggle("visible", visibleCount === 0);
+      }
+
+      // Bind global controls
+      themeToggle.addEventListener("click", function () {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        updateThemeUI();
+      });
+
+      globalPlayBtn.addEventListener("click", function () {
+        state.globalPlaying = !state.globalPlaying;
+        updateGlobalPlayUI();
+        cards.forEach(function (card) {
+          if (!card.instance) {
+            return;
+          }
+          if (state.globalPlaying) {
+            card.instance.play();
+            card.isPlaying = true;
+          } else {
+            card.instance.pause();
+            card.isPlaying = false;
+          }
+          updateCardPlayUI(card);
+        });
+      });
+
+      speedControl.addEventListener("click", function (event) {
+        const btn = event.target.closest("[data-speed]");
+        if (!btn) {
+          return;
+        }
+        const nextSpeed = Number(btn.getAttribute("data-speed"));
+        if (!Number.isFinite(nextSpeed)) {
+          return;
+        }
+        state.speed = nextSpeed;
+        speedControl.querySelectorAll(".seg-btn").forEach(function (el) {
+          el.classList.toggle("active", el === btn);
+        });
+        cards.forEach(function (card) {
+          if (card.instance) {
+            card.instance.setSpeed(state.speed);
+          }
+        });
+      });
+
+      surfaceControl.addEventListener("click", function (event) {
+        const btn = event.target.closest("[data-surface]");
+        if (!btn) {
+          return;
+        }
+        const nextSurface = btn.getAttribute("data-surface");
+        state.surface = nextSurface;
+        surfaceControl.querySelectorAll(".seg-btn").forEach(function (el) {
+          el.classList.toggle("active", el === btn);
+        });
+        cards.forEach(function (card) {
+          card.stageWrap.setAttribute("data-surface", state.surface);
+        });
+      });
+
+      searchInputEl.addEventListener("input", function (event) {
+        state.query = event.target.value || "";
+        applySearchFilter();
+      });
+
+      // Initialize UI
+      updateThemeUI();
+      updateGlobalPlayUI();
+      if (!lottieAvailable) {
+        cdnBannerEl.classList.add("visible");
+      }
+
+      const frag = document.createDocumentFragment();
+      ANIMATIONS.forEach(function (item) {
+        const card = createCardElement(item);
+        cards.push(card);
+        frag.appendChild(card.el);
+      });
+      gridEl.appendChild(frag);
+
+      cards.forEach(function (card) {
+        initCardData(card);
+      });
+    })();
+  </script>
+</body>
+</html>
