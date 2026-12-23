@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vaultra Atelier — Galeri 10 Desain Login</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100dvh;
+    padding: 36px 20px 56px;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 25%, rgba(78, 46, 22, 0.34), transparent 72%),
+      linear-gradient(180deg, #160c06 0%, #0b0603 100%);
+    color: #faf3e8;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  header { text-align: center; max-width: 620px; margin: 0 auto 32px; }
+  .badge {
+    display: inline-block;
+    font: 700 11px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #e2b574;
+    background: rgba(226, 181, 116, 0.1);
+    border: 1px solid rgba(226, 181, 116, 0.3);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  h1 { font-family: Georgia, serif; font-size: clamp(26px, 4vw, 36px); margin-bottom: 8px; }
+  p { font-size: 13.5px; color: #b89e82; line-height: 1.5; }
+  .grid {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  a.card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 20px 18px;
+    border-radius: 16px;
+    text-decoration: none;
+    color: inherit;
+    background: linear-gradient(155deg, rgba(44, 27, 16, 0.92), rgba(18, 11, 6, 0.96));
+    border: 1px solid rgba(226, 181, 116, 0.25);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.14s, transform 0.14s;
+  }
+  a.card:hover {
+    border-color: #e2b574;
+    transform: translateY(-3px);
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font: 700 11px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: 0.14em;
+    color: #e2b574;
+  }
+  .tag { color: #b89e82; font-weight: 600; font-size: 10px; }
+  h2 { font-family: Georgia, serif; font-size: 18px; color: #fff0d2; }
+  .desc { font-size: 12.5px; color: #c4ab8f; line-height: 1.45; }
+  .open { margin-top: auto; padding-top: 8px; font-size: 12px; font-weight: 700; color: #e2b574; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="badge">Vaultra · Woodcraft &amp; Brass Dark</div>
+    <h1>10 Desain Container Login</h1>
+    <p>Klik salah satu kartu untuk membuka file HTML mandirinya (dilengkapi tombol navigasi antar file &larr; / &rarr;).</p>
+  </header>
+  <main class="grid">
+    <a class="card" href="./01-lemari-arsip-kembar.html"><div class="top"><span>01</span><span class="tag">CABINETRY</span></div><h2>Lemari Arsip Kembar</h2><p class="desc">Pintu walnut kembar, sambungan tengah, siku kuningan L, &amp; nameplate atas.</p><span class="open">Buka desain &rarr;</span></a>
+    <a class="card" href="./02-lentera-kisi-kumiko.html"><div class="top"><span>02</span><span class="tag">KUMIKO SHOJI</span></div><h2>Lentera Kisi Kumiko</h2><p class="desc">Kisi geometris kumiko dengan pendaran cahaya hangat lentera &amp; rel kayu samping.</p><span class="open">Buka desain &rarr;</span></a>
+    <a class="card" href="./03-laci-apotek-kuningan.html"><div class="top"><span>03</span><span class="tag">APOTHECARY</span></div><h2>Laci Apotek Kuningan</h2><p class="desc">Tarikan mangkuk kuningan, empat paku keling sudut, &amp; bibir laci berbayang.</p><span class="open">Buka desain &rarr;</span></a>
+    <a class="card" href="./04-dial-kronometer-atelier.html"><div class="top"><span>04</span><span class="tag">HOROLOGY</span></div><h2>Dial Kronometer Atelier</h2><p class="desc">Bezel kuningan tebal dengan jarum arloji berdetak halus di ruang gelap.</p><span class="open">Buka desain &rarr;</span></a>
+    <a class="card" href="./05-sampul-kitab-kulit-walnut.html"><div class="top"><span>05</span><span class="tag">BOOKBINDING</span></div><h2>Sampul Kitab Kulit-Walnut</h2><p class="desc">Layout split: punggung buku ber-rib emas &amp; pita pembatas merah di kiri.</p><span class="open">Buka desain &rarr;</span></a>
+    <a class="card" href="./06-papan-kintsugi.html"><div class="top"><span>06</span><span class="tag">KINTSUGI</span></div><h2>Papan Shou-Sugi-Ban Kintsugi</h2><p class="desc">Kayu arang obsidian dengan urat emas kintsugi &amp; tombol tembaga hangat.</p><span class="open">Buka desain &rarr;</span></a>
+    <a class="card" href="./07-brankas-roda-sandi.html"><div class="top"><span>07</span><span class="tag">VAULT SAFE</span></div><h2>Brankas Roda Sandi</h2><p class="desc">Engsel kuningan berat di kiri &amp; roda kombinasi yang berputar saat submit.</p><span class="open">Buka desain &rarr;</span></a>
+    <a class="card" href="./08-lengkung-resonansi-biola.html"><div class="top"><span>08</span><span class="tag">LUTHIER ARCH</span></div><h2>Lengkung Resonansi Biola</h2><p class="desc">Kubah mahogany dengan purfling ganda &amp; f-hole akustik simetris.</p><span class="open">Buka desain &rarr;</span></a>
+    <a class="card" href="./09-inlay-wajik-marquetry.html"><div class="top"><span>09</span><span class="tag">MARQUETRY</span></div><h2>Inlay Wajik Marquetry</h2><p class="desc">Bingkai mozaik wajik kayu 4 arah melingkari kartu obsidian &amp; trim kuningan.</p><span class="open">Buka desain &rarr;</span></a>
+    <a class="card" href="./10-konsol-slats-tambour.html"><div class="top"><span>10</span><span class="tag">TAMBOUR</span></div><h2>Konsol Slats Tambour</h2><p class="desc">Dinding bilah kayu vertikal menopang konsol mengambang &amp; tepi bawah emas.</p><span class="open">Buka desain &rarr;</span></a>
+  </main>
+</body>
+</html>

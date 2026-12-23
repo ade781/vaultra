@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>07 — Carved Owl Guardian | Vaultra Logo JSON</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0c0704;
+    --surface: #1b110b;
+    --border: rgba(226, 181, 116, 0.28);
+    --text: #faf3e8;
+    --muted: #b89e82;
+    --brass: #e2b574;
+    --well: #140c07;
+  }
+  body.light {
+    --bg: #f3ece1;
+    --surface: #fffdf9;
+    --border: rgba(155, 91, 34, 0.28);
+    --text: #1e1713;
+    --muted: #6c5949;
+    --brass: #9b5b22;
+    --well: #efe6d8;
+  }
+  body {
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    padding: 26px 20px 48px;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .topbar {
+    max-width: 1180px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .badge {
+    font: 700 10.5px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brass);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.12s, transform 0.12s;
+  }
+  .btn:hover { border-color: var(--brass); transform: translateY(-1px); }
+  .btn-primary {
+    background: linear-gradient(180deg, #f2cc88, #c89042);
+    color: #1a1007;
+    border-color: #ffe8b8;
+  }
+  .grid {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.22);
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .card:hover { border-color: var(--brass); transform: translateY(-3px); }
+  .well {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    border-radius: 14px;
+    background: var(--well);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 10px;
+  }
+  .well > div { width: 100%; height: 100%; }
+  .meta-top {
+    display: flex;
+    justify-content: space-between;
+    font: 700 10px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: 0.14em;
+    color: var(--brass);
+  }
+  .card h2 { font-family: Georgia, serif; font-size: 15.5px; line-height: 1.25; }
+  .card p { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .solo {
+    max-width: 560px;
+    margin: 18px auto 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 22px 54px rgba(0,0,0,0.34);
+  }
+  .solo h1 { font-family: Georgia, serif; font-size: 26px; margin: 10px 0 6px; }
+  .solo p.desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
+  .solo-stage {
+    width: 100%;
+    min-height: 240px;
+    border-radius: 18px;
+    background: var(--well);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    padding: 16px;
+  }
+  .size-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .size-row input[type="range"] { width: 160px; accent-color: #e2b574; }
+  .size-val { font-family: ui-monospace, Consolas, monospace; color: var(--brass); font-weight: 700; min-width: 44px; }
+  .toast { font-size: 12px; color: #7fd49f; min-height: 18px; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="badge">07 / 10 · WOODCRAFT</span>
+    <div class="actions">
+      <a class="btn" href="./index.html">&larr; Galeri</a>
+      <a class="btn" href="./06-wooden-growth-rings.html">&larr; 06</a>
+      <a class="btn" href="./08-brass-keyhole-shield.html">08 &rarr;</a>
+      <button type="button" class="btn" id="themeBtn">Mode Terang</button>
+    </div>
+  </header>
+
+  <main class="solo">
+    <h1>Carved Owl Guardian</h1>
+    <p class="desc">Emblem burung hantu ukiran kayu penjaga brankas dengan mata amber berkedip lembut.</p>
+    <div class="solo-stage">
+      <div id="logoStage" style="width:168px;height:168px;"></div>
+    </div>
+    <div class="size-row">
+      <label for="sizeSlider">Ukuran preview:</label>
+      <input id="sizeSlider" type="range" min="32" max="200" value="168">
+      <span class="size-val" id="sizeVal">168px</span>
+    </div>
+    <div class="actions" style="justify-content:center;">
+      <button type="button" class="btn btn-primary" id="dlBtn">Download .json</button>
+      <button type="button" class="btn" id="copyBtn">Salin JSON</button>
+    </div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+  </main>
+
+  <script src="./lottie_light.min.js"></script>
+  <script>
+    const LOGO_DATA = {"v":"5.7.4","fr":60,"ip":0,"op":180,"w":200,"h":200,"nm":"Carved Owl Guardian","ddd":0,"assets":[],"layers":[{"ddd":0,"ind":2,"ty":4,"nm":"Rim Sheen Arc A","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[100,100,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Sheen Arc","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[148,148]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"tm","s":{"a":0,"k":0},"e":{"a":0,"k":14},"o":{"a":1,"k":[{"t":0,"s":[30],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[390]}]},"m":1,"nm":"Trim Paths"},{"ty":"st","c":{"a":0,"k":[0.992,0.898,0.62,1]},"o":{"a":1,"k":[{"t":0,"s":[62.4],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":45,"s":[96],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":90,"s":[52.8],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":135,"s":[96],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":180,"s":[62.4]}]},"w":{"a":0,"k":2.8},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":3,"ty":4,"nm":"Rim Sheen Arc B","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[100,100,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Sheen Arc","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[148,148]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"tm","s":{"a":0,"k":0},"e":{"a":0,"k":10},"o":{"a":1,"k":[{"t":0,"s":[210],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[570]}]},"m":1,"nm":"Trim Paths"},{"ty":"st","c":{"a":0,"k":[1,0.941,0.72,1]},"o":{"a":1,"k":[{"t":0,"s":[44.2],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":45,"s":[68],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":90,"s":[37.4],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":135,"s":[68],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":180,"s":[44.2]}]},"w":{"a":0,"k":2},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":4,"ty":4,"nm":"Brass Medallion Bezel","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[100,100,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Outer Lip","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[153,153]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"st","c":{"a":0,"k":[0.467,0.31,0.118,1]},"o":{"a":0,"k":95},"w":{"a":0,"k":1.5},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Main Brass Rim","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[148,148]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"st","c":{"a":0,"k":[0.886,0.71,0.455,1]},"o":{"a":0,"k":100},"w":{"a":0,"k":5.2},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Inner Brass Fillet","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[142,142]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"st","c":{"a":0,"k":[0.961,0.847,0.569,1]},"o":{"a":0,"k":85},"w":{"a":0,"k":1.3},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":5,"ty":4,"nm":"Forehead Brass Diamond","sr":1,"ks":{"o":{"a":1,"k":[{"t":0,"s":[78],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":45,"s":[100],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":90,"s":[78],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":135,"s":[100],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":180,"s":[78]}]},"r":{"a":0,"k":0},"p":{"a":0,"k":[0,0,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Inlay","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[0,-25],[4.5,-18],[0,-11],[-4.5,-18]],"i":[[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"fl","c":{"a":0,"k":[0.961,0.847,0.569,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"st","c":{"a":0,"k":[0.467,0.31,0.118,1]},"o":{"a":0,"k":90},"w":{"a":0,"k":0.9},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0,"parent":1},{"ddd":0,"ind":6,"ty":4,"nm":"Golden Beak","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[0,1,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Beak Left Lit","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[0,0],[-9.5,7],[0,24]],"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]]}}},{"ty":"fl","c":{"a":0,"k":[0.961,0.847,0.569,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Beak Right Shaded","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[0,0],[9.5,7],[0,24]],"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]]}}},{"ty":"fl","c":{"a":0,"k":[0.71,0.506,0.239,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Beak Outline","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[0,0],[9.5,7],[0,24],[-9.5,7]],"i":[[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.165,0.098,0.055,1]},"o":{"a":0,"k":85},"w":{"a":0,"k":1.3},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0,"parent":1},{"ddd":0,"ind":7,"ty":4,"nm":"Closed Eyelid L","sr":1,"ks":{"o":{"a":1,"k":[{"t":0,"s":[0],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":86,"s":[0],"o":{"x":[0.2],"y":[0.95]},"i":{"x":[0.25],"y":[1]}},{"t":91,"s":[100],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":96,"s":[100],"o":{"x":[0.2],"y":[0.95]},"i":{"x":[0.25],"y":[1]}},{"t":101,"s":[0],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[0]}]},"r":{"a":0,"k":0},"p":{"a":0,"k":[-21,-3,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Eyelash Arc","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":false,"v":[[-13,-1],[-5,4.5],[5,4.5],[13,-1]],"i":[[0,0],[-4.32,-1.32],[-4.32,1.32],[-1.92,1.32]],"o":[[1.92,1.32],[4.32,1.32],[4.32,-1.32],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.165,0.098,0.055,1]},"o":{"a":0,"k":100},"w":{"a":0,"k":3.6},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Gold Lid Rim","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":false,"v":[[-11,-3],[0,1.2],[11,-3]],"i":[[0,0],[-5.28,0],[-2.64,1.01]],"o":[[2.64,1.01],[5.28,0],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.886,0.71,0.455,1]},"o":{"a":0,"k":90},"w":{"a":0,"k":1.4},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0,"parent":1},{"ddd":0,"ind":8,"ty":4,"nm":"Closed Eyelid R","sr":1,"ks":{"o":{"a":1,"k":[{"t":0,"s":[0],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":86,"s":[0],"o":{"x":[0.2],"y":[0.95]},"i":{"x":[0.25],"y":[1]}},{"t":91,"s":[100],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":96,"s":[100],"o":{"x":[0.2],"y":[0.95]},"i":{"x":[0.25],"y":[1]}},{"t":101,"s":[0],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[0]}]},"r":{"a":0,"k":0},"p":{"a":0,"k":[21,-3,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Eyelash Arc","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":false,"v":[[-13,-1],[-5,4.5],[5,4.5],[13,-1]],"i":[[0,0],[-4.32,-1.32],[-4.32,1.32],[-1.92,1.32]],"o":[[1.92,1.32],[4.32,1.32],[4.32,-1.32],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.165,0.098,0.055,1]},"o":{"a":0,"k":100},"w":{"a":0,"k":3.6},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Gold Lid Rim","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":false,"v":[[-11,-3],[0,1.2],[11,-3]],"i":[[0,0],[-5.28,0],[-2.64,1.01]],"o":[[2.64,1.01],[5.28,0],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.886,0.71,0.455,1]},"o":{"a":0,"k":90},"w":{"a":0,"k":1.4},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0,"parent":1},{"ddd":0,"ind":9,"ty":4,"nm":"Amber Eye L","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[-21,-4,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[100,100,100],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":80,"s":[100,100,100],"o":{"x":[0.7],"y":[0]},"i":{"x":[0.84],"y":[0]}},{"t":90,"s":[106,6,100],"o":{"x":[0.16],"y":[1]},"i":{"x":[0.3],"y":[1]}},{"t":95,"s":[106,6,100],"o":{"x":[0.16],"y":[1]},"i":{"x":[0.3],"y":[1]}},{"t":108,"s":[100,100,100],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[100,100,100]}]}},"ao":0,"shapes":[{"ty":"gr","nm":"Catchlight Main","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[5.8,5.8]},"p":{"a":0,"k":[4.6,-4.6]},"nm":"Ellipse"},{"ty":"fl","c":{"a":0,"k":[0.988,0.965,0.922,1]},"o":{"a":0,"k":98},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Catchlight Micro","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[2.6,2.6]},"p":{"a":0,"k":[-4.6,4.2]},"nm":"Ellipse"},{"ty":"fl","c":{"a":0,"k":[1,0.941,0.72,1]},"o":{"a":0,"k":90},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Pupil","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[12.5,12.5]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"fl","c":{"a":0,"k":[0.11,0.075,0.055,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Iris Core Glow","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[18.5,18.5]},"p":{"a":0,"k":[0,1.2]},"nm":"Ellipse"},{"ty":"fl","c":{"a":0,"k":[0.98,0.76,0.31,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Amber Iris","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[24,24]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"fl","c":{"a":0,"k":[0.898,0.569,0.165,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"st","c":{"a":0,"k":[0.961,0.847,0.569,1]},"o":{"a":0,"k":95},"w":{"a":0,"k":2},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Eye Socket Rim","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[29,29]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"fl","c":{"a":0,"k":[0.165,0.098,0.055,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0,"parent":1},{"ddd":0,"ind":10,"ty":4,"nm":"Amber Eye R","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[21,-4,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[100,100,100],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":80,"s":[100,100,100],"o":{"x":[0.7],"y":[0]},"i":{"x":[0.84],"y":[0]}},{"t":90,"s":[106,6,100],"o":{"x":[0.16],"y":[1]},"i":{"x":[0.3],"y":[1]}},{"t":95,"s":[106,6,100],"o":{"x":[0.16],"y":[1]},"i":{"x":[0.3],"y":[1]}},{"t":108,"s":[100,100,100],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[100,100,100]}]}},"ao":0,"shapes":[{"ty":"gr","nm":"Catchlight Main","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[5.8,5.8]},"p":{"a":0,"k":[-3,-4.6]},"nm":"Ellipse"},{"ty":"fl","c":{"a":0,"k":[0.988,0.965,0.922,1]},"o":{"a":0,"k":98},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Catchlight Micro","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[2.6,2.6]},"p":{"a":0,"k":[4.6,4.2]},"nm":"Ellipse"},{"ty":"fl","c":{"a":0,"k":[1,0.941,0.72,1]},"o":{"a":0,"k":90},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Pupil","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[12.5,12.5]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"fl","c":{"a":0,"k":[0.11,0.075,0.055,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Iris Core Glow","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[18.5,18.5]},"p":{"a":0,"k":[0,1.2]},"nm":"Ellipse"},{"ty":"fl","c":{"a":0,"k":[0.98,0.76,0.31,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Amber Iris","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[24,24]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"fl","c":{"a":0,"k":[0.898,0.569,0.165,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"st","c":{"a":0,"k":[0.961,0.847,0.569,1]},"o":{"a":0,"k":95},"w":{"a":0,"k":2},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Eye Socket Rim","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[29,29]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"fl","c":{"a":0,"k":[0.165,0.098,0.055,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0,"parent":1},{"ddd":0,"ind":11,"ty":4,"nm":"Sweeping Brow Ridges","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[0,0,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Left Brow Ridge","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":false,"v":[[-2,-6],[-13,-19],[-28,-28],[-44,-42]],"i":[[0,0],[6.24,5.28],[7.44,5.52],[3.84,3.36]],"o":[[-2.64,-3.12],[-6.24,-5.28],[-7.44,-5.52],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.961,0.847,0.569,1]},"o":{"a":0,"k":98},"w":{"a":0,"k":3.8},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Right Brow Ridge","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":false,"v":[[2,-6],[13,-19],[28,-28],[44,-42]],"i":[[0,0],[-6.24,5.28],[-7.44,5.52],[-3.84,3.36]],"o":[[2.64,-3.12],[6.24,-5.28],[7.44,-5.52],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.961,0.847,0.569,1]},"o":{"a":0,"k":98},"w":{"a":0,"k":3.8},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Left Brow Bevel","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":false,"v":[[-4,-9],[-16,-22],[-31,-31],[-46,-45]],"i":[[0,0],[6.48,5.28],[7.2,5.52],[3.6,3.36]],"o":[[-2.88,-3.12],[-6.48,-5.28],[-7.2,-5.52],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.165,0.098,0.055,1]},"o":{"a":0,"k":92},"w":{"a":0,"k":1.9},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Right Brow Bevel","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":false,"v":[[4,-9],[16,-22],[31,-31],[46,-45]],"i":[[0,0],[-6.48,5.28],[-7.2,5.52],[-3.6,3.36]],"o":[[2.88,-3.12],[6.48,-5.28],[7.2,-5.52],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.165,0.098,0.055,1]},"o":{"a":0,"k":92},"w":{"a":0,"k":1.9},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0,"parent":1},{"ddd":0,"ind":12,"ty":4,"nm":"Facial Heart Disc","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[0,3,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Heart Disc Inner","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[0,-10],[-23,-27],[-43,-4],[-24,24],[0,33],[24,24],[43,-4],[23,-27]],"i":[[8,-6],[14,-1],[2,-16],[-12,-8],[-8,0],[-12,8],[2,16],[14,-1]],"o":[[-8,-6],[-14,-1],[-2,16],[12,8],[8,0],[12,-8],[-2,-16],[-14,-1]]}}},{"ty":"fl","c":{"a":0,"k":[0.945,0.855,0.706,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"st","c":{"a":0,"k":[0.69,0.467,0.243,1]},"o":{"a":0,"k":90},"w":{"a":0,"k":2.8},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0,"parent":1},{"ddd":0,"ind":13,"ty":4,"nm":"Carved Owl Head Base","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[0,0,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Head Body","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[0,-34],[-25,-42],[-48,-51],[-49,-15],[-48,14],[-28,38],[0,48],[28,38],[48,14],[49,-15],[48,-51],[25,-42]],"i":[[12,0],[12,6],[10,-2],[-2,-14],[-1,-12],[-10,-10],[-12,0],[-10,10],[-1,12],[2,14],[4,14],[12,-6]],"o":[[-12,0],[-12,-6],[-4,14],[2,12],[1,12],[10,10],[12,0],[10,-10],[1,-12],[-2,-14],[-10,-2],[-12,6]]}}},{"ty":"fl","c":{"a":0,"k":[0.361,0.22,0.122,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"st","c":{"a":0,"k":[0.165,0.098,0.055,1]},"o":{"a":0,"k":100},"w":{"a":0,"k":2.6},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0,"parent":1},{"ddd":0,"ind":1,"ty":4,"nm":"Owl Head Rig","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":45,"s":[1.3],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":135,"s":[-1.3],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":180,"s":[0]}]},"p":{"a":0,"k":[100,100,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[100,100,100],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":90,"s":[102.2,102.2,100],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":180,"s":[100,100,100]}]}},"ao":0,"shapes":[],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":14,"ty":4,"nm":"Chest Plume Scallops","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[100,100,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Center Plume","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[-16,48],[0,62],[16,48],[0,42]],"i":[[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"fl","c":{"a":0,"k":[0.545,0.345,0.173,1]},"o":{"a":0,"k":90},"r":1,"bm":0,"nm":"Fill"},{"ty":"st","c":{"a":0,"k":[0.165,0.098,0.055,1]},"o":{"a":0,"k":85},"w":{"a":0,"k":1.4},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Left Plume","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[-38,42],[-22,56],[-8,46],[-22,36]],"i":[[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"fl","c":{"a":0,"k":[0.361,0.22,0.122,1]},"o":{"a":0,"k":92},"r":1,"bm":0,"nm":"Fill"},{"ty":"st","c":{"a":0,"k":[0.165,0.098,0.055,1]},"o":{"a":0,"k":85},"w":{"a":0,"k":1.4},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Right Plume","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[38,42],[22,56],[8,46],[22,36]],"i":[[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"fl","c":{"a":0,"k":[0.361,0.22,0.122,1]},"o":{"a":0,"k":92},"r":1,"bm":0,"nm":"Fill"},{"ty":"st","c":{"a":0,"k":[0.165,0.098,0.055,1]},"o":{"a":0,"k":85},"w":{"a":0,"k":1.4},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":15,"ty":4,"nm":"Medallion Inner Ring","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[100,100,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Track","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[126,126]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"st","c":{"a":0,"k":[0.243,0.145,0.078,1]},"o":{"a":0,"k":85},"w":{"a":0,"k":2.2},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Brass Thread","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[121,121]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"st","c":{"a":0,"k":[0.71,0.506,0.239,1]},"o":{"a":0,"k":50},"w":{"a":0,"k":1},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":16,"ty":4,"nm":"Walnut Medallion Base","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[100,100,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Base Disc","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[142,142]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"fl","c":{"a":0,"k":[0.165,0.098,0.055,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":17,"ty":4,"nm":"Ambient Gold Halo","sr":1,"ks":{"o":{"a":1,"k":[{"t":0,"s":[10],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":90,"s":[21],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":180,"s":[10]}]},"r":{"a":0,"k":0},"p":{"a":0,"k":[100,100,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[96,96,100],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":90,"s":[102,102,100],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":180,"s":[96,96,100]}]}},"ao":0,"shapes":[{"ty":"gr","nm":"Halo","bm":0,"it":[{"ty":"el","d":1,"s":{"a":0,"k":[164,164]},"p":{"a":0,"k":[0,0]},"nm":"Ellipse"},{"ty":"fl","c":{"a":0,"k":[0.98,0.76,0.31,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0}]};
+    const FILE_NAME = "07-carved-owl-guardian.json";
+    const stage = document.getElementById('logoStage');
+    const anim = lottie.loadAnimation({
+      container: stage,
+      renderer: 'svg',
+      loop: true,
+      autoplay: true,
+      animationData: JSON.parse(JSON.stringify(LOGO_DATA)),
+      rendererSettings: { preserveAspectRatio: 'xMidYMid meet' }
+    });
+    const slider = document.getElementById('sizeSlider');
+    const sizeVal = document.getElementById('sizeVal');
+    slider.addEventListener('input', () => {
+      const px = slider.value + 'px';
+      stage.style.width = px;
+      stage.style.height = px;
+      sizeVal.textContent = px;
+    });
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.body.classList.toggle('light');
+      themeBtn.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
+    });
+    const toast = document.getElementById('toast');
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(LOGO_DATA));
+        toast.textContent = 'JSON disalin ke clipboard!';
+      } catch {
+        toast.textContent = 'Gagal menyalin otomatis — gunakan tombol Download.';
+      }
+      setTimeout(() => { toast.textContent = ''; }, 2400);
+    });
+    document.getElementById('dlBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(LOGO_DATA)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = FILE_NAME;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  </script>
+</body>
+</html>

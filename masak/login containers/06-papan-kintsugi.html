@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>06 — Papan Shou-Sugi-Ban Kintsugi | Vaultra Login</title>
+<style>
+  :root {
+    --bg-void: #0b0603;
+    --bg-room: #130b06;
+    --text-cream: #faf3e8;
+    --text-warm: #e8d5b9;
+    --text-muted: #b0987d;
+    --brass-hi: #fff0c4;
+    --brass: #e2b574;
+    --brass-mid: #b8843f;
+    --brass-lo: #6c4619;
+    --walnut-deep: #1a0f08;
+    --walnut-dark: #25160c;
+    --walnut-mid: #3a2313;
+    --mahogany: #2f1410;
+    --copper: #c97343;
+    --ok: #7fd49f;
+    --err: #ee7d80;
+    --font-display: Georgia, "Times New Roman", "Palatino Linotype", serif;
+    --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg-void);
+    color: var(--text-cream);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Pure-CSS ambient smoked-walnut room backdrop (instant LCP) */
+  body {
+    background-image:
+      radial-gradient(ellipse 68% 58% at 50% 42%, rgba(78, 46, 22, 0.34) 0%, rgba(28, 16, 8, 0.56) 45%, rgba(8, 4, 2, 0.96) 100%),
+      repeating-linear-gradient(90deg, rgba(255, 214, 158, 0.015) 0px, rgba(255, 214, 158, 0.015) 1px, transparent 1px, transparent 34px),
+      linear-gradient(180deg, #160c06 0%, #0d0703 55%, #070402 100%);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ================= TOP SWITCHER BAR ================= */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 12px 18px;
+    background: rgba(15, 9, 5, 0.95);
+    border-bottom: 1px solid rgba(226, 181, 116, 0.22);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  }
+  .brand-mini {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--brass-hi);
+    text-transform: uppercase;
+  }
+  .brand-mini svg { width: 24px; height: 24px; flex-shrink: 0; }
+  .pill-rail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    justify-content: center;
+  }
+  .pill-btn {
+    min-width: 34px;
+    height: 32px;
+    padding: 0 9px;
+    border-radius: 9px;
+    border: 1px solid rgba(226, 181, 116, 0.22);
+    background: rgba(34, 21, 12, 0.9);
+    color: var(--text-warm);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s, transform 0.12s;
+  }
+  .pill-btn:hover { border-color: rgba(226, 181, 116, 0.65); color: var(--brass-hi); transform: translateY(-1px); }
+  .pill-btn.active {
+    background: linear-gradient(180deg, #f0c986 0%, #c89143 100%);
+    color: #1a1007;
+    border-color: #ffe8b8;
+    box-shadow: 0 0 0 1px rgba(255, 232, 184, 0.25), 0 4px 14px rgba(226, 181, 116, 0.28);
+  }
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-btn {
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1px solid rgba(226, 181, 116, 0.34);
+    background: #1f130b;
+    color: var(--text-cream);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .nav-btn:hover { background: #2f1d11; border-color: var(--brass); color: var(--brass-hi); }
+  .nav-btn.active { background: var(--brass); color: #1a1007; border-color: var(--brass-hi); }
+
+  /* ================= STAGE & GRID ================= */
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 18px 40px;
+    gap: 20px;
+    position: relative;
+  }
+  .stage-meta {
+    text-align: center;
+    max-width: 560px;
+  }
+  .stage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brass);
+    background: rgba(226, 181, 116, 0.1);
+    border: 1px solid rgba(226, 181, 116, 0.28);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .stage-title {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 3vw, 29px);
+    font-weight: 700;
+    color: var(--text-cream);
+    letter-spacing: -0.01em;
+  }
+  .stage-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .stage-mount {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: cardEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes cardEnter {
+    from { opacity: 0; transform: translateY(14px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .stage-hint {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--brass-hi);
+    background: #1e130b;
+    border: 1px solid rgba(226, 181, 116, 0.35);
+    border-bottom-width: 2px;
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  /* Grid overview */
+  .grid-view {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 26px 20px 56px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 28px;
+  }
+  .grid-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 14px 16px;
+    border-radius: 20px;
+    background: rgba(20, 12, 7, 0.72);
+    border: 1px solid rgba(226, 181, 116, 0.16);
+    cursor: pointer;
+    transition: border-color 0.16s, transform 0.18s;
+  }
+  .grid-cell:hover {
+    border-color: rgba(226, 181, 116, 0.58);
+    transform: translateY(-3px);
+  }
+  .grid-cell-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-warm);
+    padding: 0 4px;
+  }
+  .grid-cell-head span.num {
+    font-family: var(--font-mono);
+    color: var(--brass);
+    font-weight: 700;
+  }
+  .grid-scale-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    transform: scale(0.84);
+    transform-origin: top center;
+    margin-bottom: -64px;
+  }
+  .hidden { display: none !important; }
+
+  /* ================= SHARED FORM CONTROLS (FAST INP, NO transition-all) ================= */
+  .vc-login {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    color: var(--text-cream);
+    isolation: isolate;
+  }
+  .vc-form-inner { position: relative; z-index: 3; }
+  .vc-head { text-align: center; margin-bottom: 18px; }
+  .vc-logo-wrap { display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .vc-title {
+    font-family: var(--font-display);
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text-cream);
+    letter-spacing: -0.01em;
+  }
+  .vc-sub {
+    font-size: 12.5px;
+    color: rgba(243, 222, 192, 0.8);
+    margin-top: 4px;
+  }
+  .vc-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgba(12, 7, 4, 0.82);
+    border: 1px solid rgba(226, 181, 116, 0.24);
+    margin-bottom: 16px;
+  }
+  .vc-tab {
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-warm);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.12s, color 0.12s;
+  }
+  .vc-tab:hover { color: var(--brass-hi); background: rgba(226, 181, 116, 0.08); }
+  .vc-tab.is-active {
+    background: linear-gradient(180deg, #eec784 0%, #c89042 100%);
+    color: #191007;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+  .vc-field { margin-bottom: 12px; }
+  .vc-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-warm);
+    margin-bottom: 6px;
+  }
+  .vc-label .req { color: var(--brass); }
+  .vc-input-wrap { position: relative; }
+  .vc-input-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--brass);
+    pointer-events: none;
+    display: flex;
+  }
+  .vc-input {
+    width: 100%;
+    height: 43px;
+    padding: 0 13px 0 38px;
+    border-radius: 10px;
+    border: 1px solid rgba(176, 140, 96, 0.42);
+    background: rgba(14, 9, 5, 0.88);
+    color: var(--text-cream);
+    font-size: 13.5px;
+    font-family: var(--font-sans);
+    outline: none;
+    transition: border-color 0.1s, background-color 0.1s;
+  }
+  .vc-input.no-icon { padding-left: 13px; }
+  .vc-input.has-eye { padding-right: 42px; }
+  .vc-input::placeholder { color: #8c755d; }
+  .vc-input:focus {
+    border-color: var(--brass);
+    background: rgba(20, 12, 7, 0.96);
+    box-shadow: 0 0 0 2px rgba(226, 181, 116, 0.22);
+  }
+  .vc-input.is-invalid { border-color: var(--err); box-shadow: 0 0 0 2px rgba(238, 125, 128, 0.2); }
+  .vc-eye {
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    border: none;
+    background: transparent;
+    color: var(--text-warm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+  .vc-eye:hover { color: var(--brass-hi); }
+  .vc-row-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 4px 0 14px;
+  }
+  .vc-check { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+  .vc-check input { accent-color: var(--brass); width: 14px; height: 14px; cursor: pointer; }
+  .vc-link { color: var(--brass); text-decoration: none; font-weight: 600; cursor: pointer; background: none; border: none; font-size: 12px; }
+  .vc-link:hover { color: var(--brass-hi); text-decoration: underline; }
+  .vc-submit {
+    width: 100%;
+    height: 44px;
+    border-radius: 11px;
+    border: 1px solid #f7dfaf;
+    background: linear-gradient(180deg, #f2cc88 0%, #c98f3f 62%, #a8712a 100%);
+    color: #1b1107;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.72), 0 8px 20px rgba(0, 0, 0, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: filter 0.14s, transform 0.14s;
+  }
+  .vc-submit:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  .vc-submit:active { transform: translateY(0); }
+  .vc-msg {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .vc-msg.show { display: flex; }
+  .vc-msg.error { background: rgba(78, 22, 26, 0.85); border: 1px solid #c95c60; color: #ffdfe0; }
+  .vc-msg.success { background: rgba(20, 56, 36, 0.85); border: 1px solid #4d9e6e; color: #ccf5da; }
+  .vc-foot {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.24em;
+    color: rgba(226, 181, 116, 0.68);
+    text-transform: uppercase;
+  }
+  @keyframes shakeCard {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(3px); }
+  }
+  .is-shake { animation: shakeCard 0.36s ease; }
+
+  @keyframes brassGlow {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(127, 212, 159, 0.45), 0 0 42px rgba(226, 181, 116, 0.32), 0 28px 60px rgba(0, 0, 0, 0.8); }
+    50% { box-shadow: 0 0 0 2px rgba(247, 223, 175, 0.65), 0 0 60px rgba(226, 181, 116, 0.48), 0 28px 60px rgba(0, 0, 0, 0.8); }
+  }
+  .is-unlocked { animation: brassGlow 1.1s ease; }
+
+  /* Reusable wood grain textures via pure CSS */
+  .wood-walnut {
+    background-color: #24150c;
+    background-image:
+      linear-gradient(155deg, rgba(84, 52, 28, 0.38) 0%, rgba(20, 11, 6, 0.88) 100%),
+      repeating-linear-gradient(93deg, rgba(255, 206, 148, 0.028) 0px, rgba(255, 206, 148, 0.028) 2px, transparent 2px, transparent 9px),
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 23px);
+  }
+  .wood-ebony {
+    background-color: #16100c;
+    background-image:
+      linear-gradient(160deg, rgba(58, 38, 24, 0.32) 0%, rgba(12, 8, 5, 0.94) 100%),
+      repeating-linear-gradient(90deg, rgba(226, 181, 116, 0.02) 0px, rgba(226, 181, 116, 0.02) 1px, transparent 1px, transparent 14px);
+  }
+  .wood-mahogany {
+    background-color: #26120e;
+    background-image:
+      linear-gradient(150deg, rgba(112, 46, 30, 0.35) 0%, rgba(24, 10, 8, 0.92) 100%),
+      repeating-linear-gradient(88deg, rgba(255, 190, 130, 0.025) 0px, rgba(255, 190, 130, 0.025) 2px, transparent 2px, transparent 11px);
+  }
+
+  /* =====================================================================
+     DESIGN 01: CABINET DOORS (Lemari Arsip Kembar)
+     ===================================================================== */
+  .d01 {
+    padding: 34px 28px 26px;
+    border-radius: 16px;
+    border: 2px solid #8a622e;
+    box-shadow:
+      inset 0 0 0 6px #180e08,
+      inset 0 0 0 7.5px rgba(226, 181, 116, 0.42),
+      0 28px 60px rgba(0, 0, 0, 0.85);
+  }
+  .d01::before {
+    content: "VAULTRA CABINET · NO. 01";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 16px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #f3d293 0%, #ba843b 100%);
+    color: #1c1107;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    border: 1px solid #fff0c4;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    white-space: nowrap;
+    z-index: 5;
+  }
+  .d01-seam {
+    position: absolute;
+    inset: 14px auto 14px 50%;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(226, 181, 116, 0.16), transparent);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .d01-bracket {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-color: var(--brass);
+    border-style: solid;
+    border-width: 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .d01-bracket.tl { top: 10px; left: 10px; border-top-width: 2.5px; border-left-width: 2.5px; }
+  .d01-bracket.tr { top: 10px; right: 10px; border-top-width: 2.5px; border-right-width: 2.5px; }
+  .d01-bracket.bl { bottom: 10px; left: 10px; border-bottom-width: 2.5px; border-left-width: 2.5px; }
+  .d01-bracket.br { bottom: 10px; right: 10px; border-bottom-width: 2.5px; border-right-width: 2.5px; }
+
+  /* =====================================================================
+     DESIGN 02: KUMIKO SHOJI LANTERN (Lentera Kisi Kumiko)
+     ===================================================================== */
+  .d02 {
+    padding: 0 28px 26px;
+    border-radius: 10px;
+    border: 1px solid rgba(226, 181, 116, 0.45);
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 80% 42% at 50% 0%, rgba(242, 190, 108, 0.18) 0%, transparent 72%),
+      #1a1410;
+    box-shadow: inset 0 0 0 4px #2a1d13, 0 28px 60px rgba(0, 0, 0, 0.85);
+  }
+  .d02-band {
+    margin: 0 -28px 20px;
+    height: 46px;
+    background: #140e0a;
+    border-bottom: 1.5px solid rgba(226, 181, 116, 0.52);
+    position: relative;
+    overflow: hidden;
+  }
+  .d02-band svg { width: 100%; height: 100%; display: block; }
+  .d02-rail {
+    position: absolute;
+    top: 46px;
+    bottom: 0;
+    width: 5px;
+    background: repeating-linear-gradient(180deg, #b8843f 0px, #b8843f 18px, #2b1d12 18px, #2b1d12 22px);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .d02-rail.l { left: 0; }
+  .d02-rail.r { right: 0; }
+  .d02 .vc-input { border-radius: 4px; background: rgba(18, 13, 10, 0.9); }
+  .d02 .vc-tabs, .d02 .vc-tab, .d02 .vc-submit { border-radius: 5px; }
+
+  /* =====================================================================
+     DESIGN 03: APOTHECARY DRAWER (Laci Apotek Kuningan)
+     ===================================================================== */
+  .d03 {
+    padding: 32px 26px 32px;
+    border-radius: 16px;
+    border: 1px solid rgba(226, 181, 116, 0.4);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 224, 168, 0.28),
+      inset 0 -10px 0 #140c06,
+      0 28px 56px rgba(0, 0, 0, 0.85);
+  }
+  .d03-lip {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: -10px;
+    height: 12px;
+    border-radius: 0 0 12px 12px;
+    background: linear-gradient(180deg, #5e3b1f 0%, #3a2312 100%);
+    border: 1px solid rgba(226, 181, 116, 0.35);
+    border-top: none;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.65);
+    z-index: 0;
+  }
+  .d03-pull {
+    width: 112px;
+    height: 20px;
+    margin: 0 auto 14px;
+    border-radius: 0 0 18px 18px;
+    background: linear-gradient(180deg, #ffeec0 0%, #d8a252 52%, #7d521a 100%);
+    border: 1px solid #4a2e0e;
+    box-shadow: inset 0 -4px 6px rgba(42, 24, 8, 0.45), 0 6px 14px rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    color: #241508;
+  }
+  .d03-rivet {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff2cc, #b8843f 65%, #4a2e0e);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    z-index: 4;
+  }
+  .d03-rivet.r1 { top: 14px; left: 14px; }
+  .d03-rivet.r2 { top: 14px; right: 14px; }
+  .d03-rivet.r3 { bottom: 20px; left: 14px; }
+  .d03-rivet.r4 { bottom: 20px; right: 14px; }
+
+  /* =====================================================================
+     DESIGN 04: WATCHMAKER LOUPE (Dial Kronometer Atelier)
+     ===================================================================== */
+  .d04 {
+    padding: 30px 28px 26px;
+    border-radius: 26px;
+    border: 2px solid #c9974d;
+    background:
+      radial-gradient(circle at 50% 18%, rgba(226, 181, 116, 0.14) 0%, transparent 56%),
+      linear-gradient(165deg, #22160f 0%, #110a06 100%);
+    box-shadow:
+      inset 0 0 0 4px #0e0805,
+      inset 0 0 0 5.5px rgba(242, 212, 160, 0.42),
+      0 30px 64px rgba(0, 0, 0, 0.88);
+  }
+  .d04-dial {
+    width: 66px;
+    height: 66px;
+    margin: 0 auto 10px;
+    position: relative;
+  }
+  .d04-dial svg { width: 100%; height: 100%; display: block; }
+  .d04-hand { transform-origin: 33px 33px; animation: tickWatch 8s steps(12) infinite; }
+  @keyframes tickWatch { to { transform: rotate(360deg); } }
+
+  /* =====================================================================
+     DESIGN 05: BOOKBINDER LEDGER (Sampul Kitab Kulit-Walnut Split)
+     ===================================================================== */
+  .d05 {
+    max-width: 580px;
+    display: grid;
+    grid-template-columns: 185px 1fr;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid rgba(226, 181, 116, 0.42);
+    box-shadow: 0 30px 64px rgba(0, 0, 0, 0.88);
+  }
+  .d05-spine {
+    position: relative;
+    padding: 26px 20px;
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(255, 216, 160, 0.08) 12%, rgba(0, 0, 0, 0.15) 18%, transparent 22%),
+      linear-gradient(170deg, #3c1f16 0%, #24110b 65%, #160a06 100%);
+    border-right: 2px solid #9f6d2e;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+  }
+  .d05-rib {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(180deg, rgba(255, 232, 184, 0.3), rgba(20, 9, 5, 0.7));
+    pointer-events: none;
+  }
+  .d05-rib.b1 { top: 20%; }
+  .d05-rib.b2 { top: 80%; }
+  .d05-ribbon {
+    position: absolute;
+    top: -2px;
+    right: 18px;
+    width: 14px;
+    height: 40px;
+    background: linear-gradient(180deg, #b83d3b, #7d2220);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+  }
+  .d05-spine h3 {
+    font-family: var(--font-display);
+    font-size: 19px;
+    color: var(--brass-hi);
+    letter-spacing: 0.02em;
+    margin-top: 8px;
+  }
+  .d05-spine p {
+    font-size: 11px;
+    color: rgba(243, 222, 192, 0.72);
+    line-height: 1.5;
+  }
+  .d05-body {
+    padding: 26px 26px 22px;
+    background: linear-gradient(160deg, #21150e 0%, #140c08 100%);
+  }
+  .d05-body .vc-head { text-align: left; }
+  @media (max-width: 600px) {
+    .d05 { grid-template-columns: 1fr; max-width: 420px; }
+    .d05-spine { border-right: none; border-bottom: 2px solid #9f6d2e; padding: 18px 20px; }
+    .d05-body .vc-head { text-align: center; }
+  }
+
+  /* =====================================================================
+     DESIGN 06: KINTSUGI SLAB (Papan Shou-Sugi-Ban & Retak Emas)
+     ===================================================================== */
+  .d06 {
+    padding: 30px 28px 26px;
+    border-radius: 18px;
+    background:
+      linear-gradient(145deg, #1b1512 0%, #0d0a08 58%, #150e0a 100%);
+    border: 1.5px solid rgba(201, 115, 67, 0.42);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 226, 174, 0.25),
+      0 30px 64px rgba(0, 0, 0, 0.9);
+    overflow: hidden;
+  }
+  .d06-veins {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.78;
+  }
+  .d06 .vc-submit {
+    border-color: #f6c493;
+    background: linear-gradient(180deg, #f3cb83 0%, #c97343 70%, #9b4b24 100%);
+  }
+
+  /* =====================================================================
+     DESIGN 07: BRASS VAULT SAFE (Brankas Roda Sandi)
+     ===================================================================== */
+  .d07 {
+    padding: 28px 30px 26px;
+    border-radius: 14px;
+    background:
+      linear-gradient(155deg, #27201c 0%, #14100e 65%, #0d0a08 100%);
+    border: 2.5px solid #967038;
+    box-shadow:
+      inset 0 0 0 5px #110c09,
+      inset 0 0 0 6.5px rgba(226, 181, 116, 0.36),
+      0 30px 64px rgba(0, 0, 0, 0.92);
+  }
+  .d07-hinge {
+    position: absolute;
+    left: -9px;
+    width: 14px;
+    height: 44px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #543714, #f0c980, #694519);
+    border: 1px solid #2b1b0a;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+    z-index: 4;
+  }
+  .d07-hinge.h1 { top: 68px; }
+  .d07-hinge.h2 { bottom: 68px; }
+  .d07-wheel {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 10px;
+    transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  .d07.is-spinning .d07-wheel { transform: rotate(270deg); }
+  .d07-wheel svg { width: 100%; height: 100%; display: block; }
+
+  /* =====================================================================
+     DESIGN 08: VIOLIN LUTHIER ARCH (Lengkung Resonansi Biola)
+     ===================================================================== */
+  .d08 {
+    padding: 46px 30px 28px;
+    border-radius: 190px 190px 22px 22px / 70px 70px 22px 22px;
+    border: 1.5px solid #b5813d;
+    box-shadow:
+      inset 0 0 0 5px #1d0d0a,
+      inset 0 0 0 6.5px rgba(242, 210, 152, 0.4),
+      0 30px 64px rgba(0, 0, 0, 0.88);
+    overflow: hidden;
+  }
+  .d08-fhole {
+    position: absolute;
+    top: 132px;
+    width: 24px;
+    height: 120px;
+    opacity: 0.34;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .d08-fhole.l { left: 8px; }
+  .d08-fhole.r { right: 8px; transform: scaleX(-1); }
+
+  /* =====================================================================
+     DESIGN 09: MARQUETRY DIAMOND (Inlay Wajik Marquetry)
+     ===================================================================== */
+  .d09 {
+    padding: 14px;
+    border-radius: 20px;
+    background:
+      conic-gradient(from 45deg at 50% 50%, #4b2f19 0deg 90deg, #27170c 90deg 180deg, #5e3c20 180deg 270deg, #1d1109 270deg 360deg);
+    background-size: 32px 32px;
+    border: 1.5px solid rgba(226, 181, 116, 0.62);
+    box-shadow: 0 30px 64px rgba(0, 0, 0, 0.9);
+  }
+  .d09-inner {
+    border-radius: 12px;
+    padding: 26px 26px 22px;
+    background: linear-gradient(160deg, #1f140d 0%, #110a06 100%);
+    border: 1.5px solid rgba(226, 181, 116, 0.48);
+    box-shadow: inset 0 1px 0 rgba(255, 232, 184, 0.28);
+  }
+
+  /* =====================================================================
+     DESIGN 10: FLOATING TAMBOUR CONSOLE (Konsol Slats Tambour)
+     ===================================================================== */
+  .d10 {
+    padding: 26px 34px;
+    border-radius: 22px;
+    background:
+      repeating-linear-gradient(90deg, #2a190e 0px, #3b2414 4px, #160c06 5px, #1b1008 9px);
+    border: 1px solid rgba(226, 181, 116, 0.34);
+    box-shadow: 0 32px 68px rgba(0, 0, 0, 0.92);
+  }
+  .d10-core {
+    position: relative;
+    z-index: 2;
+    padding: 26px 24px 22px;
+    border-radius: 16px;
+    background: linear-gradient(170deg, #1c130d 0%, #0e0906 100%);
+    border: 1px solid rgba(226, 181, 116, 0.46);
+    box-shadow:
+      0 18px 34px rgba(0, 0, 0, 0.78),
+      inset 0 1px 0 rgba(255, 234, 188, 0.35),
+      inset 0 -1px 0 rgba(226, 181, 116, 0.35);
+  }
+  .d10::after {
+    content: "";
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    bottom: 10px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--brass-hi), transparent);
+    box-shadow: 0 0 18px rgba(226, 181, 116, 0.7);
+    z-index: 3;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<main class="stage">
+  <div class="stage-meta">
+    <div class="stage-badge">06 / 10 · KINTSUGI</div>
+    <h1 class="stage-title">Papan Shou-Sugi-Ban Kintsugi</h1>
+    <p class="stage-desc">Kayu arang obsidian gelap dengan urat retakan emas kintsugi mengalir dan tombol aksen tembaga hangat.</p>
+  </div>
+
+  <div class="stage-mount" id="stageMount">
+    <div class="vc-login d06" data-card="d06">
+          <svg class="d06-veins" viewBox="0 0 420 480" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="kv_d06" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff0bc"/><stop offset="45%" stop-color="#e2b574"/><stop offset="100%" stop-color="#c97343"/>
+              </linearGradient>
+            </defs>
+            <path d="M-4 82 L64 96 L104 68 L142 98 L168 88" fill="none" stroke="url(#kv_d06)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M424 148 L368 172 L344 218 L382 276 L356 320" fill="none" stroke="url(#kv_d06)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-4 402 L58 378 L98 416 L146 392 L192 430 L248 412 L298 484" fill="none" stroke="url(#kv_d06)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          
+      <div class="vc-form-inner" data-uid="d06">
+        <div class="vc-head">
+          <div class="vc-logo-wrap"><svg width="38" height="38" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="lg_d06" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff1c8"/><stop offset="50%" stop-color="#e2b574"/><stop offset="100%" stop-color="#9e6c28"/>
+        </linearGradient>
+      </defs>
+      <rect x="3" y="3" width="38" height="38" rx="11" fill="#1b1008" stroke="url(#lg_d06)" stroke-width="1.8"/>
+      <path d="M13 14L22 31L31 14" stroke="url(#lg_d06)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="22" cy="13.5" r="2.3" fill="#ffeec0"/>
+    </svg></div>
+          <h2 class="vc-title" data-role="title">Masuk ke Brankas</h2>
+          <p class="vc-sub" data-role="sub">Akses koleksi tautan dan arsip pribadi Anda</p>
+        </div>
+
+        <div class="vc-tabs" role="tablist">
+          <button type="button" class="vc-tab is-active" data-tab="login">Masuk</button>
+          <button type="button" class="vc-tab" data-tab="register">Daftar</button>
+        </div>
+
+        <div class="vc-msg" data-role="msg" role="alert"></div>
+
+        <form data-role="form" novalidate>
+          <div class="vc-field">
+            <label class="vc-label" for="u_d06"><span>Username <span class="req">*</span></span></label>
+            <div class="vc-input-wrap">
+              <span class="vc-input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+              <input id="u_d06" name="username" class="vc-input" type="text" autocomplete="username" placeholder="contoh: ade.atelier">
+            </div>
+          </div>
+
+          <div class="vc-field hidden" data-role="nameField">
+            <label class="vc-label" for="n_d06"><span>Nama tampilan</span></label>
+            <div class="vc-input-wrap">
+              <input id="n_d06" name="displayName" class="vc-input no-icon" type="text" placeholder="Opsional">
+            </div>
+          </div>
+
+          <div class="vc-field">
+            <label class="vc-label" for="p_d06"><span>Kata sandi <span class="req">*</span></span></label>
+            <div class="vc-input-wrap">
+              <span class="vc-input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+              <input id="p_d06" name="password" class="vc-input has-eye" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter">
+              <button type="button" class="vc-eye" data-role="eye" aria-label="Lihat kata sandi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+
+          <div class="vc-row-meta" data-role="loginMeta">
+            <label class="vc-check"><input type="checkbox" checked> <span>Ingat perangkat</span></label>
+            <button type="button" class="vc-link" data-role="forgot">Lupa sandi?</button>
+          </div>
+
+          <button type="submit" class="vc-submit" data-role="submit">
+            <span>Buka Brankas</span> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+
+        <div class="vc-foot">VAULTRA · WOODCRAFT ATELIER</div>
+      </div>
+        </div>
+  </div>
+
+  <div class="stage-hint">
+    <a class="nav-btn" style="text-decoration:none;" href="./05-sampul-kitab-kulit-walnut.html">&larr; 05</a>
+    <a class="nav-btn" style="text-decoration:none;" href="./07-brankas-roda-sandi.html">07 &rarr;</a>
+  </div>
+</main>
+
+<script>
+(() => {
+  const EYE = "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>";
+  const EYE_OFF = "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3l18 18\"/><path d=\"M10.6 10.6A2 2 0 0 0 13.4 13.4\"/><path d=\"M9.9 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-4.3 5.1\"/><path d=\"M6.6 6.6A17.6 17.6 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.6-1.1\"/></svg>";
+  const ARROW = "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"M13 6l6 6-6 6\"/></svg>";
+  const root = document.getElementById('stageMount');
+  const card = root.querySelector('[data-card]');
+  const form = root.querySelector('[data-role="form"]');
+  const titleEl = root.querySelector('[data-role="title"]');
+  const subEl = root.querySelector('[data-role="sub"]');
+  const nameField = root.querySelector('[data-role="nameField"]');
+  const loginMeta = root.querySelector('[data-role="loginMeta"]');
+  const submitBtn = root.querySelector('[data-role="submit"]');
+  const msgEl = root.querySelector('[data-role="msg"]');
+  const userIn = form.querySelector('input[name="username"]');
+  const passIn = form.querySelector('input[name="password"]');
+  const eyeBtn = root.querySelector('[data-role="eye"]');
+  const forgotBtn = root.querySelector('[data-role="forgot"]');
+  const baseTitle = titleEl.textContent;
+  const baseSub = subEl.textContent;
+  let mode = 'login';
+
+  const showMsg = (type, text) => {
+    msgEl.className = 'vc-msg show ' + type;
+    msgEl.textContent = text;
+  };
+
+  root.querySelectorAll('.vc-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      mode = btn.dataset.tab;
+      root.querySelectorAll('.vc-tab').forEach((b) => b.classList.toggle('is-active', b === btn));
+      msgEl.className = 'vc-msg';
+      userIn.classList.remove('is-invalid');
+      passIn.classList.remove('is-invalid');
+      if (mode === 'register') {
+        nameField.classList.remove('hidden');
+        loginMeta.classList.add('hidden');
+        titleEl.textContent = 'Buat Akun Baru';
+        subEl.textContent = 'Simpan & lindungi koleksi tautan pribadi Anda';
+        submitBtn.innerHTML = '<span>Daftar &amp; Masuk</span> ' + ARROW;
+      } else {
+        nameField.classList.add('hidden');
+        loginMeta.classList.remove('hidden');
+        titleEl.textContent = baseTitle;
+        subEl.textContent = baseSub;
+        submitBtn.innerHTML = '<span>Buka Brankas</span> ' + ARROW;
+      }
+    });
+  });
+
+  eyeBtn.addEventListener('click', () => {
+    const reveal = passIn.type === 'password';
+    passIn.type = reveal ? 'text' : 'password';
+    eyeBtn.innerHTML = reveal ? EYE_OFF : EYE;
+    eyeBtn.setAttribute('aria-label', reveal ? 'Sembunyikan kata sandi' : 'Lihat kata sandi');
+  });
+
+  forgotBtn.addEventListener('click', () => {
+    showMsg('success', 'Demo UI: Hubungi administrator brankas untuk reset sandi.');
+  });
+
+  userIn.addEventListener('input', () => userIn.classList.remove('is-invalid'));
+  passIn.addEventListener('input', () => passIn.classList.remove('is-invalid'));
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const u = userIn.value.trim();
+    const p = passIn.value;
+    userIn.classList.remove('is-invalid');
+    passIn.classList.remove('is-invalid');
+    card.classList.remove('is-shake', 'is-unlocked', 'is-spinning');
+    void card.offsetWidth;
+    if (!u) {
+      userIn.classList.add('is-invalid');
+      card.classList.add('is-shake');
+      showMsg('error', 'Username wajib diisi.');
+      userIn.focus();
+      return;
+    }
+    if (p.length < 6) {
+      passIn.classList.add('is-invalid');
+      card.classList.add('is-shake');
+      showMsg('error', 'Kata sandi minimal 6 karakter.');
+      passIn.focus();
+      return;
+    }
+    card.classList.add('is-unlocked', 'is-spinning');
+    showMsg('success', mode === 'register'
+      ? 'Demo sukses: akun @' + u + ' siap dibuat.'
+      : 'Brankas terbuka untuk @' + u + ' (simulasi klien).');
+  });
+})();
+</script>
+</body>
+</html>

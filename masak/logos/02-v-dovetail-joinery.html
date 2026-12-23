@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>02 — V Dovetail Joinery | Vaultra Logo JSON</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0c0704;
+    --surface: #1b110b;
+    --border: rgba(226, 181, 116, 0.28);
+    --text: #faf3e8;
+    --muted: #b89e82;
+    --brass: #e2b574;
+    --well: #140c07;
+  }
+  body.light {
+    --bg: #f3ece1;
+    --surface: #fffdf9;
+    --border: rgba(155, 91, 34, 0.28);
+    --text: #1e1713;
+    --muted: #6c5949;
+    --brass: #9b5b22;
+    --well: #efe6d8;
+  }
+  body {
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    padding: 26px 20px 48px;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .topbar {
+    max-width: 1180px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .badge {
+    font: 700 10.5px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brass);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.12s, transform 0.12s;
+  }
+  .btn:hover { border-color: var(--brass); transform: translateY(-1px); }
+  .btn-primary {
+    background: linear-gradient(180deg, #f2cc88, #c89042);
+    color: #1a1007;
+    border-color: #ffe8b8;
+  }
+  .grid {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.22);
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .card:hover { border-color: var(--brass); transform: translateY(-3px); }
+  .well {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    border-radius: 14px;
+    background: var(--well);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 10px;
+  }
+  .well > div { width: 100%; height: 100%; }
+  .meta-top {
+    display: flex;
+    justify-content: space-between;
+    font: 700 10px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: 0.14em;
+    color: var(--brass);
+  }
+  .card h2 { font-family: Georgia, serif; font-size: 15.5px; line-height: 1.25; }
+  .card p { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .solo {
+    max-width: 560px;
+    margin: 18px auto 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 22px 54px rgba(0,0,0,0.34);
+  }
+  .solo h1 { font-family: Georgia, serif; font-size: 26px; margin: 10px 0 6px; }
+  .solo p.desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
+  .solo-stage {
+    width: 100%;
+    min-height: 240px;
+    border-radius: 18px;
+    background: var(--well);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    padding: 16px;
+  }
+  .size-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .size-row input[type="range"] { width: 160px; accent-color: #e2b574; }
+  .size-val { font-family: ui-monospace, Consolas, monospace; color: var(--brass); font-weight: 700; min-width: 44px; }
+  .toast { font-size: 12px; color: #7fd49f; min-height: 18px; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="badge">02 / 10 · MONOGRAM V</span>
+    <div class="actions">
+      <a class="btn" href="./index.html">&larr; Galeri</a>
+      <a class="btn" href="./01-v-brass-arch-seal.html">&larr; 01</a>
+      <a class="btn" href="./03-v-violin-crest.html">03 &rarr;</a>
+      <button type="button" class="btn" id="themeBtn">Mode Terang</button>
+    </div>
+  </header>
+
+  <main class="solo">
+    <h1>V Dovetail Joinery</h1>
+    <p class="desc">Sambungan kayu dovetail maple-walnut presisi membentuk huruf V dengan kilau sambungan kuningan.</p>
+    <div class="solo-stage">
+      <div id="logoStage" style="width:168px;height:168px;"></div>
+    </div>
+    <div class="size-row">
+      <label for="sizeSlider">Ukuran preview:</label>
+      <input id="sizeSlider" type="range" min="32" max="200" value="168">
+      <span class="size-val" id="sizeVal">168px</span>
+    </div>
+    <div class="actions" style="justify-content:center;">
+      <button type="button" class="btn btn-primary" id="dlBtn">Download .json</button>
+      <button type="button" class="btn" id="copyBtn">Salin JSON</button>
+    </div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+  </main>
+
+  <script src="./lottie_light.min.js"></script>
+  <script>
+    const LOGO_DATA = {"v":"5.7.4","fr":60,"ip":0,"op":180,"w":200,"h":200,"nm":"Vaultra Logo 02 - V Dovetail Joinery","ddd":0,"assets":[],"layers":[{"ddd":0,"ind":1,"ty":4,"nm":"Joint Glint Top Left","sr":1,"ks":{"o":{"a":1,"k":[{"t":0,"s":[0],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":62,"s":[0],"o":{"x":[0.16],"y":[1]},"i":{"x":[0.3],"y":[1]}},{"t":73,"s":[100],"o":{"x":[0.7],"y":[0]},"i":{"x":[0.84],"y":[0]}},{"t":92,"s":[0],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[0]}]},"r":{"a":1,"k":[{"t":0,"s":[0],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":62,"s":[-22],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":92,"s":[22],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[0]}]},"p":{"a":0,"k":[72,62,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[15,15,100],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":62,"s":[15,15,100],"o":{"x":[0.34],"y":[1.35]},"i":{"x":[0.64],"y":[1]}},{"t":73,"s":[118,118,100],"o":{"x":[0.7],"y":[0]},"i":{"x":[0.84],"y":[0]}},{"t":92,"s":[15,15,100],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[15,15,100]}]}},"ao":0,"shapes":[{"ty":"gr","nm":"Star","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[0,-6.2],[0.96,-0.96],[6.2,0],[0.96,0.96],[0,6.2],[-0.96,0.96],[-6.2,0],[-0.96,-0.96]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"fl","c":{"a":0,"k":[1,0.969,0.843,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"st","c":{"a":0,"k":[0.898,0.706,0.365,1]},"o":{"a":0,"k":80},"w":{"a":0,"k":0.7},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":2,"ty":4,"nm":"Joint Glint Apex","sr":1,"ks":{"o":{"a":1,"k":[{"t":0,"s":[0],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":118,"s":[0],"o":{"x":[0.16],"y":[1]},"i":{"x":[0.3],"y":[1]}},{"t":130,"s":[100],"o":{"x":[0.7],"y":[0]},"i":{"x":[0.84],"y":[0]}},{"t":150,"s":[0],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[0]}]},"r":{"a":1,"k":[{"t":0,"s":[0],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":118,"s":[-22],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":150,"s":[22],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[0]}]},"p":{"a":0,"k":[100,146,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[15,15,100],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":118,"s":[15,15,100],"o":{"x":[0.34],"y":[1.35]},"i":{"x":[0.64],"y":[1]}},{"t":130,"s":[118,118,100],"o":{"x":[0.7],"y":[0]},"i":{"x":[0.84],"y":[0]}},{"t":150,"s":[15,15,100],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[15,15,100]}]}},"ao":0,"shapes":[{"ty":"gr","nm":"Star","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[0,-7.5],[1.17,-1.17],[7.5,0],[1.17,1.17],[0,7.5],[-1.17,1.17],[-7.5,0],[-1.17,-1.17]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"fl","c":{"a":0,"k":[1,0.969,0.843,1]},"o":{"a":0,"k":100},"r":1,"bm":0,"nm":"Fill"},{"ty":"st","c":{"a":0,"k":[0.765,0.525,0.208,1]},"o":{"a":0,"k":80},"w":{"a":0,"k":0.7},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":3,"ty":4,"nm":"Top Walnut Keystone Pin","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":1,"k":[{"t":0,"s":[100,96,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":62,"s":[100,92.2,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":92,"s":[100,92.2,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":148,"s":[100,96,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":180,"s":[100,96,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Keystone Grain","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":false,"v":[[-6,-34],[-4,-8]],"i":[[0,0],[0,0]],"o":[[0,0],[0,0]]}}},{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":false,"v":[[5,-34],[3,-6]],"i":[[0,0],[0,0]],"o":[[0,0],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.11,0.063,0.035,1]},"o":{"a":0,"k":42},"w":{"a":0,"k":1},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Keystone Brass Trim","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[-20,-39],[20,-39],[10,-10],[0,8],[-10,-10]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.898,0.706,0.365,1]},"o":{"a":0,"k":95},"w":{"a":0,"k":1.35},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Keystone Walnut Body","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[-18.5,-37.5],[18.5,-37.5],[9,-11],[0,6],[-9,-11]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"gf","o":{"a":0,"k":100},"r":1,"bm":0,"g":{"p":3,"k":{"a":0,"k":[0,0.278,0.173,0.094,0.5,0.2,0.118,0.063,1,0.165,0.098,0.055]}},"s":{"a":0,"k":[0,-38]},"e":{"a":0,"k":[0,8]},"t":1,"h":{"a":0,"k":0},"a":{"a":0,"k":0},"nm":"Gradient Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":4,"ty":4,"nm":"Left Walnut Dovetail Wedge","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":1,"k":[{"t":0,"s":[100,100,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":62,"s":[96.8,100.8,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":92,"s":[96.8,100.8,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":148,"s":[100,100,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":180,"s":[100,100,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Left Wedge Edge","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[-54,-36],[-47,-36],[-19.5,39],[-54,39]],"i":[[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.765,0.525,0.208,1]},"o":{"a":0,"k":82},"w":{"a":0,"k":1.15},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Left Wedge Body","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[-53,-35],[-47.8,-35],[-21,38],[-53,38]],"i":[[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"gf","o":{"a":0,"k":100},"r":1,"bm":0,"g":{"p":3,"k":{"a":0,"k":[0,0.278,0.173,0.094,0.55,0.2,0.118,0.063,1,0.11,0.063,0.035]}},"s":{"a":0,"k":[-54,-20]},"e":{"a":0,"k":[-18,38]},"t":1,"h":{"a":0,"k":0},"a":{"a":0,"k":0},"nm":"Gradient Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":5,"ty":4,"nm":"Right Walnut Dovetail Wedge","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":1,"k":[{"t":0,"s":[100,100,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":62,"s":[103.2,100.8,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":92,"s":[103.2,100.8,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":148,"s":[100,100,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":180,"s":[100,100,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Right Wedge Edge","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[54,-36],[47,-36],[19.5,39],[54,39]],"i":[[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.765,0.525,0.208,1]},"o":{"a":0,"k":82},"w":{"a":0,"k":1.15},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Right Wedge Body","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[53,-35],[47.8,-35],[21,38],[53,38]],"i":[[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"gf","o":{"a":0,"k":100},"r":1,"bm":0,"g":{"p":3,"k":{"a":0,"k":[0,0.2,0.118,0.063,0.55,0.165,0.098,0.055,1,0.11,0.063,0.035]}},"s":{"a":0,"k":[18,-30]},"e":{"a":0,"k":[54,38]},"t":1,"h":{"a":0,"k":0},"a":{"a":0,"k":0},"nm":"Gradient Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":6,"ty":4,"nm":"Maple V Left Arm","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":1,"k":[{"t":0,"s":[100,100,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":62,"s":[98.2,98.4,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":92,"s":[98.2,98.4,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":148,"s":[100,100,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":180,"s":[100,100,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Grain Ticks","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":false,"v":[[-37,-30],[-7,26]],"i":[[0,0],[0,0]],"o":[[0,0],[0,0]]}}},{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":false,"v":[[-30,-32],[-4,16]],"i":[[0,0],[0,0]],"o":[[0,0],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.69,0.467,0.243,1]},"o":{"a":0,"k":38},"w":{"a":0,"k":1},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Left Arm Brass Edge","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[-45,-39],[-21,-39],[0,14],[0,46],[-13,46]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"gs","o":{"a":0,"k":92},"w":{"a":0,"k":1.4},"g":{"p":3,"k":{"a":0,"k":[0,0.98,0.875,0.584,0.5,1,0.969,0.843,1,0.765,0.525,0.208]}},"s":{"a":1,"k":[{"t":0,"s":[-80,-80],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":18,"s":[-80,-80],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":112,"s":[22,22],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[-80,-80]}]},"e":{"a":1,"k":[{"t":0,"s":[-18,-18],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":18,"s":[-18,-18],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":112,"s":[82,82],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[-18,-18]}]},"t":1,"h":{"a":0,"k":0},"a":{"a":0,"k":0},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Gradient Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Left Arm Maple Body","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[-44,-38],[-22,-38],[0,14],[0,45],[-12.5,45]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"gf","o":{"a":0,"k":100},"r":1,"bm":0,"g":{"p":3,"k":{"a":0,"k":[0,0.969,0.902,0.773,0.45,0.91,0.769,0.565,1,0.69,0.467,0.243]}},"s":{"a":0,"k":[-44,-38]},"e":{"a":0,"k":[0,44]},"t":1,"h":{"a":0,"k":0},"a":{"a":0,"k":0},"nm":"Gradient Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":7,"ty":4,"nm":"Maple V Right Arm","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":1,"k":[{"t":0,"s":[100,100,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":62,"s":[101.8,98.4,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":92,"s":[101.8,98.4,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":148,"s":[100,100,0],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":180,"s":[100,100,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Grain Ticks","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":false,"v":[[37,-30],[7,26]],"i":[[0,0],[0,0]],"o":[[0,0],[0,0]]}}},{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":false,"v":[[30,-32],[4,16]],"i":[[0,0],[0,0]],"o":[[0,0],[0,0]]}}},{"ty":"st","c":{"a":0,"k":[0.435,0.275,0.141,1]},"o":{"a":0,"k":36},"w":{"a":0,"k":1},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Right Arm Brass Edge","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[45,-39],[21,-39],[0,14],[0,46],[13,46]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"gs","o":{"a":0,"k":92},"w":{"a":0,"k":1.4},"g":{"p":3,"k":{"a":0,"k":[0,0.98,0.875,0.584,0.5,1,0.969,0.843,1,0.765,0.525,0.208]}},"s":{"a":1,"k":[{"t":0,"s":[-80,-80],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":18,"s":[-80,-80],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":112,"s":[22,22],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[-80,-80]}]},"e":{"a":1,"k":[{"t":0,"s":[-18,-18],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":18,"s":[-18,-18],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":112,"s":[82,82],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[-18,-18]}]},"t":1,"h":{"a":0,"k":0},"a":{"a":0,"k":0},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Gradient Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Right Arm Maple Body","bm":0,"it":[{"ty":"sh","d":1,"nm":"Path","ks":{"a":0,"k":{"c":true,"v":[[44,-38],[22,-38],[0,14],[0,45],[12.5,45]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0]]}}},{"ty":"gf","o":{"a":0,"k":100},"r":1,"bm":0,"g":{"p":3,"k":{"a":0,"k":[0,0.91,0.769,0.565,0.48,0.855,0.694,0.494,1,0.545,0.345,0.173]}},"s":{"a":0,"k":[0,-38]},"e":{"a":0,"k":[44,44]},"t":1,"h":{"a":0,"k":0},"a":{"a":0,"k":0},"nm":"Gradient Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":8,"ty":4,"nm":"Brass Seam Bed Glow","sr":1,"ks":{"o":{"a":1,"k":[{"t":0,"s":[58],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":62,"s":[100],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":92,"s":[100],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":148,"s":[58],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":180,"s":[58]}]},"r":{"a":0,"k":0},"p":{"a":0,"k":[100,100,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Inner Brass Bed","bm":0,"it":[{"ty":"rc","d":1,"s":{"a":0,"k":[104,72]},"p":{"a":0,"k":[0,1]},"r":{"a":0,"k":8},"nm":"Rect"},{"ty":"gf","o":{"a":0,"k":100},"r":1,"bm":0,"g":{"p":5,"k":{"a":0,"k":[0,0.514,0.333,0.122,0.35,0.98,0.875,0.584,0.5,1,0.969,0.843,0.65,0.98,0.875,0.584,1,0.765,0.525,0.208]}},"s":{"a":1,"k":[{"t":0,"s":[-80,-80],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":18,"s":[-80,-80],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":112,"s":[22,22],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[-80,-80]}]},"e":{"a":1,"k":[{"t":0,"s":[-18,-18],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":18,"s":[-18,-18],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":112,"s":[82,82],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[-18,-18]}]},"t":1,"h":{"a":0,"k":0},"a":{"a":0,"k":0},"nm":"Gradient Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":9,"ty":4,"nm":"Oak Tile Brass Inlay","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[100,100,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Inner Brass Frame","bm":0,"it":[{"ty":"rc","d":1,"s":{"a":0,"k":[128,128]},"p":{"a":0,"k":[0,0]},"r":{"a":0,"k":21},"nm":"Rect"},{"ty":"gs","o":{"a":0,"k":95},"w":{"a":0,"k":2.8},"g":{"p":5,"k":{"a":0,"k":[0,0.514,0.333,0.122,0.35,0.898,0.706,0.365,0.5,1,0.969,0.843,0.65,0.898,0.706,0.365,1,0.514,0.333,0.122]}},"s":{"a":1,"k":[{"t":0,"s":[-80,-80],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":18,"s":[-80,-80],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":112,"s":[22,22],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[-80,-80]}]},"e":{"a":1,"k":[{"t":0,"s":[-18,-18],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":18,"s":[-18,-18],"o":{"x":[0.42],"y":[0]},"i":{"x":[0.58],"y":[1]}},{"t":112,"s":[82,82],"o":{"x":[0],"y":[0]},"i":{"x":[1],"y":[1]}},{"t":180,"s":[-18,-18]}]},"t":1,"h":{"a":0,"k":0},"a":{"a":0,"k":0},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Gradient Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]},{"ty":"gr","nm":"Outer Brass Rim","bm":0,"it":[{"ty":"rc","d":1,"s":{"a":0,"k":[144,144]},"p":{"a":0,"k":[0,0]},"r":{"a":0,"k":28},"nm":"Rect"},{"ty":"st","c":{"a":0,"k":[0.765,0.525,0.208,1]},"o":{"a":0,"k":72},"w":{"a":0,"k":1.8},"lc":2,"lj":2,"ml":4,"bm":0,"nm":"Stroke"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":10,"ty":4,"nm":"Dark Oak Tile","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[100,100,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Tile Fill","bm":0,"it":[{"ty":"rc","d":1,"s":{"a":0,"k":[144,144]},"p":{"a":0,"k":[0,0]},"r":{"a":0,"k":28},"nm":"Rect"},{"ty":"gf","o":{"a":0,"k":100},"r":1,"bm":0,"g":{"p":4,"k":{"a":0,"k":[0,0.435,0.275,0.141,0.38,0.278,0.173,0.094,0.82,0.165,0.098,0.055,1,0.11,0.063,0.035]}},"s":{"a":0,"k":[-70,-70]},"e":{"a":0,"k":[72,72]},"t":1,"h":{"a":0,"k":0},"a":{"a":0,"k":0},"nm":"Gradient Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0},{"ddd":0,"ind":11,"ty":4,"nm":"Tile Shadow","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[100,104,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Shadow","bm":0,"it":[{"ty":"rc","d":1,"s":{"a":0,"k":[146,146]},"p":{"a":0,"k":[0,0]},"r":{"a":0,"k":30},"nm":"Rect"},{"ty":"fl","c":{"a":0,"k":[0.09,0.047,0.02,1]},"o":{"a":0,"k":25},"r":1,"bm":0,"nm":"Fill"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0},"nm":"Transform"}]}],"ip":0,"op":180,"st":0,"bm":0}]};
+    const FILE_NAME = "02-v-dovetail-joinery.json";
+    const stage = document.getElementById('logoStage');
+    const anim = lottie.loadAnimation({
+      container: stage,
+      renderer: 'svg',
+      loop: true,
+      autoplay: true,
+      animationData: JSON.parse(JSON.stringify(LOGO_DATA)),
+      rendererSettings: { preserveAspectRatio: 'xMidYMid meet' }
+    });
+    const slider = document.getElementById('sizeSlider');
+    const sizeVal = document.getElementById('sizeVal');
+    slider.addEventListener('input', () => {
+      const px = slider.value + 'px';
+      stage.style.width = px;
+      stage.style.height = px;
+      sizeVal.textContent = px;
+    });
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.body.classList.toggle('light');
+      themeBtn.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
+    });
+    const toast = document.getElementById('toast');
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(LOGO_DATA));
+        toast.textContent = 'JSON disalin ke clipboard!';
+      } catch {
+        toast.textContent = 'Gagal menyalin otomatis — gunakan tombol Download.';
+      }
+      setTimeout(() => { toast.textContent = ''; }, 2400);
+    });
+    document.getElementById('dlBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(LOGO_DATA)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = FILE_NAME;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  </script>
+</body>
+</html>

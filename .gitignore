@@ -39,6 +39,3 @@ coverage/
 
 # Vercel
 .vercel/
-
-# Local experimental playground
-masak/
