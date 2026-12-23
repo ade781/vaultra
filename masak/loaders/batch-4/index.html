@@ -709,13 +709,13 @@
         <div class="title-group">
           <span class="brand-mark" aria-hidden="true">WK</span>
           <div class="title-text">
-            <h1>Koleksi 10 Animasi Loading Kayu</h1>
-            <p>Kriya pertukangan kayu autentik, sambungan presisi, dan siklus pohon dalam format Lottie JSON</p>
+            <h1>Koleksi 10 Animasi Loading Kayu — Batch 4</h1>
+            <p>10 animasi loading aktif dari <code>loaderCatalog.js</code> dalam format Lottie JSON</p>
           </div>
           <span class="count-badge" id="countBadge">10 Animasi</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <a href="./cards/index.html" class="theme-btn" style="text-decoration:none;">
+          <a href="../../cards/index.html" class="theme-btn" style="text-decoration:none;">
             <span>10 Desain Card Kayu</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -796,87 +796,27 @@
   </main>
 
   <footer class="container studio-footer">
-    <span>Sumber berkas: <code>./loaders/batch-1/*.json</code> (didukung mode offline via <code>./animations-bundle.js</code>)</span>
+    <span>Sumber berkas: <code>./*.json</code> (Batch 4 · didukung mode offline via <code>../../animations-bundle.js</code>)</span>
     <span>Engine: <code>lottie-web v5.12.2</code></span>
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
-  <script src="./animations-bundle.js"></script>
+  <script src="../../animations-bundle.js"></script>
   <script>
     (function () {
       "use strict";
 
       const ANIMATIONS = [
-        {
-          num: "01",
-          file: "01-chair-plank-assembly.json",
-          title: "Perakitan Kursi dari Papan",
-          category: "Furnitur Kayu",
-          description: "Tumpukan papan kayu jati mentah berdiri menjadi kaki, dudukan, sandaran, dan dikunci pasak kayu menjadi kursi utuh."
-        },
-        {
-          num: "02",
-          file: "02-hand-plane-curls.json",
-          title: "Ketam Kayu & Pita Serutan",
-          category: "Penghalusan",
-          description: "Ketam tangan kayu rosewood menghaluskan permukaan balok ek sambil mengelupas pita serutan kayu spiral."
-        },
-        {
-          num: "03",
-          file: "03-crosscut-saw-plank.json",
-          title: "Gergaji Potong & Serbuk Kayu",
-          category: "Pemotongan",
-          description: "Gergaji tangan membelah balok kayu di atas kuda-kuda dengan taburan serbuk gergaji hingga ujung papan terpotong."
-        },
-        {
-          num: "04",
-          file: "04-dovetail-joint-lock.json",
-          title: "Sambungan Ekor Burung",
-          category: "Dovetail Joinery",
-          description: "Dua papan kayu kontras (Maple terang & Walnut gelap) meluncur saling mengunci rapat dengan gigi trapesium presisi."
-        },
-        {
-          num: "05",
-          file: "05-seed-to-timber-tree.json",
-          title: "Tunas Tumbuh Menjadi Pohon",
-          category: "Siklus Pohon",
-          description: "Biji ek berkecambah di tanah, menumbuhkan batang berkulit kayu, dahan, dan tajuk daun sebelum menjatuhkan biji baru."
-        },
-        {
-          num: "06",
-          file: "06-wood-lathe-turning.json",
-          title: "Bubut Balok Jadi Pion Kayu",
-          category: "Woodturning",
-          description: "Balok kayu berputar cepat di mesin bubut dan dikikis pahat gouge hingga membentuk profil pion kayu berlekuk halus."
-        },
-        {
-          num: "07",
-          file: "07-axe-log-splitting.json",
-          title: "Belah Gelondongan Kayu Bakar",
-          category: "Penebangan",
-          description: "Kapak pembelah menghantam gelondongan kayu di atas tunggul alas hingga terbelah memperlihatkan serat kayu segar."
-        },
-        {
-          num: "08",
-          file: "08-mallet-chisel-carving.json",
-          title: "Palu Kayu & Pahat Ukir",
-          category: "Ukiran Kayu",
-          description: "Palu kayu tukang mengetuk gagang pahat tiga ketukan berirama untuk mencungkil serpih dan memahat alur mortise."
-        },
-        {
-          num: "09",
-          file: "09-varnish-brush-grain.json",
-          title: "Sapuan Pernis Serat Kayu",
-          category: "Finishing Kayu",
-          description: "Kuas lebar menyapu papan jati mentah pucat dari kiri ke kanan, memunculkan warna hangat dan kontras urat kayu mengilap."
-        },
-        {
-          num: "10",
-          file: "10-campfire-spark-logs.json",
-          title: "Susunan Kayu Api Unggun",
-          category: "Energi Kayu",
-          description: "Tiga batang kayu bakar tersusun silang di atas bara dengan nyala api hangat dan percikan bara kayu melayang naik."
-        }
+        { num: "01", file: "01-build-workbench-desk.json", title: "Merakit Meja Kerja Kayu", category: "Workbench", description: "Animasi aktif di loaderCatalog.js — perakitan meja kerja tukang kayu." },
+        { num: "02", file: "02-build-grandfather-clock.json", title: "Merakit Jam Lemari Kayu", category: "Tall Clock", description: "Animasi aktif di loaderCatalog.js — perakitan jam lemari kayu tinggi." },
+        { num: "03", file: "03-build-japanese-torii-gate.json", title: "Membangun Gerbang Torii Kayu", category: "Torii Gate", description: "Animasi aktif di loaderCatalog.js — pembangunan gerbang Torii tradisional." },
+        { num: "04", file: "04-build-wooden-windmill.json", title: "Membangun Kincir Angin Kayu", category: "Windmill", description: "Animasi aktif di loaderCatalog.js — pembangunan kincir angin kayu." },
+        { num: "05", file: "05-build-wooden-violin.json", title: "Membuat Biola Kayu", category: "Violin Luthier", description: "Animasi aktif di loaderCatalog.js — pembuatan biola kayu oleh luthier." },
+        { num: "06", file: "06-build-wooden-lighthouse.json", title: "Membangun Mercusuar Kayu", category: "Lighthouse", description: "Animasi aktif di loaderCatalog.js — pembangunan menara mercusuar kayu." },
+        { num: "07", file: "07-build-wooden-biplane.json", title: "Merakit Pesawat Kayu Mainan", category: "Toy Biplane", description: "Animasi aktif di loaderCatalog.js — perakitan pesawat kayu biplane." },
+        { num: "08", file: "08-build-wooden-tea-house.json", title: "Merakit Paviliun Teh Kayu", category: "Tea Pavilion", description: "Animasi aktif di loaderCatalog.js — perakitan paviliun teh kayu." },
+        { num: "09", file: "09-build-wooden-harp.json", title: "Merakit Harpa Kayu", category: "Celtic Harp", description: "Animasi aktif di loaderCatalog.js — perakitan harpa kayu Celtic." },
+        { num: "10", file: "10-build-wooden-music-box.json", title: "Merakit Kotak Musik Kayu", category: "Music Box", description: "Animasi aktif di loaderCatalog.js — perakitan kotak musik kayu." }
       ];
 
       const ICONS = {
@@ -945,7 +885,7 @@
         if (bundle && Object.prototype.hasOwnProperty.call(bundle, file) && bundle[file]) {
           return Promise.resolve(bundle[file]);
         }
-        return fetch("./loaders/batch-1/" + file).then(function (res) {
+        return fetch("./" + file).then(function (res) {
           if (!res.ok) {
             throw new Error("HTTP " + res.status + " saat memuat " + file);
           }
@@ -991,7 +931,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = filename;
+        a.download = filename.split("/").pop();
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
