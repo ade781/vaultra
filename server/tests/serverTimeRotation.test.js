@@ -34,8 +34,9 @@ async function run() {
     __resetServerTimeForTests,
   } = serverTime;
 
-  // 1. Catalog completeness check (10 woodcraft loaders)
-  assert.equal(LOADER_CATALOG.length, 10);
+  // 1. Catalog completeness check (60 woodcraft loaders across Batches 1–6)
+  const loaderCount = LOADER_CATALOG.length;
+  assert.equal(loaderCount, 60);
   LOADER_CATALOG.forEach((entry, idx) => {
     const expectedNum = String(idx + 1).padStart(2, '0');
     assert.equal(entry.num, expectedNum);
@@ -44,24 +45,25 @@ async function run() {
     assert.equal(typeof entry.loader, 'function');
   });
 
-  // 2. Consecutive 60,000ms boundaries & 0..9 wrap-around
+  // 2. Consecutive 60,000ms boundaries & 0..(loaderCount-1) wrap-around
   __resetServerTimeForTests();
-  const baseAlignedEpoch = 1_760_000_400_000; // divisible by 600,000 (minute bucket % 10 === 0)
+  const baseAlignedEpoch = 1_760_000_400_000; // divisible by 600,000
   assert.equal(baseAlignedEpoch % 600_000, 0);
+  const baseLoaderOffset = getActiveLoaderIndex(baseAlignedEpoch);
 
-  for (let step = 0; step < 25; step += 1) {
+  for (let step = 0; step < loaderCount + 5; step += 1) {
     const startOfMinute = baseAlignedEpoch + step * 60_000;
     const endOfMinute = startOfMinute + 59_999;
-    const expectedIdx = step % 10;
+    const expectedIdx = (baseLoaderOffset + step) % loaderCount;
 
     assert.equal(getActiveLoaderIndex(startOfMinute), expectedIdx);
     assert.equal(getActiveLoaderIndex(endOfMinute), expectedIdx);
   }
 
   // Negative epoch mathematical modulo safety
-  assert.equal(computeLoaderIndexForEpoch(-1, 10), 9);
-  assert.equal(computeLoaderIndexForEpoch(-60_000, 10), 9);
-  assert.equal(computeLoaderIndexForEpoch(-60_001, 10), 8);
+  assert.equal(computeLoaderIndexForEpoch(-1, loaderCount), loaderCount - 1);
+  assert.equal(computeLoaderIndexForEpoch(-60_000, loaderCount), loaderCount - 1);
+  assert.equal(computeLoaderIndexForEpoch(-60_001, loaderCount), loaderCount - 2);
 
   // 2b. Unified 1-minute surface backdrop rotation (Canvas unified across Beranda/Catatan; Chrome offset +1)
   assert.equal(computeRotationIndexForEpoch(baseAlignedEpoch, 52, 0), computeRotationIndexForEpoch(baseAlignedEpoch + 59_999, 52, 0));
@@ -135,29 +137,29 @@ async function run() {
   });
 
   // Client is 3 minutes behind server (+180,000ms offset)
-  const clientNow = baseAlignedEpoch + 10_000; // client thinks index 0
-  const serverAhead = clientNow + 180_000; // server is actually in index 3
+  const clientNow = baseAlignedEpoch + 10_000;
+  const serverAhead = clientNow + 180_000;
   assert.equal(updateServerTimeFromEpoch(serverAhead, clientNow), true);
   assert.equal(hasServerTimeSynced(), true);
   assert.equal(getServerOffsetMs(), 180_000);
-  assert.equal(getActiveLoaderIndex(clientNow), 3);
+  assert.equal(getActiveLoaderIndex(clientNow), (baseLoaderOffset + 3) % loaderCount);
   assert.equal(notifications, 1);
 
   // Next minute countdown math: 10,000ms elapsed in server minute -> 50,000 + 25 = 50,025ms
   assert.equal(getMsUntilNextServerMinute(clientNow), 50_025);
 
-  // Client is 2 minutes ahead of server (-120,000ms offset -> index 8 wrap-around from 0)
+  // Client is 2 minutes ahead of server (-120,000ms offset -> wrap-around by loaderCount)
   const serverBehind = baseAlignedEpoch - 120_000 + 10_000;
   assert.equal(updateServerTimeFromHeaders({ 'X-Server-Time': String(serverBehind) }, clientNow), true);
   assert.equal(getServerOffsetMs(), -120_000);
-  assert.equal(getActiveLoaderIndex(clientNow), 8);
+  assert.equal(getActiveLoaderIndex(clientNow), (baseLoaderOffset - 2 + loaderCount) % loaderCount);
   assert.equal(notifications, 2);
 
   // Fallback HTTP Date header parsing (works on initial sync, rejected once ms-accurate sync exists)
   __resetServerTimeForTests();
   const utcDateHeader = new Date(baseAlignedEpoch + 4 * 60_000).toUTCString();
   assert.equal(updateServerTimeFromHeaders({ date: utcDateHeader }, baseAlignedEpoch), true);
-  assert.equal(getActiveLoaderIndex(baseAlignedEpoch), 4);
+  assert.equal(getActiveLoaderIndex(baseAlignedEpoch), (baseLoaderOffset + 4) % loaderCount);
 
   // 3b. NTP RTT/2 midpoint estimation & slow-API anti-ping-pong rejection
   __resetServerTimeForTests();

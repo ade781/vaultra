@@ -238,7 +238,9 @@
 .vc-p05-body {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 :is(html:not(.dark), html[data-theme="light"]) .vc-pop-05 {

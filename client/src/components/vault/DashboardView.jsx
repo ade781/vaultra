@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, X, AlertCircle, Loader2, RefreshCw, ChevronDown } from 'lucide-react';
+import { Search, X, AlertCircle, Loader2, RefreshCw, ChevronDown, Globe } from 'lucide-react';
 import PageHeader from '../layout/PageHeader';
 import ItemCard from './ItemCard';
 import ViewControls from './ViewControls';
@@ -31,6 +31,8 @@ export default function DashboardView({
   onSelectItem,
   onNotify,
   cardStyleNum = '01',
+  currentUser = null,
+  onNavigateLogin = null,
 }) {
   const showInitialSkeleton = loading && items.length === 0;
   const isRefreshing = loading && items.length > 0;
@@ -49,6 +51,27 @@ export default function DashboardView({
         countLabel={countLabel}
         isRefreshing={isRefreshing}
       />
+
+      {!currentUser && (
+        <p className="px-3.5 py-2.5 rounded-xl bg-[#FAF6EF] dark:bg-[#1A1512] border border-[#DFD5C6] dark:border-[#332B25] text-[11px] sm:text-xs text-[#5B4D42] dark:text-[#C4B9AE] flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <Globe className="w-3.5 h-3.5 text-[#1F5E3F] dark:text-[#6CC496] shrink-0" aria-hidden="true" />
+          <span>
+            Mode publik: tautan yang Anda simpan tampil untuk semua orang. Untuk menyimpan tautan
+            privat atau mengelola item Anda,
+          </span>
+          {onNavigateLogin ? (
+            <button
+              type="button"
+              onClick={onNavigateLogin}
+              className="font-semibold text-[#9B5B22] hover:underline dark:text-[#E2B574] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] rounded"
+            >
+              masuk ke akun
+            </button>
+          ) : (
+            <span>masuk ke akun.</span>
+          )}
+        </p>
+      )}
 
       {/* Search Bar, Privacy Filter & View Controls */}
       <div className="space-y-2.5">

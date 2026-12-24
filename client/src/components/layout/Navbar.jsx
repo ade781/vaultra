@@ -122,13 +122,13 @@ export default function Navbar({
                 <span className="relative w-4 h-4 block">
                   <Sun
                     aria-hidden="true"
-                    className={`w-4 h-4 text-[#E2B574] absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`w-4 h-4 text-[#F2CB86] absolute inset-0 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isDark ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-75'
                     }`}
                   />
                   <Moon
                     aria-hidden="true"
-                    className={`w-4 h-4 text-[#5B4B3E] absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`w-4 h-4 text-[#5B4B3E] absolute inset-0 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isDark ? 'opacity-0 rotate-90 scale-75' : 'opacity-100 rotate-0 scale-100'
                     }`}
                   />

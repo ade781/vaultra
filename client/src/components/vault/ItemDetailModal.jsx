@@ -145,7 +145,7 @@ export default function ItemDetailModal({
         dialogRef={dialogRef}
         ariaLabelledBy="item-detail-title"
         closeButton={closeButtonElement}
-        className={`w-full max-w-2xl fixed bottom-0 inset-x-0 max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:max-h-[90vh] flex flex-col transition-[opacity,transform] duration-200 ${
+        className={`w-full max-w-2xl fixed bottom-0 inset-x-0 max-h-[92dvh] sm:static sm:inset-auto sm:my-auto sm:max-h-[90dvh] flex flex-col transition-[opacity,transform] duration-200 ${
           isVisible
             ? 'scale-100 opacity-100 translate-y-0'
             : 'scale-[0.98] opacity-0 translate-y-4 sm:translate-y-2'
@@ -192,7 +192,7 @@ export default function ItemDetailModal({
           </div>
         </div>
 
-        <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain space-y-5 flex-1">
+        <div className="p-5 sm:p-6 min-h-0 overflow-y-auto overscroll-contain space-y-5 flex-1">
           <div className="flex flex-col sm:flex-row items-start justify-between gap-5 pb-5 border-b border-[#ECE4D8] dark:border-[#332B25]">
             <div className="flex-1 min-w-0 pr-0 sm:pr-4 space-y-2.5 w-full">
               <div className="flex flex-wrap items-center gap-2">

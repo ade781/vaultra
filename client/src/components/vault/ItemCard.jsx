@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   User,
   Clock,
+  Globe,
   Lock,
   Share2,
   Copy,
@@ -109,7 +110,7 @@ const ItemCard = React.memo(function ItemCard({
             </div>
 
             <div className="flex items-center gap-2 shrink-0 flex-wrap">
-              {isPrivate && (
+              {isPrivate ? (
                 <span
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F8EAE6] text-[#9A422B] border border-[#E4BFB4] dark:bg-[#2D1D19] dark:text-[#E59A84] dark:border-[#5C362C]"
                   title={
@@ -121,9 +122,17 @@ const ItemCard = React.memo(function ItemCard({
                   <Lock className="w-3 h-3 stroke-[2.2] shrink-0" />
                   <span>{sharedList.length > 0 ? sharedDisplay : 'Privat'}</span>
                 </span>
+              ) : (
+                <span
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#E5F2EB] text-[#1F5E3F] border border-[#BEDDCB] dark:bg-[#152B21] dark:text-[#6CC496] dark:border-[#27523D]"
+                  title="Tautan publik (dapat dilihat semua orang)"
+                >
+                  <Globe className="w-3 h-3 stroke-[2.2] shrink-0" />
+                  <span>Publik</span>
+                </span>
               )}
 
-              <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-[#746457] dark:text-[#968B81] font-mono">
+              <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-[#746457] dark:text-[#B5A99D] font-mono">
                 {formatCompactDate(item.createdAt)}
               </span>
             </div>
@@ -200,8 +209,7 @@ const ItemCard = React.memo(function ItemCard({
               </h3>
             </div>
 
-            {/* Only highlight Private status (Public is the clean default) */}
-            {isPrivate && (
+            {isPrivate ? (
               <span
                 className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F8EAE6] text-[#9A422B] border border-[#E4BFB4] dark:bg-[#2D1D19] dark:text-[#E59A84] dark:border-[#5C362C]"
                 title={
@@ -212,6 +220,14 @@ const ItemCard = React.memo(function ItemCard({
               >
                 <Lock className="w-3 h-3 stroke-[2.2] shrink-0" />
                 <span>Privat</span>
+              </span>
+            ) : (
+              <span
+                className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#E5F2EB] text-[#1F5E3F] border border-[#BEDDCB] dark:bg-[#152B21] dark:text-[#6CC496] dark:border-[#27523D]"
+                title="Tautan publik (dapat dilihat semua orang)"
+              >
+                <Globe className="w-3 h-3 stroke-[2.2] shrink-0" />
+                <span>Publik</span>
               </span>
             )}
           </div>
@@ -229,7 +245,7 @@ const ItemCard = React.memo(function ItemCard({
           )}
 
           {item.url && (
-            <div className="mt-2.5 px-2.5 py-1.5 rounded-xl bg-[#F3ECE2]/90 dark:bg-[#14110F] border border-[#E5DBC9] dark:border-[#2C2520] flex items-center justify-between gap-2">
+            <div className="mt-2.5 px-2.5 py-1.5 rounded-xl bg-[#F3ECE2]/90 dark:bg-[#14110F] border border-[#E5DBC9] dark:border-[#3D332B] flex items-center justify-between gap-2">
               <span
                 title={item.url}
                 className="font-mono text-xs text-[#345C84] dark:text-[#7AA7D4] truncate min-w-0"
@@ -270,16 +286,16 @@ const ItemCard = React.memo(function ItemCard({
         </div>
 
         {/* Footer Metadata */}
-        <div className="pt-2 border-t border-[#ECE4D8] dark:border-[#332B25] flex items-center justify-between gap-2 text-xs text-[#746457] dark:text-[#968B81]">
+        <div className="pt-2 border-t border-[#ECE4D8] dark:border-[#332B25] flex items-center justify-between gap-2 text-xs text-[#746457] dark:text-[#B5A99D]">
           <div className="flex items-center gap-1.5 font-medium min-w-0">
-            <User className="w-3.5 h-3.5 text-[#9B5B22]/85 dark:text-[#E2B574]/80 shrink-0" />
-            <span className="truncate text-[#5B4D42] dark:text-[#C4B9AE]">
+            <User className="w-3.5 h-3.5 text-[#9B5B22]/85 dark:text-[#E2B574]/85 shrink-0" />
+            <span className="truncate text-[#5B4D42] dark:text-[#D5CCC2]">
               <HighlightText text={item.creator || 'Anonim'} query={searchQuery} />
             </span>
           </div>
 
-          <div className="flex items-center gap-1 text-[#746457] dark:text-[#968B81] shrink-0">
-            <Clock className="w-3.5 h-3.5 text-[#746457] dark:text-[#968B81] shrink-0" />
+          <div className="flex items-center gap-1 text-[#746457] dark:text-[#B5A99D] shrink-0">
+            <Clock className="w-3.5 h-3.5 text-[#746457] dark:text-[#B5A99D] shrink-0" />
             <time dateTime={item.createdAt} className="font-mono text-[11px] whitespace-nowrap">
               {formatCompactDate(item.createdAt)}
             </time>

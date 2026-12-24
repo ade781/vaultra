@@ -126,6 +126,17 @@ export default function App() {
     }
   }, [currentView]);
 
+  // Reset mobile drawer state when crossing back to desktop breakpoint so body scroll-lock never sticks
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const handleChange = (e) => {
+      if (e.matches) setIsSidebarMobileOpen(false);
+    };
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
+
   const handleLoginIntroComplete = useCallback(() => {
     setLoginIntroDone(true);
   }, []);
@@ -455,7 +466,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F3EEE6] text-[#1E1713] dark:bg-[#110E0C] dark:text-[#F4F1EC] flex flex-col md:flex-row relative">
+    <div className="min-h-screen bg-[#F3EEE6] text-[#1E1713] dark:bg-[#110E0C] dark:text-[#F4F1EC] flex flex-col md:flex-row relative overflow-x-clip">
       <AppBackdrop backdrops={backdrops} />
 
       <Sidebar
@@ -506,6 +517,8 @@ export default function App() {
               onSelectItem={handleSelectItem}
               onNotify={showToast}
               cardStyleNum={activeCardStyle.num}
+              currentUser={currentUser}
+              onNavigateLogin={handleNavigateLogin}
             />
           )}
 

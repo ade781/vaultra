@@ -42,6 +42,7 @@
   html {
     background-color: var(--canvas);
     color: var(--ink);
+    overflow-x: clip;
   }
 
   body {
@@ -87,14 +88,14 @@
   opacity: 1;
 }
 
-/* Scoped 1-second theme crossfade (excludes form controls, never uses transition-all) */
+/* Snappy theme transition synced with instant wood texture swaps (excludes form controls, never uses transition-all) */
 html.vaultra-theme-transitioning,
 html.vaultra-theme-transitioning body,
 html.vaultra-theme-transitioning *:not(input):not(textarea):not(select):not(.vaultra-no-theme-transition),
 html.vaultra-theme-transitioning *::before,
 html.vaultra-theme-transitioning *::after {
   transition-property: background-color, color, border-color, fill, stroke, box-shadow, opacity !important;
-  transition-duration: 1000ms !important;
+  transition-duration: 180ms !important;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 

@@ -68,7 +68,7 @@ export function useTheme() {
       transitionTimerRef.current = setTimeout(() => {
         root.classList.remove('vaultra-theme-transitioning');
         transitionTimerRef.current = null;
-      }, 1050);
+      }, 220);
     }
 
     setTheme((prev) => {

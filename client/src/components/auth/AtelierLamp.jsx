@@ -1,4 +1,5 @@
 import React, { useState, useRef, useId, forwardRef, memo } from 'react';
+import { ArrowDown } from 'lucide-react';
 import PullCord from './PullCord';
 import LampShadeSvg from './LampShadeSvg';
 import LampStandSvg from './LampStandSvg';
@@ -254,6 +255,17 @@ const AtelierLamp = memo(
             floorPoolRef={domRefs.floorPoolRef}
           />
         </div>
+
+        {/* Subtle visual discoverability hint when lamp is OFF (reuses .vaultra-cord-hint) */}
+        <p
+          aria-hidden={isLampOn}
+          className={`mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1C120B]/80 border border-[#8E7458]/45 text-[11px] sm:text-xs font-medium text-[#F3DEC0] tracking-wide pointer-events-none select-none transition-opacity duration-300 ${
+            isLampOn ? 'opacity-0' : 'vaultra-cord-hint opacity-95'
+          }`}
+        >
+          <ArrowDown className="w-3.5 h-3.5 text-[#E2B574] shrink-0" aria-hidden="true" />
+          <span>Tarik tali lampu atau ketuk kap untuk masuk</span>
+        </p>
       </div>
     );
   })

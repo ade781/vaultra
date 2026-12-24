@@ -221,12 +221,13 @@
 }
 
 .vc-pop-07-body {
-  padding: 20px 24px 28px;
   position: relative;
   z-index: 2;
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .vc-pop-07-foot-check {

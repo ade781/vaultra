@@ -152,10 +152,15 @@ const QuickLinkRow = memo(function QuickLinkRow({
 
               <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-[#746457] dark:text-[#968B81] font-mono">
                 <time dateTime={entry.createdAt}>{formatLedgerTimestamp(entry.createdAt)}</time>
-                {entry.isPrivate && (
+                {entry.isPrivate ? (
                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-sans text-[10px] font-semibold bg-[#FDF0EC] text-[#9A422B] border border-[#E4B5A7] dark:bg-[#2C1B17] dark:text-[#E59A84] dark:border-[#5D352A]">
                     <Lock className="w-2.5 h-2.5" />
                     <span>Privat</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-sans text-[10px] font-semibold bg-[#E5F2EB] text-[#1F5E3F] border border-[#BEDDCB] dark:bg-[#152B21] dark:text-[#6CC496] dark:border-[#27523D]">
+                    <Globe className="w-2.5 h-2.5" />
+                    <span>Publik</span>
                   </span>
                 )}
                 {domainMeta && domainMeta.label !== 'Tautan Web' && (
