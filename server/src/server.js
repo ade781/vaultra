@@ -8,6 +8,8 @@ const prisma = require('./prisma');
 const itemRoutes = require('./routes/itemRoutes');
 const authRoutes = require('./routes/authRoutes');
 const quickLinkRoutes = require('./routes/quickLinkRoutes');
+const groupRoutes = require('./routes/groupRoutes');
+const fileNoteRoutes = require('./routes/fileNoteRoutes');
 const errorHandler = require('./middlewares/errorHandler');
 const { ensureTablesExist } = require('./config/initDb');
 
@@ -157,6 +159,8 @@ app.use(async (req, res, next) => {
 app.use('/api/items', itemRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/quick-links', quickLinkRoutes);
+app.use('/api/groups', groupRoutes);
+app.use('/api/files', fileNoteRoutes);
 
 // 404 Handler
 app.use((req, res) => {

@@ -53,25 +53,28 @@ function buildPrivateConditions(authUser) {
   return privateConditions;
 }
 
-function buildVisibilityWhere(authUser) {
-  if (!authUser) return { isPrivate: false };
+function buildVisibilityWhere(authUser, userGroupIds = []) {
+  if (!authUser) return { isPrivate: false, groupId: null };
   if (authUser.role === 'admin') return {};
 
   const privateConditions = buildPrivateConditions(authUser);
+  const orClauses = [{ isPrivate: false, groupId: null }];
+  if (privateConditions.length > 0) {
+    orClauses.push({ isPrivate: true, groupId: null, OR: privateConditions });
+  }
+  if (Array.isArray(userGroupIds) && userGroupIds.length > 0) {
+    orClauses.push({ groupId: { in: userGroupIds } });
+  }
 
-  return privateConditions.length > 0
-    ? {
-        OR: [{ isPrivate: false }, { isPrivate: true, OR: privateConditions }],
-      }
-    : { isPrivate: false };
+  return orClauses.length === 1 ? orClauses[0] : { OR: orClauses };
 }
 
 function buildPrivateOnlyWhere(authUser) {
   if (!authUser) return null;
-  if (authUser.role === 'admin') return { isPrivate: true };
+  if (authUser.role === 'admin') return { isPrivate: true, groupId: null };
   const privateConditions = buildPrivateConditions(authUser);
   if (privateConditions.length === 0) return null;
-  return { isPrivate: true, OR: privateConditions };
+  return { isPrivate: true, groupId: null, OR: privateConditions };
 }
 
 async function sanitizeAndVerifySharedWith(rawSharedWith, ownerUsername) {

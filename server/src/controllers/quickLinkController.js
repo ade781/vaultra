@@ -1,5 +1,13 @@
 const prisma = require('../prisma');
 const { LIMITS, parsePositiveId, parsePaginationQuery, toBoolean } = require('../utils/validators');
+const {
+  getUserGroupIds,
+  getGroupAccess,
+  resolveVisibilityInput,
+  canManageGroupScopedRecord,
+  attachGroupInfo,
+  buildGroupScopedFilter,
+} = require('../services/groupAccess');
 
 function validateContent(content) {
   if (typeof content !== 'string') {
@@ -15,32 +23,35 @@ function validateContent(content) {
   return { value: trimmed };
 }
 
-function buildQuickLinkVisibilityWhere(authUser) {
-  if (!authUser) return { isPrivate: false };
+function buildQuickLinkVisibilityWhere(authUser, userGroupIds = []) {
+  if (!authUser) return { isPrivate: false, groupId: null };
   if (authUser.role === 'admin') {
-    return {
-      OR: [{ isPrivate: false }, { userId: authUser.id }, { userId: null }],
-    };
+    const orClauses = [{ isPrivate: false, groupId: null }, { userId: authUser.id }, { userId: null }, { groupId: { not: null } }];
+    return { OR: orClauses };
   }
-  return {
-    OR: [{ isPrivate: false }, { isPrivate: true, userId: authUser.id }],
-  };
+  const orClauses = [{ isPrivate: false, groupId: null }, { isPrivate: true, groupId: null, userId: authUser.id }];
+  if (Array.isArray(userGroupIds) && userGroupIds.length > 0) {
+    orClauses.push({ groupId: { in: userGroupIds } });
+  }
+  return { OR: orClauses };
 }
 
 function buildQuickLinkPrivateOnlyWhere(authUser) {
   if (!authUser) return null;
   if (authUser.role === 'admin') {
-    return { isPrivate: true, OR: [{ userId: authUser.id }, { userId: null }] };
+    return { isPrivate: true, groupId: null, OR: [{ userId: authUser.id }, { userId: null }] };
   }
-  return { isPrivate: true, userId: authUser.id };
+  return { isPrivate: true, groupId: null, userId: authUser.id };
 }
 
-function canManageQuickLink(entry, user) {
-  if (!entry || !user) return false;
-  if (entry.userId != null && entry.userId === user.id) return true;
-  // Admin can moderate public notes (guest or user) and legacy userId=null rows, without touching other users' private notes
-  if (user.role === 'admin' && (!entry.isPrivate || entry.userId == null)) return true;
-  return false;
+function canManageQuickLink(entry, user, groupAccess = null) {
+  return canManageGroupScopedRecord({
+    record: entry,
+    ownerId: entry?.userId ?? null,
+    authUser: user,
+    groupAccess,
+    allowAdminPublic: true,
+  });
 }
 
 function canChangeQuickLinkPrivacy(entry, user) {
@@ -52,12 +63,22 @@ function canChangeQuickLinkPrivacy(entry, user) {
 
 async function getQuickLinks(req, res, next) {
   try {
-    const whereClause = buildQuickLinkVisibilityWhere(req.user);
+    const authUser = req.user;
+    const isAdmin = Boolean(authUser && authUser.role === 'admin');
+    const userGroupIds = await getUserGroupIds(authUser);
+
+    const groupFilter = buildGroupScopedFilter(req.query?.groupId, userGroupIds, isAdmin);
+    if (groupFilter.invalid) return res.status(400).json({ error: 'ID grup tidak valid' });
+    if (groupFilter.forbidden) return res.status(403).json({ error: 'Anda bukan anggota grup tersebut' });
+
+    const whereClause = groupFilter.filterGroupId
+      ? { groupId: groupFilter.filterGroupId }
+      : buildQuickLinkVisibilityWhere(authUser, userGroupIds);
 
     const pagination = parsePaginationQuery(req.query);
     if (pagination) {
-      const privateOnlyWhere = buildQuickLinkPrivateOnlyWhere(req.user);
-      const [items, total, firstPrivate] = await Promise.all([
+      const privateOnlyWhere = buildQuickLinkPrivateOnlyWhere(authUser);
+      const [rows, total, firstPrivate] = await Promise.all([
         prisma.quickLink.findMany({
           where: whereClause,
           orderBy: { createdAt: 'desc' },
@@ -69,6 +90,7 @@ async function getQuickLinks(req, res, next) {
           ? prisma.quickLink.findFirst({ where: privateOnlyWhere, select: { id: true } })
           : Promise.resolve(null),
       ]);
+      const items = await attachGroupInfo(rows, authUser);
       return res.json({
         items,
         total,
@@ -79,10 +101,11 @@ async function getQuickLinks(req, res, next) {
       });
     }
 
-    const items = await prisma.quickLink.findMany({
+    const rows = await prisma.quickLink.findMany({
       where: whereClause,
       orderBy: { createdAt: 'desc' },
     });
+    const items = await attachGroupInfo(rows, authUser);
     return res.json(items);
   } catch (error) {
     next(error);
@@ -91,29 +114,29 @@ async function getQuickLinks(req, res, next) {
 
 async function createQuickLink(req, res, next) {
   try {
-    const { content, isPrivate } = req.body || {};
+    const { content, isPrivate, groupId } = req.body || {};
     const validated = validateContent(content);
     if (validated.error) {
       return res.status(400).json({ error: validated.error });
     }
 
     const authUser = req.user;
-    const requestedPrivate = toBoolean(isPrivate);
-    if (requestedPrivate && !authUser) {
-      return res.status(401).json({
-        error: 'Masuk ke akun terlebih dahulu untuk menyimpan catatan privat',
-      });
+    const vis = await resolveVisibilityInput({ isPrivate, groupId, authUser });
+    if (vis.error) {
+      return res.status(vis.status || 400).json({ error: vis.error });
     }
 
     const created = await prisma.quickLink.create({
       data: {
         content: validated.value,
         userId: authUser ? authUser.id : null,
-        isPrivate: authUser ? requestedPrivate : false,
+        isPrivate: vis.isPrivate,
+        groupId: vis.groupId,
       },
     });
 
-    return res.status(201).json(created);
+    const [enriched] = await attachGroupInfo([created], authUser);
+    return res.status(201).json(enriched);
   } catch (error) {
     next(error);
   }
@@ -126,7 +149,7 @@ async function updateQuickLink(req, res, next) {
       return res.status(400).json({ error: 'ID tidak valid' });
     }
 
-    const { content, isPrivate } = req.body || {};
+    const { content, isPrivate, groupId } = req.body || {};
     const validated = validateContent(content);
     if (validated.error) {
       return res.status(400).json({ error: validated.error });
@@ -137,23 +160,45 @@ async function updateQuickLink(req, res, next) {
       return res.status(404).json({ error: 'Catatan tidak ditemukan' });
     }
 
-    if (!canManageQuickLink(existing, req.user)) {
+    const existingGroupAccess = existing.groupId ? await getGroupAccess(existing.groupId, req.user) : null;
+    if (!canManageQuickLink(existing, req.user, existingGroupAccess)) {
       return res.status(403).json({ error: 'Akses ditolak: Anda tidak dapat mengubah catatan ini' });
     }
 
-    const nextIsPrivate = isPrivate !== undefined ? toBoolean(isPrivate) : existing.isPrivate;
-    if (nextIsPrivate !== existing.isPrivate && !canChangeQuickLinkPrivacy(existing, req.user)) {
-      return res.status(403).json({
-        error: 'Hanya pemilik catatan yang dapat mengubah status privasi catatan ini',
+    let nextIsPrivate = existing.isPrivate;
+    let nextGroupId = existing.groupId;
+
+    if (isPrivate !== undefined || groupId !== undefined) {
+      const requestedPrivate = isPrivate !== undefined ? toBoolean(isPrivate) : existing.isPrivate;
+      const requestedGroupId = groupId !== undefined ? groupId : existing.groupId;
+      const isPrivacyChanging = requestedPrivate !== existing.isPrivate || (requestedGroupId || null) !== (existing.groupId || null);
+
+      if (isPrivacyChanging && !canChangeQuickLinkPrivacy(existing, req.user) && !(existingGroupAccess && existingGroupAccess.isOwner)) {
+        return res.status(403).json({
+          error: 'Hanya pemilik catatan atau pemilik grup yang dapat mengubah visibilitas catatan ini',
+        });
+      }
+
+      const vis = await resolveVisibilityInput({
+        isPrivate: requestedPrivate,
+        groupId: requestedGroupId,
+        authUser: req.user,
+        existingGroupId: existing.groupId,
       });
+      if (vis.error) {
+        return res.status(vis.status || 400).json({ error: vis.error });
+      }
+      nextIsPrivate = vis.isPrivate;
+      nextGroupId = vis.groupId;
     }
 
     const updated = await prisma.quickLink.update({
       where: { id },
-      data: { content: validated.value, isPrivate: nextIsPrivate },
+      data: { content: validated.value, isPrivate: nextIsPrivate, groupId: nextGroupId },
     });
 
-    return res.json(updated);
+    const [enriched] = await attachGroupInfo([updated], req.user);
+    return res.json(enriched);
   } catch (error) {
     next(error);
   }
@@ -171,7 +216,8 @@ async function deleteQuickLink(req, res, next) {
       return res.status(404).json({ error: 'Catatan tidak ditemukan' });
     }
 
-    if (!canManageQuickLink(existing, req.user)) {
+    const existingGroupAccess = existing.groupId ? await getGroupAccess(existing.groupId, req.user) : null;
+    if (!canManageQuickLink(existing, req.user, existingGroupAccess)) {
       return res.status(403).json({ error: 'Akses ditolak: Anda tidak dapat menghapus catatan ini' });
     }
 

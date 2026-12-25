@@ -15,17 +15,35 @@ const {
   buildPrivateOnlyWhere,
   sanitizeAndVerifySharedWith,
 } = require('../services/itemAccess');
+const {
+  getUserGroupIds,
+  getGroupAccess,
+  resolveVisibilityInput,
+  canManageGroupScopedRecord,
+  attachGroupInfo,
+  buildGroupScopedFilter,
+} = require('../services/groupAccess');
 
 const MAX_IMPORT_ITEMS = 100;
 
 async function getItems(req, res, next) {
   try {
-    const whereClause = buildVisibilityWhere(req.user);
+    const authUser = req.user;
+    const isAdmin = Boolean(authUser && authUser.role === 'admin');
+    const userGroupIds = await getUserGroupIds(authUser);
+
+    const groupFilter = buildGroupScopedFilter(req.query?.groupId, userGroupIds, isAdmin);
+    if (groupFilter.invalid) return res.status(400).json({ error: 'ID grup tidak valid' });
+    if (groupFilter.forbidden) return res.status(403).json({ error: 'Anda bukan anggota grup tersebut' });
+
+    const whereClause = groupFilter.filterGroupId
+      ? { groupId: groupFilter.filterGroupId }
+      : buildVisibilityWhere(authUser, userGroupIds);
     const pagination = parsePaginationQuery(req.query);
 
     if (pagination) {
-      const privateOnlyWhere = buildPrivateOnlyWhere(req.user);
-      const [items, total, firstPrivate] = await Promise.all([
+      const privateOnlyWhere = buildPrivateOnlyWhere(authUser);
+      const [rows, total, firstPrivate] = await Promise.all([
         prisma.item.findMany({
           where: whereClause,
           orderBy: { createdAt: 'desc' },
@@ -37,6 +55,7 @@ async function getItems(req, res, next) {
           ? prisma.item.findFirst({ where: privateOnlyWhere, select: { id: true } })
           : Promise.resolve(null),
       ]);
+      const items = await attachGroupInfo(rows, authUser);
       return res.json({
         items,
         total,
@@ -47,10 +66,11 @@ async function getItems(req, res, next) {
       });
     }
 
-    const items = await prisma.item.findMany({
+    const rows = await prisma.item.findMany({
       where: whereClause,
       orderBy: { createdAt: 'desc' },
     });
+    const items = await attachGroupInfo(rows, authUser);
     return res.json(items);
   } catch (error) {
     next(error);
@@ -69,7 +89,17 @@ async function getItemById(req, res, next) {
       return res.status(404).json({ error: 'Tautan tidak ditemukan' });
     }
 
-    if (item.isPrivate) {
+    if (item.groupId) {
+      const authUser = req.user;
+      if (!authUser) {
+        return res.status(403).json({ error: 'Tautan ini khusus anggota grup' });
+      }
+      const isAdmin = authUser.role === 'admin';
+      const groupAccess = await getGroupAccess(item.groupId, authUser);
+      if (!isAdmin && !isItemOwner(item, authUser) && !(groupAccess && groupAccess.isMember)) {
+        return res.status(403).json({ error: 'Akses ditolak ke tautan grup ini' });
+      }
+    } else if (item.isPrivate) {
       const authUser = req.user;
       if (!authUser) {
         return res.status(403).json({ error: 'Tautan ini bersifat privat' });
@@ -82,7 +112,8 @@ async function getItemById(req, res, next) {
       }
     }
 
-    return res.json(item);
+    const [enriched] = await attachGroupInfo([item], req.user);
+    return res.json(enriched);
   } catch (error) {
     next(error);
   }
@@ -90,7 +121,7 @@ async function getItemById(req, res, next) {
 
 async function createItem(req, res, next) {
   try {
-    const { title, url, creator, sourceEmail, isPrivate, sharedWith } = req.body || {};
+    const { title, url, creator, sourceEmail, isPrivate, sharedWith, groupId } = req.body || {};
 
     if (!title || typeof title !== 'string' || !title.trim()) {
       return res.status(400).json({ error: 'Judul tautan wajib diisi' });
@@ -106,12 +137,9 @@ async function createItem(req, res, next) {
     }
 
     const authUser = req.user;
-    const requestedPrivate = toBoolean(isPrivate);
-
-    if (requestedPrivate && !authUser) {
-      return res.status(401).json({
-        error: 'Masuk ke akun terlebih dahulu untuk menyimpan tautan privat',
-      });
+    const vis = await resolveVisibilityInput({ isPrivate, groupId, authUser });
+    if (vis.error) {
+      return res.status(vis.status || 400).json({ error: vis.error });
     }
 
     let finalCreator = 'Anonim';
@@ -135,10 +163,12 @@ async function createItem(req, res, next) {
       finalCreator = creator.trim().slice(0, LIMITS.CREATOR_MAX);
     }
 
-    const finalIsPrivate = authUser ? requestedPrivate : false;
-    const finalSharedWith = finalIsPrivate
-      ? await sanitizeAndVerifySharedWith(sharedWith, authUser?.username)
-      : null;
+    const finalIsPrivate = vis.isPrivate;
+    const finalGroupId = vis.groupId;
+    const finalSharedWith =
+      finalIsPrivate && !finalGroupId
+        ? await sanitizeAndVerifySharedWith(sharedWith, authUser?.username)
+        : null;
 
     const finalSourceEmail =
       sourceEmail && typeof sourceEmail === 'string' && sourceEmail.trim()
@@ -154,10 +184,12 @@ async function createItem(req, res, next) {
         sourceEmail: finalSourceEmail,
         isPrivate: finalIsPrivate,
         sharedWith: finalSharedWith,
+        groupId: finalGroupId,
       },
     });
 
-    return res.status(201).json(item);
+    const [enriched] = await attachGroupInfo([item], authUser);
+    return res.status(201).json(enriched);
   } catch (error) {
     next(error);
   }
@@ -311,14 +343,26 @@ async function updateItem(req, res, next) {
     const authUser = req.user;
     const isAdmin = Boolean(authUser && authUser.role === 'admin');
     const isOwner = isItemOwner(existingItem, authUser);
+    const existingGroupAccess = existingItem.groupId
+      ? await getGroupAccess(existingItem.groupId, authUser)
+      : null;
+    const canManage =
+      isAdmin ||
+      isOwner ||
+      canManageGroupScopedRecord({
+        record: existingItem,
+        ownerId: existingItem.ownerId,
+        authUser,
+        groupAccess: existingGroupAccess,
+      });
 
-    if (!isAdmin && !isOwner) {
+    if (!canManage) {
       return res.status(403).json({
-        error: 'Akses ditolak: Hanya pemilik tautan atau admin yang dapat mengubah item ini',
+        error: 'Akses ditolak: Anda tidak memiliki izin untuk mengubah item ini',
       });
     }
 
-    const { title, url, creator, sourceEmail, isPrivate, sharedWith } = req.body || {};
+    const { title, url, creator, sourceEmail, isPrivate, sharedWith, groupId } = req.body || {};
 
     let finalTitle = existingItem.title;
     if (title !== undefined) {
@@ -356,10 +400,25 @@ async function updateItem(req, res, next) {
       }
     }
 
-    const finalIsPrivate = isPrivate !== undefined ? toBoolean(isPrivate) : existingItem.isPrivate;
+    let finalIsPrivate = existingItem.isPrivate;
+    let finalGroupId = existingItem.groupId;
+
+    if (isPrivate !== undefined || groupId !== undefined) {
+      const vis = await resolveVisibilityInput({
+        isPrivate: isPrivate !== undefined ? isPrivate : existingItem.isPrivate,
+        groupId: groupId !== undefined ? groupId : existingItem.groupId,
+        authUser,
+        existingGroupId: existingItem.groupId,
+      });
+      if (vis.error) {
+        return res.status(vis.status || 400).json({ error: vis.error });
+      }
+      finalIsPrivate = vis.isPrivate;
+      finalGroupId = vis.groupId;
+    }
 
     let finalSharedWith = null;
-    if (finalIsPrivate) {
+    if (finalIsPrivate && !finalGroupId) {
       if (sharedWith !== undefined) {
         let ownerUsernameToExclude = isOwner ? authUser?.username || '' : '';
         if (!isOwner && existingItem.ownerId != null) {
@@ -392,10 +451,12 @@ async function updateItem(req, res, next) {
         sourceEmail: finalSourceEmail,
         isPrivate: finalIsPrivate,
         sharedWith: finalSharedWith,
+        groupId: finalGroupId,
       },
     });
 
-    return res.json(item);
+    const [enriched] = await attachGroupInfo([item], authUser);
+    return res.json(enriched);
   } catch (error) {
     next(error);
   }
@@ -416,10 +477,22 @@ async function deleteItem(req, res, next) {
     const authUser = req.user;
     const isAdmin = Boolean(authUser && authUser.role === 'admin');
     const isOwner = isItemOwner(existingItem, authUser);
+    const existingGroupAccess = existingItem.groupId
+      ? await getGroupAccess(existingItem.groupId, authUser)
+      : null;
+    const canDelete =
+      isAdmin ||
+      isOwner ||
+      canManageGroupScopedRecord({
+        record: existingItem,
+        ownerId: existingItem.ownerId,
+        authUser,
+        groupAccess: existingGroupAccess,
+      });
 
-    if (!isAdmin && !isOwner) {
+    if (!canDelete) {
       return res.status(403).json({
-        error: 'Akses ditolak: Hanya pemilik tautan atau admin yang dapat menghapus item ini',
+        error: 'Akses ditolak: Anda tidak memiliki izin untuk menghapus item ini',
       });
     }
 
