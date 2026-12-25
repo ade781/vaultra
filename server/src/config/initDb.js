@@ -27,10 +27,17 @@ async function ensureTablesExist() {
           to_regclass('public."User"')::text AS "userTable",
           to_regclass('public."Item"')::text AS "itemTable",
           to_regclass('public."QuickLink"')::text AS "quickLinkTable",
+          to_regclass('public."Group"')::text AS "groupTable",
+          to_regclass('public."GroupMember"')::text AS "groupMemberTable",
+          to_regclass('public."FileNote"')::text AS "fileNoteTable",
           EXISTS (
             SELECT 1 FROM information_schema.columns
             WHERE table_schema = 'public' AND table_name = 'Item' AND column_name = 'ownerId'
           ) AS "hasItemOwnerId",
+          EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = 'Item' AND column_name = 'groupId'
+          ) AS "hasItemGroupId",
           EXISTS (
             SELECT 1 FROM information_schema.columns
             WHERE table_schema = 'public' AND table_name = 'QuickLink' AND column_name = 'userId'
@@ -38,7 +45,11 @@ async function ensureTablesExist() {
           EXISTS (
             SELECT 1 FROM information_schema.columns
             WHERE table_schema = 'public' AND table_name = 'QuickLink' AND column_name = 'isPrivate'
-          ) AS "hasQuickLinkIsPrivate";
+          ) AS "hasQuickLinkIsPrivate",
+          EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = 'QuickLink' AND column_name = 'groupId'
+          ) AS "hasQuickLinkGroupId";
       `);
 
       if (
@@ -46,9 +57,14 @@ async function ensureTablesExist() {
         schemaCheck.userTable &&
         schemaCheck.itemTable &&
         schemaCheck.quickLinkTable &&
+        schemaCheck.groupTable &&
+        schemaCheck.groupMemberTable &&
+        schemaCheck.fileNoteTable &&
         schemaCheck.hasItemOwnerId &&
+        schemaCheck.hasItemGroupId &&
         schemaCheck.hasQuickLinkUserId &&
-        schemaCheck.hasQuickLinkIsPrivate
+        schemaCheck.hasQuickLinkIsPrivate &&
+        schemaCheck.hasQuickLinkGroupId
       ) {
         await ensureInitialSeedAdmin();
         isInitialized = true;
@@ -70,7 +86,7 @@ async function ensureTablesExist() {
         `);
       }
 
-      // 2. Create Item table (with ownerId)
+      // 2. Create Item table (with ownerId & groupId)
       if (!schemaCheck || !schemaCheck.itemTable) {
         await prisma.$executeRawUnsafe(`
           CREATE TABLE IF NOT EXISTS "Item" (
@@ -82,17 +98,25 @@ async function ensureTablesExist() {
             "sourceEmail" TEXT,
             "isPrivate" BOOLEAN NOT NULL DEFAULT false,
             "sharedWith" TEXT,
+            "groupId" INTEGER,
             "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
             "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
           );
         `);
-      } else if (!schemaCheck.hasItemOwnerId) {
-        await prisma.$executeRawUnsafe(`
-          ALTER TABLE "Item" ADD COLUMN IF NOT EXISTS "ownerId" INTEGER;
-        `);
+      } else {
+        if (!schemaCheck.hasItemOwnerId) {
+          await prisma.$executeRawUnsafe(`
+            ALTER TABLE "Item" ADD COLUMN IF NOT EXISTS "ownerId" INTEGER;
+          `);
+        }
+        if (!schemaCheck.hasItemGroupId) {
+          await prisma.$executeRawUnsafe(`
+            ALTER TABLE "Item" ADD COLUMN IF NOT EXISTS "groupId" INTEGER;
+          `);
+        }
       }
 
-      // 3. Create QuickLink table (with userId & fail-closed isPrivate default)
+      // 3. Create QuickLink table (with userId, fail-closed isPrivate default, and groupId)
       if (!schemaCheck || !schemaCheck.quickLinkTable) {
         await prisma.$executeRawUnsafe(`
           CREATE TABLE IF NOT EXISTS "QuickLink" (
@@ -100,6 +124,7 @@ async function ensureTablesExist() {
             "content" TEXT NOT NULL,
             "userId" INTEGER,
             "isPrivate" BOOLEAN NOT NULL DEFAULT true,
+            "groupId" INTEGER,
             "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
             "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
           );
@@ -116,6 +141,59 @@ async function ensureTablesExist() {
             ALTER TABLE "QuickLink" ADD COLUMN IF NOT EXISTS "isPrivate" BOOLEAN NOT NULL DEFAULT true;
           `);
         }
+        if (!schemaCheck.hasQuickLinkGroupId) {
+          await prisma.$executeRawUnsafe(`
+            ALTER TABLE "QuickLink" ADD COLUMN IF NOT EXISTS "groupId" INTEGER;
+          `);
+        }
+      }
+
+      // 3b. Create Group, GroupMember, and FileNote tables
+      if (!schemaCheck || !schemaCheck.groupTable) {
+        await prisma.$executeRawUnsafe(`
+          CREATE TABLE IF NOT EXISTS "Group" (
+            "id" SERIAL PRIMARY KEY,
+            "name" TEXT NOT NULL,
+            "code" TEXT UNIQUE NOT NULL,
+            "passwordHash" TEXT NOT NULL,
+            "ownerId" INTEGER NOT NULL,
+            "allowMemberCreate" BOOLEAN NOT NULL DEFAULT true,
+            "allowMemberManageAll" BOOLEAN NOT NULL DEFAULT false,
+            "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+          );
+        `);
+      }
+
+      if (!schemaCheck || !schemaCheck.groupMemberTable) {
+        await prisma.$executeRawUnsafe(`
+          CREATE TABLE IF NOT EXISTS "GroupMember" (
+            "id" SERIAL PRIMARY KEY,
+            "groupId" INTEGER NOT NULL REFERENCES "Group"("id") ON DELETE CASCADE,
+            "userId" INTEGER NOT NULL,
+            "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE ("groupId", "userId")
+          );
+        `);
+      }
+
+      if (!schemaCheck || !schemaCheck.fileNoteTable) {
+        await prisma.$executeRawUnsafe(`
+          CREATE TABLE IF NOT EXISTS "FileNote" (
+            "id" SERIAL PRIMARY KEY,
+            "title" TEXT NOT NULL,
+            "originalName" TEXT NOT NULL,
+            "storedName" TEXT UNIQUE NOT NULL,
+            "mimeType" TEXT NOT NULL,
+            "sizeBytes" INTEGER NOT NULL,
+            "ownerId" INTEGER,
+            "creator" TEXT DEFAULT 'Anonim',
+            "isPrivate" BOOLEAN NOT NULL DEFAULT false,
+            "groupId" INTEGER,
+            "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+          );
+        `);
       }
 
       // 4. Create indexes (best-effort)
@@ -123,10 +201,19 @@ async function ensureTablesExist() {
         `CREATE INDEX IF NOT EXISTS idx_item_created_at ON "Item"("createdAt" DESC);`,
         `CREATE INDEX IF NOT EXISTS idx_item_is_private ON "Item"("isPrivate");`,
         `CREATE INDEX IF NOT EXISTS idx_item_owner_id ON "Item"("ownerId");`,
+        `CREATE INDEX IF NOT EXISTS idx_item_group_id ON "Item"("groupId");`,
         `CREATE INDEX IF NOT EXISTS idx_user_role ON "User"("role");`,
         `CREATE INDEX IF NOT EXISTS idx_quick_link_created_at ON "QuickLink"("createdAt" DESC);`,
         `CREATE INDEX IF NOT EXISTS idx_quick_link_user_id ON "QuickLink"("userId");`,
         `CREATE INDEX IF NOT EXISTS idx_quick_link_is_private ON "QuickLink"("isPrivate");`,
+        `CREATE INDEX IF NOT EXISTS idx_quick_link_group_id ON "QuickLink"("groupId");`,
+        `CREATE INDEX IF NOT EXISTS idx_group_owner_id ON "Group"("ownerId");`,
+        `CREATE INDEX IF NOT EXISTS idx_group_member_group_id ON "GroupMember"("groupId");`,
+        `CREATE INDEX IF NOT EXISTS idx_group_member_user_id ON "GroupMember"("userId");`,
+        `CREATE INDEX IF NOT EXISTS idx_file_note_created_at ON "FileNote"("createdAt" DESC);`,
+        `CREATE INDEX IF NOT EXISTS idx_file_note_owner_id ON "FileNote"("ownerId");`,
+        `CREATE INDEX IF NOT EXISTS idx_file_note_is_private ON "FileNote"("isPrivate");`,
+        `CREATE INDEX IF NOT EXISTS idx_file_note_group_id ON "FileNote"("groupId");`,
       ];
 
       for (const sql of indexStatements) {

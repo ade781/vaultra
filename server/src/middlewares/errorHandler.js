@@ -18,6 +18,18 @@ function errorHandler(err, req, res, next) {
     });
   }
 
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({
+      error: 'Ukuran file melebihi batas maksimal 25 MB.',
+    });
+  }
+
+  if (err.code === 'LIMIT_UNEXPECTED_FILE' || err.name === 'MulterError') {
+    return res.status(400).json({
+      error: 'Gagal memproses unggahan file. Pastikan mengirim 1 file dengan field "file".',
+    });
+  }
+
   const statusCode = err.statusCode || err.status || 500;
   const message =
     isProd && statusCode >= 500

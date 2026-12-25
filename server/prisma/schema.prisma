@@ -29,12 +29,14 @@ model Item {
   sourceEmail String?
   isPrivate   Boolean  @default(false)
   sharedWith  String?
+  groupId     Int?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@index([createdAt(sort: Desc)])
   @@index([isPrivate])
   @@index([ownerId])
+  @@index([groupId])
 }
 
 model QuickLink {
@@ -42,10 +44,59 @@ model QuickLink {
   content   String   @db.Text
   userId    Int?
   isPrivate Boolean  @default(true)
+  groupId   Int?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([createdAt(sort: Desc)])
   @@index([userId])
   @@index([isPrivate])
+  @@index([groupId])
+}
+
+model Group {
+  id                   Int           @id @default(autoincrement())
+  name                 String
+  code                 String        @unique
+  passwordHash         String
+  ownerId              Int
+  allowMemberCreate    Boolean       @default(true)
+  allowMemberManageAll Boolean       @default(false)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  members              GroupMember[]
+
+  @@index([ownerId])
+}
+
+model GroupMember {
+  id        Int      @id @default(autoincrement())
+  groupId   Int
+  userId    Int
+  createdAt DateTime @default(now())
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([groupId])
+  @@index([userId])
+}
+
+model FileNote {
+  id           Int      @id @default(autoincrement())
+  title        String
+  originalName String
+  storedName   String   @unique
+  mimeType     String
+  sizeBytes    Int
+  ownerId      Int?
+  creator      String?  @default("Anonim")
+  isPrivate    Boolean  @default(false)
+  groupId      Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([createdAt(sort: Desc)])
+  @@index([ownerId])
+  @@index([isPrivate])
+  @@index([groupId])
 }

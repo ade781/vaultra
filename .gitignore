@@ -37,5 +37,9 @@ coverage/
 .turbo/
 .cache/
 
+# User-uploaded files (local VPS disk)
+server/uploads/
+uploads/
+
 # Vercel
 .vercel/
