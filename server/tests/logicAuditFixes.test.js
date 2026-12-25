@@ -63,8 +63,14 @@ function matchesPrismaWhere(item, where) {
 }
 
 function matchesFieldCondition(val, cond) {
-  if (cond === null || typeof cond !== 'object') {
+  if (cond === null) {
+    return val === null || val === undefined;
+  }
+  if (typeof cond !== 'object') {
     return val === cond;
+  }
+  if (cond.not === null) {
+    return val !== null && val !== undefined;
   }
   const strVal = typeof val === 'string' ? (cond.mode === 'insensitive' ? val.toLowerCase() : val) : '';
   if (typeof val !== 'string') return false;
