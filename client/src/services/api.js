@@ -135,13 +135,18 @@ export async function getQuickLinks(params = null) {
   return apiClient.get('/quick-links', params ? { params } : undefined);
 }
 
-export async function createQuickLink(content, isPrivate = false) {
-  return apiClient.post('/quick-links', { content, isPrivate: Boolean(isPrivate) });
+export async function createQuickLink(content, isPrivate = false, groupId = null) {
+  return apiClient.post('/quick-links', {
+    content,
+    isPrivate: groupId ? false : Boolean(isPrivate),
+    ...(groupId ? { groupId } : {}),
+  });
 }
 
-export async function updateQuickLink(id, content, isPrivate) {
-  const payload =
-    isPrivate !== undefined ? { content, isPrivate: Boolean(isPrivate) } : { content };
+export async function updateQuickLink(id, content, isPrivate, groupId) {
+  const payload = { content };
+  if (isPrivate !== undefined) payload.isPrivate = Boolean(isPrivate);
+  if (groupId !== undefined) payload.groupId = groupId || null;
   return apiClient.put(`/quick-links/${id}`, payload);
 }
 
@@ -244,6 +249,77 @@ export function getCurrentUser() {
   } catch {
     return null;
   }
+}
+
+// Groups API (Grup Terpadu)
+export async function getGroups() {
+  return apiClient.get('/groups');
+}
+
+export async function createGroup(data) {
+  return apiClient.post('/groups', data);
+}
+
+export async function joinGroup({ identifier, password }) {
+  return apiClient.post('/groups/join', { identifier, password });
+}
+
+export async function updateGroup(id, data) {
+  return apiClient.put(`/groups/${id}`, data);
+}
+
+export async function deleteGroup(id) {
+  return apiClient.delete(`/groups/${id}`);
+}
+
+export async function getGroupMembers(id) {
+  return apiClient.get(`/groups/${id}/members`);
+}
+
+export async function addGroupMember(id, username) {
+  return apiClient.post(`/groups/${id}/members`, { username });
+}
+
+export async function removeGroupMember(groupId, userId) {
+  return apiClient.delete(`/groups/${groupId}/members/${userId}`);
+}
+
+// File Notes API (Catatan File)
+export async function getFiles(params = null) {
+  return apiClient.get('/files', params ? { params } : undefined);
+}
+
+export async function uploadFile({ file, title = '', isPrivate = false, groupId = null }) {
+  const formData = new FormData();
+  formData.append('file', file);
+  if (title && title.trim()) formData.append('title', title.trim());
+  formData.append('isPrivate', groupId ? 'false' : String(Boolean(isPrivate)));
+  if (groupId) formData.append('groupId', String(groupId));
+
+  return apiClient.post('/files', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 60000,
+  });
+}
+
+export async function updateFile(id, data) {
+  return apiClient.put(`/files/${id}`, data);
+}
+
+export async function deleteFile(id) {
+  return apiClient.delete(`/files/${id}`);
+}
+
+export async function fetchFileBlob(id, { preview = false } = {}) {
+  const token =
+    typeof localStorage !== 'undefined' ? localStorage.getItem('vaultra_token') : null;
+  const query = preview ? '?preview=1' : '';
+  const response = await axios.get(`${API_BASE_URL}/files/${id}/download${query}`, {
+    responseType: 'blob',
+    timeout: 60000,
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
+  return response.data;
 }
 
 export async function checkHealth() {

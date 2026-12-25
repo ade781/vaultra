@@ -20,6 +20,9 @@ export default function DashboardView({
   hasPrivateItems,
   privacyFilter,
   onPrivacyFilterChange,
+  groups = [],
+  groupFilterId = '',
+  onGroupFilterChange = null,
   sortBy,
   onSortChange,
   viewMode,
@@ -110,7 +113,7 @@ export default function DashboardView({
           </div>
 
           <div className="flex items-center justify-between sm:justify-start gap-2 flex-wrap">
-            {hasPrivateItems && (
+            {(hasPrivateItems || groups.length > 0) && (
               <div
                 role="group"
                 aria-label="Filter visibilitas tautan"
@@ -119,15 +122,19 @@ export default function DashboardView({
                 {[
                   { id: 'all', label: 'Semua' },
                   { id: 'public', label: 'Publik' },
-                  { id: 'private', label: 'Privat' },
+                  ...(hasPrivateItems ? [{ id: 'private', label: 'Privat' }] : []),
+                  ...(groups.length > 0 ? [{ id: 'group', label: 'Grup' }] : []),
                 ].map((opt) => (
                   <button
                     key={opt.id}
                     type="button"
-                    onClick={() => onPrivacyFilterChange(opt.id)}
-                    aria-pressed={privacyFilter === opt.id}
+                    onClick={() => {
+                      onGroupFilterChange?.('');
+                      onPrivacyFilterChange(opt.id);
+                    }}
+                    aria-pressed={!groupFilterId && privacyFilter === opt.id}
                     className={`min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-colors duration-100 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] ${
-                      privacyFilter === opt.id
+                      !groupFilterId && privacyFilter === opt.id
                         ? 'bg-[#E6D8C5] text-[#5C3410] border border-[#C9A882]/80 dark:bg-[#29231F] dark:text-[#F4F1EC] dark:border-[#E2B574]/45 shadow-xs'
                         : 'border border-transparent text-[#5B4D42] hover:text-[#1E1713] hover:bg-[#FFFDF9]/80 dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] dark:hover:bg-[#201B18]'
                     }`}
@@ -136,6 +143,22 @@ export default function DashboardView({
                   </button>
                 ))}
               </div>
+            )}
+
+            {groups.length > 0 && onGroupFilterChange && (
+              <select
+                value={groupFilterId}
+                onChange={(e) => onGroupFilterChange(e.target.value)}
+                aria-label="Filter tautan berdasarkan grup"
+                className="min-h-[44px] sm:min-h-[38px] px-3 rounded-xl border border-[#C5B6A2] dark:border-[#463B33] bg-[#FFFDF9] dark:bg-[#201B18] text-xs font-semibold text-[#1E1713] dark:text-[#F4F1EC] cursor-pointer"
+              >
+                <option value="">Semua Grup</option>
+                {groups.map((g) => (
+                  <option key={g.id} value={String(g.id)}>
+                    Grup: {g.name}
+                  </option>
+                ))}
+              </select>
             )}
 
             <ViewControls

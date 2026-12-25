@@ -7,6 +7,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
  * Canonical routes:
  *   /           -> { view: 'dashboard', itemId: null }
  *   /catatan    -> { view: 'quicklinks', itemId: null }
+ *   /file       -> { view: 'files', itemId: null }
+ *   /grup       -> { view: 'groups', itemId: null }
  *   /item/:id   -> { view: 'dashboard', itemId: Number(id) }
  *   /masuk      -> { view: 'login', itemId: null }
  *   /admin      -> { view: 'admin', itemId: null }
@@ -20,6 +22,12 @@ function parseSegmentPath(rawPath) {
 
   if (head === 'catatan' || head === 'quicklinks') {
     return { view: 'quicklinks', itemId: null };
+  }
+  if (head === 'file' || head === 'files') {
+    return { view: 'files', itemId: null };
+  }
+  if (head === 'grup' || head === 'groups') {
+    return { view: 'groups', itemId: null };
   }
   if (head === 'masuk' || head === 'login') {
     return { view: 'login', itemId: null };
@@ -49,6 +57,8 @@ export function buildPath(view, itemId = null) {
     return `/item/${Number(itemId)}`;
   }
   if (view === 'quicklinks') return '/catatan';
+  if (view === 'files') return '/file';
+  if (view === 'groups') return '/grup';
   if (view === 'login') return '/masuk';
   if (view === 'admin') return '/admin';
   return '/';

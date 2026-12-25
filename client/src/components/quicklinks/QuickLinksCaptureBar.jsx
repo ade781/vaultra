@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Plus, ClipboardPaste, Loader2, Globe, Lock } from 'lucide-react';
+import { Plus, ClipboardPaste, Loader2, Globe } from 'lucide-react';
+import VisibilityPicker, { decodeVisibility } from '../ui/VisibilityPicker';
 
 /**
  * Self-contained single-line capture bar.
@@ -10,10 +11,11 @@ export default function QuickLinksCaptureBar({
   showToast,
   focusCaptureSignal = 0,
   currentUser = null,
+  groups = [],
   onNavigateLogin,
 }) {
   const [draft, setDraft] = useState('');
-  const [isPrivateDraft, setIsPrivateDraft] = useState(false);
+  const [visibility, setVisibility] = useState('public');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isHighlighted, setIsHighlighted] = useState(false);
 
@@ -21,7 +23,7 @@ export default function QuickLinksCaptureBar({
   const captureInputRef = useRef(null);
 
   useEffect(() => {
-    if (!currentUser) setIsPrivateDraft(false);
+    if (!currentUser) setVisibility('public');
   }, [currentUser]);
 
   useEffect(() => {
@@ -66,7 +68,10 @@ export default function QuickLinksCaptureBar({
 
     try {
       setIsSubmitting(true);
-      await onCreateEntry(cleaned, Boolean(currentUser && isPrivateDraft));
+      const { isPrivate, groupId } = currentUser
+        ? decodeVisibility(visibility)
+        : { isPrivate: false, groupId: null };
+      await onCreateEntry(cleaned, isPrivate, groupId);
       setDraft('');
       captureInputRef.current?.focus();
     } catch (err) {
@@ -102,30 +107,14 @@ export default function QuickLinksCaptureBar({
           className="flex-1 min-w-0 min-h-[46px] px-3 sm:px-4 py-2.5 rounded-xl bg-[#F3ECE2]/65 dark:bg-[#14110F] border border-[#C5B6A2] dark:border-[#463B33] text-sm text-[#1E1713] dark:text-[#F4F1EC] placeholder-[#746457] dark:placeholder-[#968B81] focus:bg-[#FFFDF9] dark:focus:bg-[#171311] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] focus:border-[#9B5B22] dark:focus:border-[#E2B574] transition-colors duration-100"
         />
         {currentUser && (
-          <button
-            type="button"
-            onClick={() => setIsPrivateDraft((prev) => !prev)}
+          <VisibilityPicker
+            value={visibility}
+            onChange={setVisibility}
+            groups={groups}
             disabled={isSubmitting}
-            aria-pressed={isPrivateDraft}
-            aria-label={isPrivateDraft ? 'Visibilitas catatan: Privat' : 'Visibilitas catatan: Publik'}
-            title={
-              isPrivateDraft
-                ? 'Catatan Privat (hanya Anda yang bisa melihat)'
-                : 'Catatan Publik (dapat dilihat semua orang)'
-            }
-            className={`min-w-[46px] min-h-[46px] px-3 sm:px-3.5 rounded-xl border font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer shrink-0 touch-manipulation ${
-              isPrivateDraft
-                ? 'bg-[#FDF0EC] hover:bg-[#F9E2DB] text-[#9A422B] border-[#E4B5A7] dark:bg-[#2C1B17] dark:hover:bg-[#38231E] dark:text-[#E59A84] dark:border-[#5D352A]'
-                : 'bg-[#EFE9DF] hover:bg-[#E6D8C5] text-[#5B4D42] border-[#C5B6A2] dark:bg-[#29231F] dark:hover:bg-[#332B25] dark:text-[#C4B9AE] dark:border-[#463B33]'
-            }`}
-          >
-            {isPrivateDraft ? (
-              <Lock className="w-4 h-4 shrink-0" />
-            ) : (
-              <Globe className="w-4 h-4 text-[#9B5B22] dark:text-[#E2B574] shrink-0" />
-            )}
-            <span className="hidden sm:inline">{isPrivateDraft ? 'Privat' : 'Publik'}</span>
-          </button>
+            compact
+            ariaLabel="Visibilitas catatan link"
+          />
         )}
         <button
           type="button"

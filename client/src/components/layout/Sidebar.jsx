@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Users, X, LayoutGrid, BookmarkPlus } from 'lucide-react';
+import { Users, UsersRound, FolderOpen, X, LayoutGrid, BookmarkPlus } from 'lucide-react';
 import VaultraLogo from '../ui/VaultraLogo';
 import CrossFadeWoodLayer from '../ui/CrossFadeWoodLayer';
 import { useWoodBackdrop } from '../../hooks/useWoodBackdrop';
@@ -10,6 +10,8 @@ import SidebarUserFooter from './variants/SidebarUserFooter';
 const BASE_NAV_ITEMS = [
   { id: 'dashboard', label: 'Beranda Brankas', roman: 'I.', kbd: 'G B', icon: LayoutGrid },
   { id: 'quicklinks', label: 'Catatan Link', roman: 'II.', kbd: 'G C', icon: BookmarkPlus },
+  { id: 'files', label: 'Catatan File', roman: 'III.', kbd: 'G F', icon: FolderOpen },
+  { id: 'groups', label: 'Grup', roman: 'IV.', kbd: 'G G', icon: UsersRound },
 ];
 
 export default function Sidebar({
@@ -42,7 +44,7 @@ export default function Sidebar({
 
   const navItems =
     user?.role === 'admin'
-      ? [...BASE_NAV_ITEMS, { id: 'admin', label: 'Kelola Pengguna', roman: 'III.', kbd: 'ADM', icon: Users }]
+      ? [...BASE_NAV_ITEMS, { id: 'admin', label: 'Kelola Pengguna', roman: 'V.', kbd: 'ADM', icon: Users }]
       : BASE_NAV_ITEMS;
 
   const handleNavClick = (viewId) => {

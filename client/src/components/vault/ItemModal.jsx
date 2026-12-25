@@ -14,6 +14,10 @@ import { parseSharedUsers } from '../../utils/linkHelpers';
 import { useModalBehavior } from '../../hooks/useModalBehavior';
 import { useWoodBackdrop } from '../../hooks/useWoodBackdrop';
 import SharedUsersPicker, { MAX_SHARED_USERS } from './SharedUsersPicker';
+import VisibilityPicker, {
+  encodeVisibility,
+  decodeVisibility,
+} from '../ui/VisibilityPicker';
 
 export default function ItemModal({
   isOpen,
@@ -21,6 +25,7 @@ export default function ItemModal({
   onSubmit,
   initialData = null,
   currentUser = null,
+  groups = [],
 }) {
   const { backdrops } = useWoodBackdrop();
   const [title, setTitle] = useState('');
@@ -28,6 +33,7 @@ export default function ItemModal({
   const [creator, setCreator] = useState('');
   const [sourceEmail, setSourceEmail] = useState('');
   const [isPrivate, setIsPrivate] = useState(false);
+  const [groupId, setGroupId] = useState(null);
   const [sharedUsers, setSharedUsers] = useState([]);
   const [usersList, setUsersList] = useState([]);
 
@@ -72,11 +78,12 @@ export default function ItemModal({
   }, [isOpen, currentUser]);
 
   useEffect(() => {
-    if (!currentUser && isPrivate) {
+    if (!currentUser && (isPrivate || groupId)) {
       setIsPrivate(false);
+      setGroupId(null);
       setSharedUsers([]);
     }
-  }, [currentUser, isPrivate]);
+  }, [currentUser, isPrivate, groupId]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -89,9 +96,11 @@ export default function ItemModal({
           : initialData.creator
       );
       setSourceEmail(initialData.sourceEmail || '');
-      setIsPrivate(Boolean(currentUser && initialData.isPrivate));
+      const nextGroupId = currentUser && initialData.groupId ? initialData.groupId : null;
+      setGroupId(nextGroupId);
+      setIsPrivate(Boolean(currentUser && !nextGroupId && initialData.isPrivate));
       setSharedUsers(
-        currentUser && initialData.isPrivate
+        currentUser && !nextGroupId && initialData.isPrivate
           ? parseSharedUsers(initialData.sharedWith).slice(0, MAX_SHARED_USERS)
           : []
       );
@@ -101,6 +110,7 @@ export default function ItemModal({
       setCreator(currentUser ? currentUser.name || currentUser.username : '');
       setSourceEmail('');
       setIsPrivate(false);
+      setGroupId(null);
       setSharedUsers([]);
     }
 
@@ -163,7 +173,8 @@ export default function ItemModal({
       return;
     }
 
-    const resolvedIsPrivate = Boolean(currentUser && isPrivate);
+    const resolvedGroupId = currentUser ? groupId : null;
+    const resolvedIsPrivate = Boolean(currentUser && !resolvedGroupId && isPrivate);
 
     try {
       setLoading(true);
@@ -174,6 +185,7 @@ export default function ItemModal({
           creator: resolvedCreator,
           sourceEmail: sourceEmail.trim() || null,
           isPrivate: resolvedIsPrivate,
+          groupId: resolvedGroupId,
           sharedWith: resolvedIsPrivate && sharedUsers.length > 0 ? sharedUsers.join(',') : null,
         },
         initialData?.id
@@ -407,80 +419,33 @@ export default function ItemModal({
 
           <fieldset className="pt-0.5">
             <legend className="block text-xs font-semibold text-[#1E1713] dark:text-[#F4F1EC] mb-2 uppercase tracking-wider">
-              Status Privasi
+              Status Visibilitas
             </legend>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                aria-pressed={!isPrivate}
-                onClick={() => {
-                  setIsPrivate(false);
-                  setSharedUsers([]);
+            {currentUser ? (
+              <VisibilityPicker
+                value={encodeVisibility({ isPrivate, groupId })}
+                onChange={(val) => {
+                  const next = decodeVisibility(val);
+                  setIsPrivate(next.isPrivate);
+                  setGroupId(next.groupId);
+                  if (!next.isPrivate) setSharedUsers([]);
                 }}
-                className={`min-h-[44px] flex items-center gap-2.5 p-3 rounded-xl border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 cursor-pointer ${
-                  !isPrivate
-                    ? 'bg-[#E5F2EB] border-[#1F5E3F] text-[#1F5E3F] dark:bg-[#152B21] dark:border-[#27523D] dark:text-[#6CC496]'
-                    : 'bg-[#FFFDF9] border-[#DFD5C6] text-[#5B4D42] hover:border-[#C5B6A2] dark:bg-[#171311] dark:border-[#332B25] dark:text-[#C4B9AE] dark:hover:border-[#463B33]'
-                }`}
-              >
-                <div
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                    !isPrivate
-                      ? 'bg-[#1F5E3F] text-[#FFFFFF] dark:bg-[#27523D] dark:text-[#6CC496]'
-                      : 'bg-[#EFE9DF] text-[#5B4D42] dark:bg-[#29231F] dark:text-[#C4B9AE]'
-                  }`}
-                >
-                  <Globe className="w-3.5 h-3.5" />
+                groups={groups}
+                currentGroupId={initialData?.groupId ?? null}
+                ariaLabel="Status visibilitas tautan"
+                className="w-full"
+              />
+            ) : (
+              <div className="flex items-center gap-2.5 p-3 rounded-xl border bg-[#E5F2EB] border-[#BEDDCB] text-[#1F5E3F] dark:bg-[#152B21] dark:border-[#27523D] dark:text-[#6CC496]">
+                <Globe className="w-4 h-4 shrink-0" />
+                <div className="text-xs">
+                  <span className="font-semibold">Publik</span> — masuk ke akun untuk menyimpan tautan privat atau ke grup.
                 </div>
-                <div>
-                  <span className="text-xs font-semibold block">Publik</span>
-                  <span className="text-[11px] block leading-tight opacity-90">
-                    Terbuka untuk semua
-                  </span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                disabled={!currentUser}
-                aria-pressed={Boolean(currentUser && isPrivate)}
-                onClick={() => {
-                  if (currentUser) setIsPrivate(true);
-                }}
-                className={`min-h-[44px] flex items-center gap-2.5 p-3 rounded-xl border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] transition-colors duration-100 ${
-                  !currentUser
-                    ? 'bg-[#EFE9DF]/80 border-[#DFD5C6] text-[#746457] dark:bg-[#171311]/60 dark:border-[#332B25] dark:text-[#968B81] opacity-70 cursor-not-allowed'
-                    : isPrivate
-                    ? 'bg-[#F8EAE6] border-[#9A422B] text-[#9A422B] dark:bg-[#2D1D19] dark:border-[#5C362C] dark:text-[#E59A84] cursor-pointer'
-                    : 'bg-[#FFFDF9] border-[#DFD5C6] text-[#5B4D42] hover:border-[#C5B6A2] dark:bg-[#171311] dark:border-[#332B25] dark:text-[#C4B9AE] dark:hover:border-[#463B33] cursor-pointer'
-                }`}
-              >
-                <div
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                    currentUser && isPrivate
-                      ? 'bg-[#9A422B] text-[#FFFFFF] dark:bg-[#5C362C] dark:text-[#E59A84]'
-                      : 'bg-[#EFE9DF] text-[#5B4D42] dark:bg-[#29231F] dark:text-[#C4B9AE]'
-                  }`}
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                </div>
-                <div>
-                  <span className="text-xs font-semibold block">Privat</span>
-                  <span className="text-[11px] block leading-tight opacity-90">
-                    Hanya akun tertentu
-                  </span>
-                </div>
-              </button>
-            </div>
-
-            {!currentUser && (
-              <p className="mt-2 pb-1 text-xs text-[#746457] dark:text-[#968B81]">
-                Masuk ke akun terlebih dahulu untuk menyimpan tautan privat.
-              </p>
+              </div>
             )}
           </fieldset>
 
-          {currentUser && isPrivate && (
+          {currentUser && !groupId && isPrivate && (
             <SharedUsersPicker
               sharedUsers={sharedUsers}
               onChangeSharedUsers={setSharedUsers}

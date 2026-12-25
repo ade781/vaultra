@@ -195,7 +195,7 @@ export function useVaultItems({ showToast }) {
     pendingDeletesRef.current.clear();
     setServerHasAnyPrivate(false);
     setLoading(false);
-    const next = itemsRef.current.filter((it) => !it.isPrivate);
+    const next = itemsRef.current.filter((it) => !it.isPrivate && !it.groupId);
     itemsRef.current = next;
     setItems(next);
     setTotalItems(next.length);

@@ -6,10 +6,12 @@ import QuickLinksCaptureBar from './QuickLinksCaptureBar';
 import WoodcraftLoader from '../ui/WoodcraftLoader';
 import { useQuickLinks, getChronologicalBucket } from '../../hooks/useQuickLinks';
 import { copyToClipboardSafe } from '../../utils/clipboardHelper';
+import { encodeVisibility, decodeVisibility } from '../ui/VisibilityPicker';
 
 function canManageEntry(entry, currentUser) {
   if (!entry || !currentUser) return false;
   if (entry.userId != null && entry.userId === currentUser.id) return true;
+  if (entry.group && (entry.group.isOwner || entry.group.canManageAll)) return true;
   if (currentUser.role === 'admin' && (!entry.isPrivate || entry.userId == null)) return true;
   return false;
 }
@@ -17,12 +19,14 @@ function canManageEntry(entry, currentUser) {
 function canChangeEntryPrivacy(entry, currentUser) {
   if (!entry || !currentUser) return false;
   if (entry.userId != null && entry.userId === currentUser.id) return true;
+  if (entry.group && entry.group.isOwner) return true;
   if (entry.userId == null && currentUser.role === 'admin') return true;
   return false;
 }
 
 export default function QuickLinksPage({
   currentUser = null,
+  groups = [],
   showToast,
   focusCaptureSignal = 0,
   onNavigateLogin,
@@ -45,9 +49,10 @@ export default function QuickLinksPage({
 
   const [filterQuery, setFilterQuery] = useState('');
   const [privacyFilter, setPrivacyFilter] = useState('all');
+  const [groupFilterId, setGroupFilterId] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [editText, setEditText] = useState('');
-  const [editIsPrivate, setEditIsPrivate] = useState(false);
+  const [editVisibility, setEditVisibility] = useState('public');
   const [savingEditId, setSavingEditId] = useState(null);
   const editInputRef = useRef(null);
 
@@ -57,6 +62,7 @@ export default function QuickLinksPage({
   useEffect(() => {
     if (!currentUser) {
       setPrivacyFilter('all');
+      setGroupFilterId('');
       setEditingId(null);
       setEditText('');
     }
@@ -95,13 +101,13 @@ export default function QuickLinksPage({
   const handleStartEdit = useCallback((entry) => {
     setEditingId(entry.id);
     setEditText(entry.content || '');
-    setEditIsPrivate(Boolean(entry.isPrivate));
+    setEditVisibility(encodeVisibility({ isPrivate: entry.isPrivate, groupId: entry.groupId }));
   }, []);
 
   const handleCancelEdit = useCallback(() => {
     setEditingId(null);
     setEditText('');
-    setEditIsPrivate(false);
+    setEditVisibility('public');
   }, []);
 
   const handleSaveEdit = useCallback(
@@ -109,22 +115,26 @@ export default function QuickLinksPage({
       const cleaned = editText.trim();
       if (!cleaned || savingEditId === id) return;
       const targetEntry = entries.find((row) => row.id === id);
-      const nextIsPrivate = canChangeEntryPrivacy(targetEntry, currentUser)
-        ? editIsPrivate
-        : undefined;
+      const canChange = canChangeEntryPrivacy(targetEntry, currentUser);
+      const parsedVis = canChange ? decodeVisibility(editVisibility) : null;
       try {
         setSavingEditId(id);
-        await updateEntry(id, cleaned, nextIsPrivate);
+        await updateEntry(
+          id,
+          cleaned,
+          parsedVis ? parsedVis.isPrivate : undefined,
+          parsedVis ? parsedVis.groupId : undefined
+        );
         setEditingId(null);
         setEditText('');
-        setEditIsPrivate(false);
+        setEditVisibility('public');
       } catch (err) {
         showToast?.(err.message || 'Gagal memperbarui catatan', 'error');
       } finally {
         setSavingEditId(null);
       }
     },
-    [currentUser, editIsPrivate, editText, entries, savingEditId, showToast, updateEntry]
+    [currentUser, editText, editVisibility, entries, savingEditId, showToast, updateEntry]
   );
 
   const handleDeleteEntry = useCallback(
@@ -153,12 +163,16 @@ export default function QuickLinksPage({
   const filteredEntries = useMemo(() => {
     const q = filterQuery.toLowerCase().trim();
     return entries.filter((entry) => {
-      if (privacyFilter === 'public' && entry.isPrivate) return false;
-      if (privacyFilter === 'private' && !entry.isPrivate) return false;
+      if (groupFilterId && String(entry.groupId || '') !== groupFilterId) return false;
+      if (!groupFilterId) {
+        if (privacyFilter === 'public' && (entry.isPrivate || entry.groupId)) return false;
+        if (privacyFilter === 'private' && (!entry.isPrivate || entry.groupId)) return false;
+        if (privacyFilter === 'group' && !entry.groupId) return false;
+      }
       if (!q) return true;
       return entry.content?.toLowerCase().includes(q);
     });
-  }, [entries, filterQuery, privacyFilter]);
+  }, [entries, filterQuery, groupFilterId, privacyFilter]);
 
   const groupedEntries = useMemo(() => {
     const now = new Date();
@@ -191,37 +205,60 @@ export default function QuickLinksPage({
         showToast={showToast}
         focusCaptureSignal={focusCaptureSignal}
         currentUser={currentUser}
+        groups={groups}
         onNavigateLogin={onNavigateLogin}
       />
 
-      {hasPrivateEntries && (
-        <div
-          role="group"
-          aria-label="Filter visibilitas catatan"
-          className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#EFE9DF] dark:bg-[#171311] border border-[#DFD5C6] dark:border-[#332B25]"
-        >
-          {[
-            { id: 'all', label: 'Semua' },
-            { id: 'public', label: 'Publik' },
-            { id: 'private', label: 'Privat' },
-          ].map((tab) => {
-            const active = privacyFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setPrivacyFilter(tab.id)}
-                aria-pressed={active}
-                className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors duration-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] ${
-                  active
-                    ? 'bg-[#FFFDF9] text-[#1E1713] shadow-xs border border-[#DFD5C6] dark:bg-[#29231F] dark:text-[#F4F1EC] dark:border-[#463B33]'
-                    : 'text-[#5B4D42] hover:text-[#1E1713] dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] border border-transparent'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+      {(hasPrivateEntries || groups.length > 0) && (
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label="Filter visibilitas catatan"
+            className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#EFE9DF] dark:bg-[#171311] border border-[#DFD5C6] dark:border-[#332B25]"
+          >
+            {[
+              { id: 'all', label: 'Semua' },
+              { id: 'public', label: 'Publik' },
+              ...(hasPrivateEntries ? [{ id: 'private', label: 'Privat' }] : []),
+              ...(groups.length > 0 ? [{ id: 'group', label: 'Grup' }] : []),
+            ].map((tab) => {
+              const active = !groupFilterId && privacyFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setGroupFilterId('');
+                    setPrivacyFilter(tab.id);
+                  }}
+                  aria-pressed={active}
+                  className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors duration-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B5B22] dark:focus-visible:ring-[#E2B574] ${
+                    active
+                      ? 'bg-[#FFFDF9] text-[#1E1713] shadow-xs border border-[#DFD5C6] dark:bg-[#29231F] dark:text-[#F4F1EC] dark:border-[#463B33]'
+                      : 'text-[#5B4D42] hover:text-[#1E1713] dark:text-[#C4B9AE] dark:hover:text-[#F4F1EC] border border-transparent'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {groups.length > 0 && (
+            <select
+              value={groupFilterId}
+              onChange={(e) => setGroupFilterId(e.target.value)}
+              aria-label="Filter catatan berdasarkan grup"
+              className="min-h-[42px] px-3 rounded-xl border border-[#C5B6A2] dark:border-[#463B33] bg-[#FFFDF9] dark:bg-[#201B18] text-xs font-semibold text-[#1E1713] dark:text-[#F4F1EC] cursor-pointer"
+            >
+              <option value="">Semua Grup</option>
+              {groups.map((g) => (
+                <option key={g.id} value={String(g.id)}>
+                  Grup: {g.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
       )}
 
@@ -357,8 +394,9 @@ export default function QuickLinksPage({
                     isEditing={editingId === entry.id}
                     editText={editText}
                     onEditTextChange={setEditText}
-                    editIsPrivate={editIsPrivate}
-                    onEditIsPrivateChange={setEditIsPrivate}
+                    editVisibility={editVisibility}
+                    onEditVisibilityChange={setEditVisibility}
+                    groups={groups}
                     editInputRef={editInputRef}
                     isSavingEdit={savingEditId === entry.id}
                     isCopied={copiedId === entry.id}

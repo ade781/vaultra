@@ -6,6 +6,8 @@ import {
   Moon,
   LayoutGrid,
   BookmarkPlus,
+  FolderOpen,
+  UsersRound,
   Users,
   Search,
 } from 'lucide-react';
@@ -19,7 +21,9 @@ import { NAVBAR_VARIANT_STYLES } from './variants/navbarVariants';
 const VIEW_META = {
   dashboard: { title: 'Beranda Brankas', code: '01', icon: LayoutGrid },
   quicklinks: { title: 'Catatan Link', code: '02', icon: BookmarkPlus },
-  admin: { title: 'Kelola Pengguna', code: '03', icon: Users },
+  files: { title: 'Catatan File', code: '03', icon: FolderOpen },
+  groups: { title: 'Grup', code: '04', icon: UsersRound },
+  admin: { title: 'Kelola Pengguna', code: '05', icon: Users },
 };
 
 export default function Navbar({

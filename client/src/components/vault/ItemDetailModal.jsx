@@ -3,6 +3,7 @@ import {
   X,
   Clock,
   User,
+  Users,
   Mail,
   Link as LinkIcon,
   Trash2,
@@ -92,6 +93,7 @@ export default function ItemDetailModal({
   const canModify = Boolean(
     currentUser &&
       (currentUser.role === 'admin' ||
+        (currentItem.group && (currentItem.group.isOwner || currentItem.group.canManageAll)) ||
         (currentItem.ownerId != null
           ? currentItem.ownerId === currentUser.id
           : Boolean(
@@ -186,7 +188,12 @@ export default function ItemDetailModal({
                 Detail Tautan Brankas
               </span>
               <span className="text-xs text-[#5B4D42] dark:text-[#C4B9AE] block truncate">
-                Tautan #{currentItem.id} · {isPrivate ? 'Akses Privat' : 'Akses Publik'}
+                Tautan #{currentItem.id} ·{' '}
+                {currentItem.group
+                  ? `Grup ${currentItem.group.name}`
+                  : isPrivate
+                    ? 'Akses Privat'
+                    : 'Akses Publik'}
               </span>
             </div>
           </div>
@@ -196,7 +203,12 @@ export default function ItemDetailModal({
           <div className="flex flex-col sm:flex-row items-start justify-between gap-5 pb-5 border-b border-[#ECE4D8] dark:border-[#332B25]">
             <div className="flex-1 min-w-0 pr-0 sm:pr-4 space-y-2.5 w-full">
               <div className="flex flex-wrap items-center gap-2">
-                {isPrivate ? (
+                {currentItem.group ? (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E7EFF7] text-[#284D72] border border-[#B6CBE0] dark:bg-[#192431] dark:text-[#8FB7DF] dark:border-[#2F4763]">
+                    <Users className="w-3 h-3 stroke-[2.2]" />
+                    <span>Grup: {currentItem.group.name}</span>
+                  </span>
+                ) : isPrivate ? (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F8EAE6] text-[#9A422B] border border-[#E4BFB4] dark:bg-[#2D1D19] dark:text-[#E59A84] dark:border-[#5C362C]">
                     <Lock className="w-3 h-3 stroke-[2.2]" />
                     <span>Privat</span>

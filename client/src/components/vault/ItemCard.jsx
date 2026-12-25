@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   User,
+  Users,
   Clock,
   Globe,
   Lock,
@@ -110,7 +111,15 @@ const ItemCard = React.memo(function ItemCard({
             </div>
 
             <div className="flex items-center gap-2 shrink-0 flex-wrap">
-              {isPrivate ? (
+              {item.group ? (
+                <span
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#E7EFF7] text-[#284D72] border border-[#B6CBE0] dark:bg-[#192431] dark:text-[#8FB7DF] dark:border-[#2F4763]"
+                  title={`Tautan grup: ${item.group.name}`}
+                >
+                  <Users className="w-3 h-3 stroke-[2.2] shrink-0" />
+                  <span>{item.group.name}</span>
+                </span>
+              ) : isPrivate ? (
                 <span
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F8EAE6] text-[#9A422B] border border-[#E4BFB4] dark:bg-[#2D1D19] dark:text-[#E59A84] dark:border-[#5C362C]"
                   title={
@@ -209,7 +218,15 @@ const ItemCard = React.memo(function ItemCard({
               </h3>
             </div>
 
-            {isPrivate ? (
+            {item.group ? (
+              <span
+                className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#E7EFF7] text-[#284D72] border border-[#B6CBE0] dark:bg-[#192431] dark:text-[#8FB7DF] dark:border-[#2F4763]"
+                title={`Tautan grup: ${item.group.name}`}
+              >
+                <Users className="w-3 h-3 stroke-[2.2] shrink-0" />
+                <span>{item.group.name}</span>
+              </span>
+            ) : isPrivate ? (
               <span
                 className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F8EAE6] text-[#9A422B] border border-[#E4BFB4] dark:bg-[#2D1D19] dark:text-[#E59A84] dark:border-[#5C362C]"
                 title={

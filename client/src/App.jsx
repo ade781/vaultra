@@ -25,6 +25,7 @@ import { useWoodBackdrop } from './hooks/useWoodBackdrop';
 import { useAuthSession } from './hooks/useAuthSession';
 import { useDeepLinkedItem } from './hooks/useDeepLinkedItem';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
+import { useGroups } from './hooks/useGroups';
 import { copyToClipboardSafe } from './utils/clipboardHelper';
 import { getCardStyleForBucket } from './utils/cardRotation';
 import lazyWithRetry from './utils/lazyWithRetry';
@@ -33,6 +34,14 @@ const LoginPage = lazyWithRetry(() => import('./components/auth/LoginPage'), 'Lo
 const QuickLinksPage = lazyWithRetry(
   () => import('./components/quicklinks/QuickLinksPage'),
   'QuickLinksPage'
+);
+const FilesPage = lazyWithRetry(
+  () => import('./components/files/FilesPage'),
+  'FilesPage'
+);
+const GroupsPage = lazyWithRetry(
+  () => import('./components/groups/GroupsPage'),
+  'GroupsPage'
 );
 const AdminUsersPanel = lazyWithRetry(
   () => import('./components/admin/AdminUsersPanel'),
@@ -93,6 +102,7 @@ export default function App() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [privacyFilter, setPrivacyFilter] = useState('all');
+  const [groupFilterId, setGroupFilterId] = useState('');
   const [sortBy, setSortBy] = useState(() => {
     try {
       const saved = localStorage.getItem('vaultra_sort');
@@ -158,7 +168,10 @@ export default function App() {
     setToast((prev) => (prev.actionLabel ? EMPTY_TOAST : prev));
   }, []);
 
-  const resetPrivacyFilter = useCallback(() => setPrivacyFilter('all'), []);
+  const resetPrivacyFilter = useCallback(() => {
+    setPrivacyFilter('all');
+    setGroupFilterId('');
+  }, []);
 
   const {
     items,
@@ -186,6 +199,17 @@ export default function App() {
       showToast,
       onResetPrivacyFilter: resetPrivacyFilter,
     });
+
+  const {
+    groups,
+    loading: groupsLoading,
+    error: groupsError,
+    loadGroups,
+  } = useGroups({ currentUser });
+
+  const handleGroupsChanged = useCallback(() => {
+    loadItems();
+  }, [loadItems]);
 
   const {
     selectedItemForPopup,
@@ -406,8 +430,12 @@ export default function App() {
   const filteredItems = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     const filtered = items.filter((item) => {
-      if (privacyFilter === 'public' && item.isPrivate) return false;
-      if (privacyFilter === 'private' && !item.isPrivate) return false;
+      if (groupFilterId && String(item.groupId || '') !== groupFilterId) return false;
+      if (!groupFilterId) {
+        if (privacyFilter === 'public' && (item.isPrivate || item.groupId)) return false;
+        if (privacyFilter === 'private' && (!item.isPrivate || item.groupId)) return false;
+        if (privacyFilter === 'group' && !item.groupId) return false;
+      }
       if (!q) return true;
 
       return (
@@ -415,7 +443,8 @@ export default function App() {
         item.url?.toLowerCase().includes(q) ||
         item.creator?.toLowerCase().includes(q) ||
         item.sourceEmail?.toLowerCase().includes(q) ||
-        item.sharedWith?.toLowerCase().includes(q)
+        item.sharedWith?.toLowerCase().includes(q) ||
+        item.group?.name?.toLowerCase().includes(q)
       );
     });
 
@@ -437,6 +466,7 @@ export default function App() {
   const handleResetFilters = () => {
     setSearchQuery('');
     setPrivacyFilter('all');
+    setGroupFilterId('');
   };
 
   if (currentView === 'login') {
@@ -506,6 +536,9 @@ export default function App() {
               hasPrivateItems={hasPrivateItems}
               privacyFilter={privacyFilter}
               onPrivacyFilterChange={setPrivacyFilter}
+              groups={groups}
+              groupFilterId={groupFilterId}
+              onGroupFilterChange={setGroupFilterId}
               sortBy={sortBy}
               onSortChange={handleSortChange}
               viewMode={viewMode}
@@ -526,10 +559,37 @@ export default function App() {
             <Suspense fallback={<PageFallback />}>
               <QuickLinksPage
                 currentUser={currentUser}
+                groups={groups}
                 showToast={showToast}
                 focusCaptureSignal={quickLinksFocusSignal}
                 onNavigateLogin={handleNavigateLogin}
                 onPromoteToVault={(prefill) => handleOpenAddModal(prefill)}
+              />
+            </Suspense>
+          )}
+
+          {currentView === 'files' && (
+            <Suspense fallback={<PageFallback />}>
+              <FilesPage
+                currentUser={currentUser}
+                groups={groups}
+                showToast={showToast}
+                onNavigateLogin={handleNavigateLogin}
+              />
+            </Suspense>
+          )}
+
+          {currentView === 'groups' && (
+            <Suspense fallback={<PageFallback />}>
+              <GroupsPage
+                currentUser={currentUser}
+                groups={groups}
+                loading={groupsLoading}
+                error={groupsError}
+                onReloadGroups={loadGroups}
+                onGroupsChanged={handleGroupsChanged}
+                onNavigateLogin={handleNavigateLogin}
+                showToast={showToast}
               />
             </Suspense>
           )}
@@ -563,6 +623,7 @@ export default function App() {
               isOpen={isModalOpen}
               initialData={editingItem}
               currentUser={currentUser}
+              groups={groups}
               onClose={() => {
                 setIsModalOpen(false);
                 setEditingItem(null);

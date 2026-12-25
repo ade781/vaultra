@@ -160,8 +160,8 @@ export function useQuickLinks({ currentUser, showToast }) {
     if (!currentUserId) {
       flushPendingQuickLinkDeletes();
       authTokenRef.current = null;
-      if (entriesRef.current.some((row) => Boolean(row.isPrivate))) {
-        const publicOnly = entriesRef.current.filter((row) => !row.isPrivate);
+      if (entriesRef.current.some((row) => Boolean(row.isPrivate || row.groupId))) {
+        const publicOnly = entriesRef.current.filter((row) => !row.isPrivate && !row.groupId);
         entriesRef.current = publicOnly;
         setEntries(publicOnly);
         setTotalEntries(publicOnly.length);
@@ -310,8 +310,8 @@ export function useQuickLinks({ currentUser, showToast }) {
   }, [cancelIdleHydration, flushPendingQuickLinkDeletes]);
 
   const createEntry = useCallback(
-    async (content, isPrivate = false) => {
-      const created = await api.createQuickLink(content, isPrivate);
+    async (content, isPrivate = false, groupId = null) => {
+      const created = await api.createQuickLink(content, isPrivate, groupId);
       setEntries((prev) => [created, ...prev]);
       setTotalEntries((prev) => prev + 1);
       if (created?.isPrivate) setServerHasAnyPrivate(true);
@@ -322,8 +322,8 @@ export function useQuickLinks({ currentUser, showToast }) {
   );
 
   const updateEntry = useCallback(
-    async (id, content, isPrivate) => {
-      const updated = await api.updateQuickLink(id, content, isPrivate);
+    async (id, content, isPrivate, groupId) => {
+      const updated = await api.updateQuickLink(id, content, isPrivate, groupId);
       setEntries((prev) => prev.map((row) => (row.id === id ? updated : row)));
       if (updated?.isPrivate) setServerHasAnyPrivate(true);
       showToast?.('Catatan diperbarui', 'success');
